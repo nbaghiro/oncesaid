@@ -12,17 +12,28 @@ type SheetProps = {
     scroll?: boolean;
     /** The screen sits in a tab, so its content keeps clear of the tab bar. */
     tabs?: boolean;
+    /** A page-sheet modal, which already opens below the status bar. */
+    modal?: boolean;
     style?: StyleProp<ViewStyle>;
     testID?: string;
 };
 
 /** A page of squared paper with the design's margins. */
-export function Sheet({ children, scroll = false, tabs = false, style, testID }: SheetProps) {
+export function Sheet({
+    children,
+    scroll = false,
+    tabs = false,
+    modal = false,
+    style,
+    testID,
+}: SheetProps) {
     const insets = useSafeAreaInsets();
     const tabSpace = useTabBarSpace();
     const bottom = tabs ? tabSpace : insets.bottom + 16;
+    // Scrolled content stops at the status bar instead of passing under the clock.
+    const clear = modal ? MODAL_TOP : insets.top;
     const padding = {
-        paddingTop: insets.top + PAGE.top,
+        paddingTop: (scroll ? 0 : clear) + PAGE.top,
         paddingHorizontal: PAGE.side,
         paddingBottom: bottom,
     };
@@ -31,7 +42,7 @@ export function Sheet({ children, scroll = false, tabs = false, style, testID }:
             <GridLines />
             {scroll ? (
                 <ScrollView
-                    style={styles.fill}
+                    style={[styles.fill, { marginTop: clear }]}
                     contentContainerStyle={[padding, style]}
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
@@ -44,6 +55,8 @@ export function Sheet({ children, scroll = false, tabs = false, style, testID }:
         </View>
     );
 }
+
+const MODAL_TOP = 8;
 
 const styles = StyleSheet.create({
     page: { flex: 1, backgroundColor: PAPER.sheet },

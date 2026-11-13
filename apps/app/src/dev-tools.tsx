@@ -256,7 +256,7 @@ export function DevTools() {
 
     useEffect(() => {
         const key = params.run
-            ? `${params.run}:${params.q ?? ""}:${params.state ?? ""}`
+            ? `${params.run}:${params.q ?? ""}:${params.state ?? ""}:${params.id ?? ""}:${params.keep ?? ""}`
             : undefined;
         const repeat = lastLink?.key === key && Date.now() - (lastLink?.at ?? 0) < 10_000;
         if (key && started.current !== key && params.run && !repeat) {

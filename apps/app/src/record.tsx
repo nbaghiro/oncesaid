@@ -20,6 +20,7 @@ import { InkButton } from "./ink-button.tsx";
 import { PageHeader } from "./page-header.tsx";
 import { PAPER, TYPE } from "./paper.ts";
 import { PenLine } from "./pen-line.tsx";
+import { pause as pausePlayback } from "./player.ts";
 import { recordPreview } from "./record-preview.ts";
 import {
     dismissRecorderMessage,
@@ -163,6 +164,7 @@ export function Record() {
             return;
         }
         dismissRecorderMessage();
+        pausePlayback();
         startRecording()
             .then((result) => {
                 if (result === "paywall") router.push("/paywall");

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { AskResult, AskWord } from "./ask-index.ts";
+import { shortDay } from "./entry-dates.ts";
 import { usePeaks } from "./entry-peaks.ts";
 import { IconButton } from "./icon-button.tsx";
 import { FONT, PAPER } from "./paper.ts";
@@ -23,14 +24,6 @@ type AskResultCardProps = {
     onPlay: () => void;
     onOpen: () => void;
 };
-
-function shortDate(time: number): string {
-    return new Intl.DateTimeFormat(undefined, {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-    }).format(new Date(time));
-}
 
 function marksOf(words: readonly AskWord[]): number[] {
     return words.flatMap((word, index) => (word.marked ? [index] : []));
@@ -103,7 +96,7 @@ export function AskResultCard({
 }: AskResultCardProps) {
     const peaks = usePeaks(result.peaksPath);
     const line = peaks ? peaksBetween(peaks, result.start, result.end) : [];
-    const date = shortDate(result.createdAt);
+    const date = shortDay(result.createdAt);
     const into = clock(result.playFrom);
     const when = index === 0 ? `${date} · ${into} into the entry` : `${date} · ${into}`;
     return (

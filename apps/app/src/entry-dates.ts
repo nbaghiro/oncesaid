@@ -1,4 +1,4 @@
-/** How entries' times and lengths read on Days, in the phone's own date order. */
+/** How entries' dates, times and lengths read, in the phone's own date order. */
 
 /** "Thu 13 Nov · 10:42 pm" for an entry row. */
 export function entryWhen(time: number): string {
@@ -42,4 +42,29 @@ export function journalSince(count: number, firstAt: number | null): string {
         ...(first.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }),
     }).format(first);
     return `${count} ${count === 1 ? "entry" : "entries"} since ${month}`;
+}
+
+/** "Mon 10 Nov". */
+export function shortDay(time: number): string {
+    return new Intl.DateTimeFormat(undefined, {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+    }).format(new Date(time));
+}
+
+/** "10 November". */
+export function dayAndMonth(time: number): string {
+    return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long" }).format(
+        new Date(time),
+    );
+}
+
+/** "13 December 2026". */
+export function fullDate(time: number): string {
+    return new Intl.DateTimeFormat(undefined, {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    }).format(new Date(time));
 }

@@ -1,8 +1,7 @@
 import type { ExpoConfig } from "expo/config";
 import { PAPER } from "./src/paper.ts";
 
-const MICROPHONE =
-    "Oncesaid records your journal entries. The recordings stay on your phone unless you turn on backup.";
+const MICROPHONE = "Oncesaid records your journal entries. The recordings stay on your phone.";
 const SPEECH =
     "Oncesaid turns your recordings into text on your phone so you can search what you said.";
 
