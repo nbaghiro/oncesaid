@@ -1,8 +1,7 @@
 import { Directory, File, Paths } from "expo-file-system";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { runClipHarness } from "../modules/clip/clip-harness.ts";
 import { runEmbedHarness } from "../modules/embed/embed-harness.ts";
@@ -63,7 +62,7 @@ function latestRecording(): string | null {
     return best ? decodeURI(best.uri.replace(/^file:\/\//, "")) : null;
 }
 
-function saveReport(name: CheckName, report: unknown): void {
+export function saveReport(name: string, report: unknown): void {
     const folder = new Directory(Paths.document, "module-checks");
     if (!folder.exists) {
         folder.create({ intermediates: true });
@@ -104,7 +103,7 @@ export function ModuleChecks() {
     }, [check]);
 
     return (
-        <SafeAreaView style={styles.section}>
+        <View style={styles.section}>
             <Text style={styles.heading}>Module checks</Text>
             <View style={styles.buttons}>
                 {(Object.keys(CHECKS) as CheckName[]).map((name) => (
@@ -122,15 +121,15 @@ export function ModuleChecks() {
                     </Pressable>
                 ))}
             </View>
-            <ScrollView style={styles.output}>
+            <View style={styles.output}>
                 <Text style={styles.report}>{running ? `Running ${running}...` : output}</Text>
-            </ScrollView>
-        </SafeAreaView>
+            </View>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
-    section: { flex: 1, padding: 20, gap: 12, backgroundColor: PAPER.sheet },
+    section: { gap: 12 },
     heading: { fontFamily: FONT.saidBold, fontSize: 26, color: PAPER.ink },
     buttons: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     button: {
@@ -143,6 +142,6 @@ const styles = StyleSheet.create({
     buttonRunning: { backgroundColor: PAPER.ink },
     label: { fontFamily: FONT.labelMedium, fontSize: 14, color: PAPER.ink },
     labelRunning: { color: PAPER.sheet },
-    output: { flex: 1 },
+    output: { minHeight: 20 },
     report: { fontFamily: "Menlo", fontSize: 11, color: PAPER.soft },
 });

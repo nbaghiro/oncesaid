@@ -1018,3 +1018,82 @@ Only a real iPhone can confirm: transcription (live and from a file) and the mod
 meaning search, whether SpeechTranscriber needs speech recognition permission, a real call or
 Siri interrupting a recording, AirPods route changes, recording with the screen locked, how long a
 30 minute join takes, and clip export speed on the phone's encoder.
+
+### Journal layer, 13 November 2026
+
+Built on `build/v1`: the core additions (all of "Core additions" above, with tests), the
+database, entry files, ids, settings, the recorder controller, ingest, Ask, kept moments, the
+purchase layer and access, Export everything, the sample journal and its fixtures, and the dev
+tools around them. No core, paper kit or purchases builder had run, so this step wrote their
+non-screen parts too.
+
+**Changes to the contracts.**
+
+- `settings` gains `stubPlus` (the purchase stub's subscription). `clearSettings(keep)` and
+  `finishOnboarding()` (sets `onboarded`, and `trialStartedAt` if unset) live in `settings.ts`.
+- `PurchaseLayer` gains `kind: "revenuecat" | "stub"` for the dev tools. `buy` resolves, unchanged,
+  when the person cancels. `access.ts` also exports `startPurchases()`, `applyPlusStatus()` (call
+  it with the result of `buy` or `restore`), `usePlusStatus()` and `currentAccess()`.
+- `access()` treats a trial that hasn't started (before onboarding ends) as starting now.
+- `exportManifest` takes rows shaped like `ExportEntryRow` and `ExportKeptRow` in
+  `packages/core/src/archive.ts`; deleted entries and kept moments of deleted entries are left out.
+- `markWords` also marks a word that starts with the term's stem, because FTS5 matches a prefix
+  of the porter stem ("running" finds "runner").
+- `embedderFor(locale)` (cached `Embedder.info`) is in `ask-index.ts`, and ingest uses it, so the
+  two never import each other in a cycle.
+- `metro.config.js` adds `bin` to the asset extensions and `eslint.config.js` allows `require` of
+  `.m4a`, `.bin` and `.json`, both for the fixtures.
+
+**How the pieces behave.**
+
+- **Ingest** never throws away words: transcribing again keeps the entry's existing words if the
+  new attempt finds none. A missing language model (`ERR_NOT_INSTALLED`) leaves the entry in
+  `transcribing` with a detail, so the next launch tries again; any other failure saves the entry
+  `ready` with no words. Ingests run one at a time through a queue. `retranscribe(id)` and
+  `reindex()` are exported.
+- **Deleting** an entry deletes its moments (and so search rows and embeddings), clears its words,
+  removes its folder and keeps the row as a tombstone. Its kept moments get `deleted_at` too.
+- **The recorder** (`src/recorder.ts`) keeps state outside React (`useRecorder()`), returns
+  `"paywall"`, `"microphone"`, `"busy"` or `"failed"` from `startRecording()` instead of throwing,
+  and handles every finished recording from the `stopped` event. Live transcription starts only
+  when `localeStatus` says the model is installed; a supported but missing model starts
+  `installLocale` in the background and the entry is transcribed from the file later.
+- **Onboarding** is a stand-in with one Start button (`onboarding-done`) that calls
+  `finishOnboarding()`, so the guarded routes can be reached. The settings builder replaces it.
+- **Export** writes the zip with `fflate` from 256 KB reads and opens the share sheet from
+  `src/export.tsx`, a working screen in the paper style that the settings builder can restyle.
+- **The sample journal** is eight entries of 7 to 15 seconds (shorter than the 10 to 40 planned).
+  Samantha's "Mum" is transcribed as "Mom", so "What did Mum say about the garden?" finds the
+  garden entries by "garden" only. The fixtures stay out of production bundles only because the
+  dynamic `import()` sits inside `if (__DEV__)`; an early `return` before it was not enough, and
+  `npx expo export --platform ios` then shipped all 16 fixture files.
+
+**Dev tools links.** Each writes `Documents/module-checks/<name>.json`: `oncesaid://dev?run=sample`,
+`run=clear`, `run=entries`, `run=ask&q=...`, `run=reindex`, `run=delete&id=`, `run=keep&id=`,
+`run=export&keep=1`, `run=buy&state=year`, `run=unbuy`, `run=trial&state=15`,
+`run=access&state=expired` and `run=record&state=4`. A link can reach the screen twice, so the
+same link is ignored for 10 seconds.
+
+What ran on "Oncesaid iPhone 17 Pro" (iOS 26.5):
+
+- Sample journal: 8 entries, 98.9 s of audio, every entry `ready` with `transcriber: "fixture"`
+  (the simulator rejects `transcribeFile`), 8 moments and search rows, no embeddings
+  (`available: false`).
+- Ask, keyword only: "tomatoes", "east wall", "lake", "pancakes", "herons", "Lisbon", "coffee" and
+  "birthday restaurant" each return the right entry first with the words marked; "running in the
+  rain" returns the run entry, then the beans entry by "runner". "what did I say" and "zebra"
+  return nothing.
+- Resume: an entry set back to `indexing` with its moments deleted, and one set to `transcribing`,
+  were both `ready` again after relaunch, with their words kept and search working.
+- Keep and delete: a kept moment was stored; a deleted entry became a tombstone, its folder and
+  moments were removed and it no longer matched "coffee".
+- Export: a 734 KB zip that `unzip -t` accepts, with the readme, `journal.json` (7 entries after
+  the delete, 1 kept moment) and audio byte-identical to the entry files. The export screen showed
+  progress and the share sheet.
+- Access: trial at 13 days, expired at 15, Plus after a stub purchase even at 15 days, expired
+  again after `unbuy`, and each dev override.
+- Recording through `startRecording()` for 5 seconds: 244 peaks, a 5.0 s entry, saved `ready` with
+  no words, since the simulator can't transcribe.
+
+Not checked: RevenueCat with a real key, live words in `recorder.ts` (needs a phone), meaning
+search, and the 30 minute cap through `recorder.ts`.

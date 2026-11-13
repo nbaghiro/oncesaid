@@ -6,7 +6,16 @@
     "exports": {
         "./words": "./src/words.ts",
         "./moments": "./src/moments.ts",
-        "./playback": "./src/playback.ts"
+        "./playback": "./src/playback.ts",
+        "./limits": "./src/limits.ts",
+        "./transcript": "./src/transcript.ts",
+        "./query": "./src/query.ts",
+        "./vectors": "./src/vectors.ts",
+        "./ranking": "./src/ranking.ts",
+        "./peaks": "./src/peaks.ts",
+        "./year": "./src/year.ts",
+        "./access": "./src/access.ts",
+        "./archive": "./src/archive.ts"
     },
     "scripts": {
         "typecheck": "tsc",
