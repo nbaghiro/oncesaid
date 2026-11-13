@@ -14,6 +14,7 @@ Pod::Spec.new do |s|
   s.dependency 'ExpoModulesCore'
   s.dependency 'OncesaidRecord'
   s.source_files = "**/*.swift"
+  s.exclude_files = "**/*Check.swift"
   s.frameworks = 'AVFoundation', 'Speech'
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',

@@ -52,6 +52,17 @@ declare class TranscribeNative extends NativeModule<TranscribeEvents> {
     finishLive(): Promise<Transcript>;
     cancelLive(): Promise<void>;
     transcribeFile(options: { file: string; locale: string }): Promise<Transcript>;
+    /**
+     * Development builds only. Writes synthesized speech to `output` (a `.caf` path) and
+     * resolves with its length in seconds, so the simulator has speech without a microphone.
+     */
+    devSpeakToFile(options: { text: string; output: string }): Promise<number>;
+    /**
+     * Development builds only. Plays a file into the running live transcription as the
+     * recorder's tap would (44.1 kHz mono, 0.1 second buffers, `speed` times real time), then
+     * ends the tap as `Recorder.stop` does. Call between `startLive` and `finishLive`.
+     */
+    devFeedLive(options: { file: string; speed: number }): Promise<void>;
 }
 
 export const Transcriber = requireNativeModule<TranscribeNative>("OncesaidTranscribe");
