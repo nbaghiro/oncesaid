@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Oncesaid directions</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Schibsted+Grotesk:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=Instrument+Sans:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300;1,9..144,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            /* The explorer's own page: quiet and neutral, so the three phones carry the colour. */
+            :root {
+                --page: #ecebe7;
+                --page-ink: #23231f;
+                --page-soft: #64635c;
+                --page-line: #d5d3cc;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                background: var(--page);
+                color: var(--page-ink);
+                font:
+                    15px/1.55 "Instrument Sans",
+                    system-ui,
+                    sans-serif;
+                padding: 40px 16px 80px;
+            }
+            .intro {
+                max-width: 760px;
+                margin: 0 auto 40px;
+            }
+            .intro h1 {
+                font:
+                    600 28px/1.2 "Instrument Sans",
+                    sans-serif;
+                letter-spacing: -0.01em;
+                margin-bottom: 10px;
+            }
+            .intro p {
+                color: var(--page-soft);
+                margin-bottom: 8px;
+            }
+            .tabs {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                margin-top: 18px;
+            }
+            .tabs button {
+                font:
+                    500 14px "Instrument Sans",
+                    sans-serif;
+                border: 1px solid var(--page-line);
+                background: #f7f6f2;
+                color: var(--page-ink);
+                padding: 8px 14px;
+                border-radius: 999px;
+                cursor: pointer;
+            }
+            .tabs button[aria-pressed="true"] {
+                background: var(--page-ink);
+                color: #f7f6f2;
+                border-color: var(--page-ink);
+            }
+
+            section.dir {
+                max-width: 1960px;
+                margin: 0 auto 72px;
+            }
+            section.dir header {
+                max-width: 760px;
+                margin: 0 auto 24px;
+            }
+            section.dir h2 {
+                font:
+                    600 22px/1.25 "Instrument Sans",
+                    sans-serif;
+                margin-bottom: 6px;
+            }
+            section.dir header p {
+                color: var(--page-soft);
+            }
+            .notes {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                gap: 10px 24px;
+                margin-top: 14px;
+                font-size: 14px;
+            }
+            .notes b {
+                display: block;
+                font-weight: 600;
+                color: var(--page-ink);
+            }
+            .notes span {
+                color: var(--page-soft);
+            }
+            .swatches {
+                display: flex;
+                gap: 6px;
+                margin-top: 14px;
+                flex-wrap: wrap;
+            }
+            .swatches i {
+                display: inline-flex;
+                align-items: flex-end;
+                width: 64px;
+                height: 44px;
+                border-radius: 8px;
+                border: 1px solid #0000001a;
+                font:
+                    500 10px/1.2 ui-monospace,
+                    Menlo,
+                    monospace;
+                font-style: normal;
+                padding: 4px;
+            }
+
+            .row {
+                display: flex;
+                gap: 28px;
+                overflow-x: auto;
+                padding: 8px 4px 20px;
+                justify-content: safe center;
+            }
+            .shot {
+                flex: 0 0 auto;
+            }
+            .shot figcaption {
+                font:
+                    500 13px "Instrument Sans",
+                    sans-serif;
+                color: var(--page-soft);
+                margin-top: 10px;
+                text-align: center;
+            }
+
+            /* Phone frame */
+            .phone {
+                width: 340px;
+                height: 736px;
+                border-radius: 46px;
+                padding: 10px;
+                background: #111;
+                box-shadow:
+                    0 30px 60px -30px #0006,
+                    0 0 0 1px #0000002e;
+            }
+            .screen {
+                position: relative;
+                width: 100%;
+                height: 100%;
+                border-radius: 37px;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+            }
+            .status {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 14px 26px 6px;
+                font:
+                    600 13px/1 -apple-system,
+                    "SF Pro Text",
+                    system-ui,
+                    sans-serif;
+                flex: none;
+                position: relative;
+                z-index: 2;
+            }
+            .status .island {
+                width: 92px;
+                height: 26px;
+                background: #000;
+                border-radius: 20px;
+            }
+            .body {
+                position: relative;
+                z-index: 1;
+                flex: 1;
+                overflow: hidden;
+                padding: 10px 22px 26px;
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+            }
+            .spacer {
+                flex: 1;
+            }
+
+            @media (max-width: 420px) {
+                .phone {
+                    width: 320px;
+                    height: 692px;
+                }
+            }
+
+            /* ============ Direction A: Squared paper ============ */
+            .paper {
+                --bg: #fbfaf6;
+                --grid: #dbe3ea;
+                --ink: #23262d;
+                --soft: #5d6370;
+                --faint: #9aa1ad;
+                --signal: #c43d22;
+                --signal-wash: #fbe3dc;
+                --card: #ffffffcc;
+                --hand: "Kalam", "Comic Neue", cursive;
+                --text: "Schibsted Grotesk", system-ui, sans-serif;
+                background-color: var(--bg);
+                color: var(--ink);
+                font-family: var(--text);
+                background-image:
+                    linear-gradient(var(--grid) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+                background-size: 20px 20px;
+                background-position: -1px 9px;
+            }
+            .paper .status {
+                color: var(--ink);
+            }
+            .paper .kicker {
+                font: 500 12px var(--text);
+                color: var(--soft);
+                letter-spacing: 0.02em;
+            }
+            .paper h3 {
+                font: 700 30px/1.05 var(--hand);
+                margin: 2px 0 10px;
+            }
+            .paper .live {
+                font: 400 21px/30px var(--hand);
+                color: var(--ink);
+                margin-top: 14px;
+            }
+            .paper .live .fade {
+                color: var(--faint);
+            }
+            .paper .timer {
+                font: 600 15px var(--text);
+                color: var(--signal);
+                font-variant-numeric: tabular-nums;
+            }
+            .paper .rec {
+                width: 92px;
+                height: 92px;
+                border-radius: 50%;
+                border: 2.5px solid var(--ink);
+                margin: 0 auto;
+                display: grid;
+                place-items: center;
+                background: var(--bg);
+                position: relative;
+            }
+            .paper .rec::after {
+                content: "";
+                width: 30px;
+                height: 30px;
+                border-radius: 7px;
+                background: var(--signal);
+            }
+            .paper .rec::before {
+                content: "";
+                position: absolute;
+                inset: -9px;
+                border-radius: 50%;
+                border: 1.5px dashed var(--signal);
+                animation: spin 14s linear infinite;
+            }
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+            .paper .hint {
+                text-align: center;
+                font: 400 15px var(--hand);
+                color: var(--soft);
+                margin-top: 14px;
+            }
+            .paper .entry {
+                padding: 10px 0 12px;
+                border-bottom: 1.5px solid var(--ink);
+            }
+            .paper .entry:last-child {
+                border-bottom: 0;
+            }
+            .paper .entry .meta {
+                display: flex;
+                justify-content: space-between;
+                font: 500 12px var(--text);
+                color: var(--soft);
+            }
+            .paper .entry .line {
+                font: 400 17px/22px var(--hand);
+                margin: 4px 0 2px;
+            }
+            .paper .year {
+                display: grid;
+                grid-template-columns: repeat(14, 1fr);
+                gap: 4px;
+                margin: 6px 0 14px;
+            }
+            .paper .year i {
+                aspect-ratio: 1;
+                border: 1.2px solid var(--ink);
+                border-radius: 2px;
+            }
+            .paper .year i.on {
+                background: var(--ink);
+            }
+            .paper .year i.today {
+                background: var(--signal);
+                border-color: var(--signal);
+            }
+            .paper .ask {
+                border: 2px solid var(--ink);
+                border-radius: 14px;
+                background: var(--bg);
+                padding: 10px 12px;
+                font: 400 18px/24px var(--hand);
+                display: flex;
+                gap: 10px;
+                align-items: flex-start;
+            }
+            .paper .ask svg {
+                flex: none;
+                margin-top: 3px;
+            }
+            .paper .found {
+                font: 500 12px var(--text);
+                color: var(--soft);
+                margin: 14px 0 6px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .paper .chip {
+                background: var(--card);
+                border: 1.5px solid var(--ink);
+                border-radius: 14px;
+                padding: 10px 12px;
+                margin-bottom: 10px;
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 4px 10px;
+                align-items: center;
+            }
+            .paper .chip .when {
+                font: 500 11.5px var(--text);
+                color: var(--soft);
+                grid-column: 1 / -1;
+            }
+            .paper .chip q {
+                font: 400 16px/21px var(--hand);
+                quotes: none;
+            }
+            .paper .chip mark {
+                background: var(--signal-wash);
+                color: inherit;
+                box-shadow: inset 0 -2px 0 var(--signal);
+                padding: 0 1px;
+            }
+            .paper .play {
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: var(--ink);
+                display: grid;
+                place-items: center;
+            }
+            .paper .play svg {
+                fill: var(--bg);
+            }
+            .paper .chip .wave {
+                grid-column: 1 / -1;
+            }
+            .paper .karaoke {
+                font: 400 23px/32px var(--hand);
+                margin-top: 6px;
+            }
+            .paper .karaoke .said {
+                color: var(--ink);
+            }
+            .paper .karaoke .now {
+                background: var(--signal-wash);
+                box-shadow: inset 0 -2.5px 0 var(--signal);
+            }
+            .paper .karaoke .tocome {
+                color: var(--faint);
+            }
+            .paper .controls {
+                display: grid;
+                grid-template-columns: 1fr auto 1fr;
+                align-items: center;
+                margin-top: 14px;
+            }
+            .paper .ghost {
+                font: 600 13px var(--text);
+                border: 1.5px solid var(--ink);
+                border-radius: 999px;
+                padding: 7px 12px;
+                background: var(--bg);
+            }
+            .paper .bigplay {
+                width: 64px;
+                height: 64px;
+                border-radius: 50%;
+                background: var(--ink);
+                display: grid;
+                place-items: center;
+            }
+            .paper .bigplay svg {
+                fill: var(--bg);
+            }
+            .paper .card {
+                background: var(--bg);
+                border: 2px solid var(--ink);
+                border-radius: 18px;
+                padding: 18px;
+                box-shadow: 6px 6px 0 var(--ink);
+                background-image:
+                    linear-gradient(var(--grid) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+                background-size: 16px 16px;
+            }
+            .paper .card q {
+                display: block;
+                font: 700 26px/31px var(--hand);
+                quotes: "\201C" "\201D";
+                margin: 8px 0 14px;
+            }
+            .paper .card .sig {
+                display: flex;
+                justify-content: space-between;
+                font: 500 12px var(--text);
+                color: var(--soft);
+                margin-top: 10px;
+            }
+            .paper .btn {
+                display: block;
+                text-align: center;
+                background: var(--ink);
+                color: var(--bg);
+                border-radius: 14px;
+                padding: 13px;
+                font: 600 15px var(--text);
+            }
+            /* a signal running along a grid line while search works */
+            .paper .ask,
+            .paper .chip,
+            .paper .found {
+                position: relative;
+                z-index: 1;
+            }
+            .paper .streak {
+                position: absolute;
+                height: 2px;
+                width: 70px;
+                top: 229px;
+                left: -80px;
+                background: linear-gradient(90deg, transparent, var(--signal));
+                animation: run 3.2s linear infinite;
+                z-index: 0;
+            }
+            .paper .streak.v {
+                width: 2px;
+                height: 70px;
+                left: 249px;
+                top: -80px;
+                background: linear-gradient(180deg, transparent, var(--signal));
+                animation: drop 4.1s linear infinite 1s;
+            }
+            @keyframes run {
+                to {
+                    left: 360px;
+                }
+            }
+            @keyframes drop {
+                to {
+                    top: 760px;
+                }
+            }
+
+            /* ============ Direction B: Margin ============ */
+            .margin {
+                --bg: #f7f2e8;
+                --ink: #1f1b16;
+                --soft: #6a6157;
+                --faint: #a89e91;
+                --rule: #ddd3c3;
+                --voice: #a8432c;
+                --voice-wash: #f1ddd2;
+                --card: #fffdf8;
+                --serif: "Literata", Georgia, serif;
+                --label: "Instrument Sans", system-ui, sans-serif;
+                background: var(--bg);
+                color: var(--ink);
+                font-family: var(--serif);
+            }
+            .margin .status {
+                color: var(--ink);
+            }
+            .margin .kicker {
+                font: 600 10.5px var(--label);
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                color: var(--soft);
+            }
+            .margin h3 {
+                font: 400 32px/1.1 var(--serif);
+                letter-spacing: -0.01em;
+                margin: 6px 0 12px;
+            }
+            .margin h3 em {
+                font-style: italic;
+            }
+            .margin .live {
+                font: 400 19px/30px var(--serif);
+                margin-top: 6px;
+                padding-left: 14px;
+                border-left: 2px solid var(--voice);
+            }
+            .margin .live .fade {
+                color: var(--faint);
+            }
+            .margin .timer {
+                font: 500 13px var(--label);
+                color: var(--voice);
+                font-variant-numeric: tabular-nums;
+                letter-spacing: 0.04em;
+            }
+            .margin .rec {
+                width: 78px;
+                height: 78px;
+                border-radius: 50%;
+                background: var(--voice);
+                margin: 0 auto;
+                display: grid;
+                place-items: center;
+                box-shadow: 0 0 0 8px var(--voice-wash);
+            }
+            .margin .rec::after {
+                content: "";
+                width: 24px;
+                height: 24px;
+                border-radius: 4px;
+                background: var(--card);
+            }
+            .margin .hint {
+                text-align: center;
+                font: 400 12.5px var(--label);
+                color: var(--soft);
+                margin-top: 18px;
+            }
+            .margin .entry {
+                padding: 13px 0;
+                border-top: 1px solid var(--rule);
+                display: grid;
+                grid-template-columns: 54px 1fr;
+                gap: 0 12px;
+            }
+            .margin .entry .day {
+                font: 400 26px/1 var(--serif);
+            }
+            .margin .entry .day small {
+                display: block;
+                font: 600 10px var(--label);
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                color: var(--soft);
+                margin-top: 4px;
+            }
+            .margin .entry .line {
+                font: 400 15.5px/22px var(--serif);
+            }
+            .margin .entry .meta {
+                font: 500 11.5px var(--label);
+                color: var(--soft);
+                margin-top: 4px;
+            }
+            .margin .ask {
+                border-bottom: 1.5px solid var(--ink);
+                padding: 6px 0 10px;
+                font: italic 400 21px/28px var(--serif);
+            }
+            .margin .found {
+                font: 600 10.5px var(--label);
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                color: var(--soft);
+                margin: 18px 0 4px;
+            }
+            .margin .chip {
+                padding: 14px 0;
+                border-bottom: 1px solid var(--rule);
+            }
+            .margin .chip q {
+                font: 400 17px/25px var(--serif);
+                quotes: "\201C" "\201D";
+                display: block;
+            }
+            .margin .chip mark {
+                background: none;
+                color: inherit;
+                text-decoration: underline 2px var(--voice);
+                text-underline-offset: 4px;
+            }
+            .margin .chip .foot {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-top: 8px;
+                font: 500 11.5px var(--label);
+                color: var(--soft);
+            }
+            .margin .play {
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                border: 1.5px solid var(--voice);
+                display: grid;
+                place-items: center;
+                flex: none;
+            }
+            .margin .play svg {
+                fill: var(--voice);
+            }
+            .margin .karaoke {
+                font: 400 21px/34px var(--serif);
+                margin-top: 8px;
+            }
+            .margin .karaoke .said {
+                text-decoration: underline 2px var(--voice);
+                text-underline-offset: 6px;
+                text-decoration-skip-ink: none;
+            }
+            .margin .karaoke .now {
+                background: var(--voice-wash);
+                text-decoration: underline 2px var(--voice);
+                text-underline-offset: 6px;
+            }
+            .margin .karaoke .tocome {
+                color: var(--faint);
+            }
+            .margin .controls {
+                display: grid;
+                grid-template-columns: 1fr auto 1fr;
+                align-items: center;
+                margin-top: 16px;
+                font: 500 13px var(--label);
+            }
+            .margin .ghost {
+                color: var(--ink);
+                border-bottom: 1px solid var(--ink);
+                padding-bottom: 1px;
+            }
+            .margin .bigplay {
+                width: 60px;
+                height: 60px;
+                border-radius: 50%;
+                background: var(--voice);
+                display: grid;
+                place-items: center;
+            }
+            .margin .bigplay svg {
+                fill: var(--card);
+            }
+            .margin .card {
+                background: var(--card);
+                padding: 26px 22px 20px;
+                box-shadow:
+                    0 1px 0 var(--rule),
+                    0 24px 40px -28px #3a2a1a66;
+            }
+            .margin .card q {
+                display: block;
+                font: 400 25px/34px var(--serif);
+                quotes: "\201C" "\201D";
+                margin: 10px 0 18px;
+            }
+            .margin .card .sig {
+                display: flex;
+                justify-content: space-between;
+                font: 500 11.5px var(--label);
+                color: var(--soft);
+                margin-top: 12px;
+            }
+            .margin .btn {
+                display: block;
+                text-align: center;
+                background: var(--ink);
+                color: var(--bg);
+                padding: 13px;
+                font: 600 14px var(--label);
+                border-radius: 4px;
+            }
+
+            /* ============ Direction C: Late room ============ */
+            .room {
+                --bg: #15110e;
+                --bg2: #211912;
+                --ink: #f4eadc;
+                --soft: #b8a794;
+                --faint: #6f6152;
+                --line: #33281e;
+                --amber: #f2b35b;
+                --amber-deep: #c9822f;
+                --card: #241b14;
+                --display: "Fraunces", Georgia, serif;
+                --text: "DM Sans", system-ui, sans-serif;
+                background: radial-gradient(120% 70% at 50% 108%, #4a2c14 0%, var(--bg) 62%);
+                color: var(--ink);
+                font-family: var(--text);
+            }
+            .room .status {
+                color: var(--ink);
+            }
+            .room .kicker {
+                font: 500 12px var(--text);
+                color: var(--soft);
+            }
+            .room h3 {
+                font: 300 32px/1.1 var(--display);
+                margin: 4px 0 12px;
+            }
+            .room h3 em {
+                font-style: italic;
+                color: var(--amber);
+            }
+            .room .live {
+                font: 300 20px/30px var(--display);
+                margin-top: 8px;
+            }
+            .room .live .fade {
+                color: var(--faint);
+            }
+            .room .timer {
+                font: 500 14px var(--text);
+                color: var(--amber);
+                font-variant-numeric: tabular-nums;
+            }
+            .room .rec {
+                width: 96px;
+                height: 96px;
+                border-radius: 50%;
+                margin: 0 auto;
+                display: grid;
+                place-items: center;
+                background: radial-gradient(
+                    circle at 50% 40%,
+                    #ffd391,
+                    var(--amber) 45%,
+                    var(--amber-deep)
+                );
+                box-shadow:
+                    0 0 40px 6px #f2b35b55,
+                    0 0 0 10px #f2b35b14;
+                animation: breathe 3.6s ease-in-out infinite;
+            }
+            .room .rec::after {
+                content: "";
+                width: 26px;
+                height: 26px;
+                border-radius: 6px;
+                background: var(--bg);
+            }
+            @keyframes breathe {
+                50% {
+                    box-shadow:
+                        0 0 60px 14px #f2b35b66,
+                        0 0 0 16px #f2b35b10;
+                }
+            }
+            .room .hint {
+                text-align: center;
+                font: 400 13px var(--text);
+                color: var(--soft);
+                margin-top: 20px;
+            }
+            .room .entry {
+                background: var(--card);
+                border-radius: 18px;
+                padding: 12px 14px;
+                margin-bottom: 8px;
+                border: 1px solid var(--line);
+            }
+            .room .entry .meta {
+                display: flex;
+                justify-content: space-between;
+                font: 500 11.5px var(--text);
+                color: var(--soft);
+            }
+            .room .entry .line {
+                font: 300 17px/23px var(--display);
+                margin: 4px 0 6px;
+            }
+            .room .ask {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 20px;
+                padding: 12px 14px;
+                font: italic 300 19px/25px var(--display);
+                display: flex;
+                gap: 10px;
+            }
+            .room .ask svg {
+                flex: none;
+                margin-top: 4px;
+            }
+            .room .found {
+                font: 500 12px var(--text);
+                color: var(--soft);
+                margin: 14px 0 6px;
+            }
+            .room .chip {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 20px;
+                padding: 12px 14px;
+                margin-bottom: 9px;
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 6px 10px;
+                align-items: center;
+            }
+            .room .chip .when {
+                font: 500 11.5px var(--text);
+                color: var(--soft);
+                grid-column: 1 / -1;
+            }
+            .room .chip q {
+                font: 300 16.5px/22px var(--display);
+                quotes: none;
+            }
+            .room .chip mark {
+                background: none;
+                color: var(--amber);
+            }
+            .room .chip .wave {
+                grid-column: 1 / -1;
+            }
+            .room .play {
+                width: 38px;
+                height: 38px;
+                border-radius: 50%;
+                background: var(--amber);
+                display: grid;
+                place-items: center;
+                box-shadow: 0 0 18px #f2b35b55;
+            }
+            .room .play svg {
+                fill: var(--bg);
+            }
+            .room .karaoke {
+                font: 300 24px/34px var(--display);
+                margin-top: 6px;
+            }
+            .room .karaoke .said {
+                color: var(--ink);
+            }
+            .room .karaoke .now {
+                color: var(--amber);
+                text-shadow: 0 0 18px #f2b35b88;
+            }
+            .room .karaoke .tocome {
+                color: var(--faint);
+            }
+            .room .controls {
+                display: grid;
+                grid-template-columns: 1fr auto 1fr;
+                align-items: center;
+                margin-top: 16px;
+            }
+            .room .ghost {
+                font: 500 13px var(--text);
+                color: var(--ink);
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 999px;
+                padding: 8px 13px;
+            }
+            .room .bigplay {
+                width: 66px;
+                height: 66px;
+                border-radius: 50%;
+                background: var(--amber);
+                display: grid;
+                place-items: center;
+                box-shadow: 0 0 34px #f2b35b66;
+            }
+            .room .bigplay svg {
+                fill: var(--bg);
+            }
+            .room .card {
+                border-radius: 26px;
+                padding: 22px 20px;
+                background: radial-gradient(130% 90% at 20% 0%, #3b2614, var(--card) 70%);
+                border: 1px solid #4a3522;
+                box-shadow: 0 30px 60px -30px #000;
+            }
+            .room .card q {
+                display: block;
+                font: 300 27px/34px var(--display);
+                quotes: "\201C" "\201D";
+                margin: 10px 0 16px;
+            }
+            .room .card q em {
+                font-style: italic;
+                color: var(--amber);
+            }
+            .room .card .sig {
+                display: flex;
+                justify-content: space-between;
+                font: 500 11.5px var(--text);
+                color: var(--soft);
+                margin-top: 12px;
+            }
+            .room .btn {
+                display: block;
+                text-align: center;
+                background: var(--amber);
+                color: var(--bg);
+                border-radius: 999px;
+                padding: 14px;
+                font: 600 15px var(--text);
+            }
+
+            .paper .chip,
+            .room .chip {
+                display: block;
+            }
+            .paper .chip .when,
+            .room .chip .when {
+                display: block;
+                margin-bottom: 3px;
+            }
+            .paper .chip .play,
+            .room .chip .play {
+                float: right;
+                margin: 2px 0 4px 10px;
+            }
+            .paper .chip .wave,
+            .room .chip .wave {
+                display: block;
+                clear: both;
+                margin-top: 6px;
+            }
+            .controls .ghost {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                min-width: 88px;
+            }
+            .controls > :first-child {
+                justify-self: start;
+            }
+            .controls > :last-child {
+                justify-self: end;
+            }
+            .scroll {
+                flex: 1;
+                min-height: 0;
+                overflow-y: auto;
+                margin: 0 -22px;
+                padding: 0 22px 14px;
+                scrollbar-width: none;
+                -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+                mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+            }
+            .scroll::-webkit-scrollbar {
+                display: none;
+            }
+            .tabbar {
+                flex: none;
+                display: flex;
+                justify-content: space-around;
+                align-items: flex-start;
+                padding: 10px 6px 0;
+                font-size: 11px;
+            }
+            .tabbar span {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 5px;
+            }
+            .tabbar .ib {
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+                display: grid;
+                place-items: center;
+            }
+            .tabbar .ib svg {
+                width: 21px;
+                height: 21px;
+            }
+            /* Squared paper: the same round ink buttons as play; the open tab fills in, Record keeps its red dot */
+            .paper .tabbar {
+                font: 500 11px var(--text);
+                color: var(--soft);
+            }
+            .paper .tabbar .ib {
+                border: 1.5px solid var(--ink);
+                background: var(--bg);
+                color: var(--ink);
+            }
+            .paper .tabbar .on {
+                color: var(--ink);
+                font-weight: 600;
+            }
+            .paper .tabbar .on .ib {
+                background: var(--ink);
+                color: var(--bg);
+            }
+            .paper .tabbar .rec-dot {
+                fill: var(--signal);
+            }
+            .margin .tabbar {
+                font: 600 10px var(--label);
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                color: var(--soft);
+                border-top: 1px solid var(--rule);
+            }
+            .margin .tabbar .ib {
+                color: var(--soft);
+            }
+            .margin .tabbar .on,
+            .margin .tabbar .on .ib {
+                color: var(--voice);
+            }
+            .margin .tabbar .rec-dot {
+                fill: var(--voice);
+            }
+            .room .tabbar {
+                font: 500 11px var(--text);
+                color: var(--soft);
+            }
+            .room .tabbar .ib {
+                background: var(--card);
+                border: 1px solid var(--line);
+                color: var(--soft);
+            }
+            .room .tabbar .on {
+                color: var(--amber);
+            }
+            .room .tabbar .on .ib {
+                background: var(--amber);
+                color: var(--bg);
+                box-shadow: 0 0 18px #f2b35b55;
+            }
+            .room .tabbar .rec-dot {
+                fill: var(--amber);
+            }
+            .room .tabbar .on .rec-dot {
+                fill: var(--bg);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="intro">
+            <h1>Oncesaid: three directions</h1>
+            <p>
+                Each direction shown as the same five screens: recording, the list of days, asking a
+                question, playing a found moment, and sharing it. The entries are made-up sample
+                text.
+            </p>
+            <p>
+                What each screen has to do: start recording in one tap, make a growing habit
+                visible, return moments rather than a written answer, start playback just before the
+                words that matched, and turn one moment into something worth sending.
+            </p>
+            <div class="tabs" role="group" aria-label="Show direction">
+                <button data-show="all" aria-pressed="true">All three</button>
+                <button data-show="paper" aria-pressed="false">Squared paper</button>
+                <button data-show="margin" aria-pressed="false">Margin</button>
+                <button data-show="room" aria-pressed="false">Late room</button>
+            </div>
+        </div>
+
+        <div id="dirs"></div>
+
+        <script>
+            const DIRS = [
+                {
+                    id: "paper",
+                    name: "A. Squared paper",
+                    idea: "A pocket notebook you talk into. Your voice is drawn as a pen line on the squared page, and a search shows as a red signal running along the grid. It shares lumischool's paper, but not its face: a warmer sheet, a different hand, and one red ink instead of lumischool's crayon set.",
+                    notes: [
+                        [
+                            "Type",
+                            "Kalam for your words (a handwriting face), Schibsted Grotesk for labels and times.",
+                        ],
+                        [
+                            "Shape",
+                            "Hard ink outlines, 14 px corners, a solid offset shadow on the share card. Nothing blurred.",
+                        ],
+                        [
+                            "Motion",
+                            "The pen line draws as you speak; during a search a red streak runs along a grid line.",
+                        ],
+                        [
+                            "Weak at",
+                            "Long reading: handwriting tires the eye in long transcripts. Closest to lumischool, so it needs its own icon and red to stand apart.",
+                        ],
+                    ],
+                    swatches: [
+                        ["#fbfaf6", "paper"],
+                        ["#dbe3ea", "grid"],
+                        ["#23262d", "ink"],
+                        ["#5d6370", "soft"],
+                        ["#c43d22", "signal"],
+                        ["#fbe3dc", "wash"],
+                    ],
+                },
+                {
+                    id: "margin",
+                    name: "B. Margin",
+                    idea: "Your journal as a printed book. The words are set like a page, and a red line runs under every word you actually said, so the text and the voice read as one thing. Results look like quotes pulled from a book.",
+                    notes: [
+                        [
+                            "Type",
+                            "Literata for everything you said, Instrument Sans in small capitals for labels.",
+                        ],
+                        [
+                            "Shape",
+                            "Hairline rules, almost no boxes, generous margins. One filled circle: the record button.",
+                        ],
+                        [
+                            "Motion",
+                            "The underline draws along the words as they play. Otherwise still.",
+                        ],
+                        [
+                            "Weak at",
+                            "Feeling like an app at all: it can read as an e-reader. Waveforms are nearly absent, so the voice must come through the underline.",
+                        ],
+                    ],
+                    swatches: [
+                        ["#f7f2e8", "page"],
+                        ["#fffdf8", "card"],
+                        ["#1f1b16", "ink"],
+                        ["#6a6157", "soft"],
+                        ["#a8432c", "voice"],
+                        ["#f1ddd2", "wash"],
+                    ],
+                },
+                {
+                    id: "room",
+                    name: "C. Late room",
+                    idea: "Talking to yourself at the end of the day, with one lamp on. Dark and warm, with amber light that gathers around whatever is playing. Made for recording in bed or on a walk home.",
+                    notes: [
+                        [
+                            "Type",
+                            "Fraunces at a light weight for your words, DM Sans for labels and times.",
+                        ],
+                        ["Shape", "Soft cards with 18 to 26 px corners, glow instead of shadow."],
+                        [
+                            "Motion",
+                            "The record button breathes; the word being played lights up in amber.",
+                        ],
+                        [
+                            "Weak at",
+                            "Daylight, and standing apart: it sits nearest to LingerCam's night palette and to many wellness apps.",
+                        ],
+                    ],
+                    swatches: [
+                        ["#15110e", "room"],
+                        ["#241b14", "card"],
+                        ["#f4eadc", "ink"],
+                        ["#b8a794", "soft"],
+                        ["#f2b35b", "amber"],
+                        ["#c9822f", "deep"],
+                    ],
+                },
+            ];
+
+            // Seeded amplitudes so every direction draws the same recording.
+            function amps(seed, n) {
+                let s = seed;
+                const out = [];
+                for (let i = 0; i < n; i++) {
+                    s = (s * 9301 + 49297) % 233280;
+                    const r = s / 233280;
+                    const env = 0.35 + 0.65 * Math.abs(Math.sin(i / 5.3 + seed));
+                    out.push(Math.max(0.08, r * env));
+                }
+                return out;
+            }
+
+            // One waveform, drawn in each direction's way. `played` is 0..1.
+            function wave(dir, seed, w, h, played = 0, n = 48) {
+                const a = amps(seed, n);
+                const cut = Math.round(n * played);
+                if (dir === "paper") {
+                    const step = w / (n - 1);
+                    const pts = a.map((v, i) => [
+                        i * step,
+                        h / 2 + (i % 2 ? 1 : -1) * v * (h / 2 - 2),
+                    ]);
+                    const path = (ps) =>
+                        ps
+                            .map(
+                                (p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1),
+                            )
+                            .join(" ");
+                    const done = pts.slice(0, cut + 1);
+                    const rest = pts.slice(Math.max(0, cut));
+                    return `<svg class="wave" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" stroke-linejoin="round" stroke-linecap="round">
+            ${rest.length > 1 ? `<path d="${path(rest)}" stroke="var(--faint)" stroke-width="1.4"/>` : ""}
+            ${done.length > 1 ? `<path d="${path(done)}" stroke="var(--signal)" stroke-width="1.8"/>` : ""}
+        </svg>`;
+                }
+                const gap = dir === "margin" ? 2.2 : 2.6;
+                const bw = (w - gap * (n - 1)) / n;
+                const bars = a
+                    .map((v, i) => {
+                        const bh = Math.max(2, v * h);
+                        const fill =
+                            i < cut
+                                ? dir === "margin"
+                                    ? "var(--voice)"
+                                    : "var(--amber)"
+                                : dir === "margin"
+                                  ? "var(--rule)"
+                                  : "var(--faint)";
+                        return `<rect x="${(i * (bw + gap)).toFixed(1)}" y="${((h - bh) / 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="${bw / 2}" fill="${fill}"/>`;
+                    })
+                    .join("");
+                return `<svg class="wave" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${bars}</svg>`;
+            }
+
+            const PLAY = (s) =>
+                `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>`;
+            const MIC = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>`;
+            const status = () =>
+                `<div class="status"><span>9:41</span><span class="island"></span><span>100%</span></div>`;
+            const TAB_ICONS = {
+                Record: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle class="rec-dot" cx="12" cy="12" r="4.2" stroke="none"/></svg>`,
+                Days: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3.5v3M15 3.5v3"/><path d="M8 14h2M14 14h2M8 17h2" stroke-linecap="round"/></svg>`,
+                Ask: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M7.8 10.5l1.2-2 1.4 4 1.4-3 1 1" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+            };
+            const tabbar = (on) =>
+                `<div class="tabbar">${["Record", "Days", "Ask"].map((t) => `<span class="${t === on ? "on" : ""}"><i class="ib">${TAB_ICONS[t]}</i>${t}</span>`).join("")}</div>`;
+
+            const ENTRIES = [
+                {
+                    day: "13",
+                    dow: "Thu",
+                    time: "10:42 pm",
+                    len: "4 min",
+                    seed: 3,
+                    line: "Long day at the studio. I think I finally know what I want to say to Sam about spring.",
+                },
+                {
+                    day: "12",
+                    dow: "Wed",
+                    time: "7:15 am",
+                    len: "1 min",
+                    seed: 7,
+                    line: "Walked the long way round the lake. Cold, but the light on the water was ridiculous.",
+                },
+                {
+                    day: "10",
+                    dow: "Mon",
+                    time: "9:58 pm",
+                    len: "6 min",
+                    seed: 11,
+                    line: "Mum called about the garden again. She wants the tomatoes against the east wall next year.",
+                },
+                {
+                    day: "8",
+                    dow: "Sat",
+                    time: "11:20 am",
+                    len: "2 min",
+                    seed: 17,
+                    line: "First pancakes in the new pan. Ruined two, the third one was perfect.",
+                },
+            ];
+
+            const RESULTS = [
+                {
+                    when: "Mon 10 Nov · 3:12 into the entry",
+                    seed: 11,
+                    q: "She said <mark>the tomatoes go against the east wall</mark>, that's where Grandad always had them.",
+                },
+                {
+                    when: "Sun 14 Sep · 0:48",
+                    seed: 21,
+                    q: "Mum's <mark>garden</mark> looked so good today, <mark>she's proud of the beans</mark> and pretending she isn't.",
+                },
+                {
+                    when: "Fri 2 May · 5:30",
+                    seed: 27,
+                    q: "Spent the afternoon <mark>digging the new bed with Mum</mark>. She talked about the old house the whole time.",
+                },
+            ];
+
+            function screens(d) {
+                const W = 276;
+                const record = `
+        <div class="kicker">Thursday, 13 November</div>
+        <h3>${d.id === "margin" ? "Tonight, <em>go on.</em>" : d.id === "room" ? "Go on, <em>I'm listening.</em>" : "Go on, I'm listening."}</h3>
+        <div class="timer">● 02:14</div>
+        <p class="live">Long day at the studio. I think I finally know what I want to say to Sam about spring, <span class="fade">which is that I'm not coming back after the show, and that it isn't about the</span></p>
+        <div class="spacer"></div>
+        <div style="margin:0 auto 22px">${wave(d.id, 3, W, 52, 0.82, 56)}</div>
+        <div class="rec" aria-label="Stop recording"></div>
+        <p class="hint">${d.id === "paper" ? "Tap to finish. It saves itself." : "Tap to finish. It saves itself."}</p>`;
+
+                const yearCells = Array.from({ length: 70 }, (_, i) => {
+                    const on = [
+                        2, 3, 5, 8, 9, 10, 13, 15, 16, 19, 22, 23, 24, 27, 29, 30, 31, 34, 36, 37,
+                        40, 41, 43, 44, 47, 48, 50, 51, 54, 55, 56, 58, 61, 62, 64, 65, 66, 67, 68,
+                    ].includes(i);
+                    return `<i class="${i === 69 ? "today" : on ? "on" : ""}"></i>`;
+                }).join("");
+                const days = `<div class="scroll">
+        <div class="kicker">${d.id === "margin" ? "November" : "38 entries since September"}</div>
+        <h3>${d.id === "room" ? "Your <em>days</em>" : "Days"}</h3>
+        ${d.id === "paper" ? `<div class="year">${yearCells}</div>` : ""}
+        ${ENTRIES.slice(0, 4)
+            .map((e) =>
+                d.id === "margin"
+                    ? `<div class="entry"><div class="day">${e.day}<small>${e.dow}</small></div><div><div class="line">${e.line}</div><div class="meta">${e.time} · ${e.len}</div></div></div>`
+                    : `<div class="entry"><div class="meta"><span>${e.dow} ${e.day} Nov · ${e.time}</span><span>${e.len}</span></div><div class="line">${e.line}</div>${wave(d.id, e.seed, d.id === "paper" ? W : W - 30, d.id === "paper" ? 18 : 16, 0, d.id === "paper" ? 60 : 52)}</div>`,
+            )
+            .join("")}
+        </div>
+        ${tabbar("Days")}`;
+
+                const ask = `<div class="scroll">
+        ${d.id === "paper" ? `<span class="streak"></span><span class="streak v"></span>` : ""}
+        <div class="kicker">Search your voice</div>
+        <h3>${d.id === "room" ? "Ask your <em>journal</em>" : d.id === "margin" ? "Ask your <em>journal</em>" : "Ask your journal"}</h3>
+        <div class="ask">${d.id === "margin" ? "" : MIC}<span>What did Mum say about the garden?</span></div>
+        <div class="found">${d.id === "margin" ? "Three moments, newest first" : "3 moments in your own voice"}</div>
+        ${RESULTS.map((r) =>
+            d.id === "margin"
+                ? `<div class="chip"><q>${r.q}</q><div class="foot"><span class="play">${PLAY(13)}</span><span>${r.when}</span></div></div>`
+                : `<div class="chip"><span class="play">${PLAY(16)}</span><span class="when">${r.when}</span><q>${r.q}</q>${wave(d.id, r.seed, W - 28, 14, 0, 46)}</div>`,
+        ).join("")}
+        </div>
+        ${tabbar("Ask")}`;
+
+                const moment = `
+        <div class="kicker">Monday 10 November · 9:58 pm</div>
+        <h3>${d.id === "room" ? "<em>Mum</em>, on the garden" : "Mum, on the garden"}</h3>
+        <p class="karaoke"><span class="said">Mum called about the garden again. She was firm about it. She said </span><span class="now">the tomatoes go against</span><span class="tocome"> the east wall, that's where Grandad always had them, and that the light there lasts till eight in July. Then she asked about Sam.</span></p>
+        <div class="spacer"></div>
+        <div>${wave(d.id, 11, W, 46, 0.46, 60)}</div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:6px;opacity:.75"><span>3:12</span><span>6:04</span></div>
+        <div class="controls">
+            <span class="ghost"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10"/></svg>Full</span>
+            <span class="bigplay">${PLAY(26)}</span>
+            <span class="ghost"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10v16l-5-4-5 4z"/></svg>Keep</span>
+        </div>`;
+
+                const share = `
+        <div class="kicker">Share this moment</div>
+        <div style="height:16px"></div>
+        <div class="card">
+            <div class="kicker">Mum, 10 November</div>
+            <q>${d.id === "room" ? "The tomatoes go against the <em>east wall</em>, that's where Grandad always had them." : "The tomatoes go against the east wall, that's where Grandad always had them."}</q>
+            ${wave(d.id, 11, W - 44, 30, 0.6, 44)}
+            <div class="sig"><span>0:14 clip with captions</span><span>Oncesaid</span></div>
+        </div>
+        <div class="spacer"></div>
+        <p class="hint" style="margin-bottom:14px">Only this clip leaves your phone.</p>
+        <span class="btn">Send clip</span>`;
+
+                return [
+                    ["Record", record],
+                    ["Days", days],
+                    ["Ask", ask],
+                    ["Moment", moment],
+                    ["Share", share],
+                ];
+            }
+
+            const host = document.getElementById("dirs");
+            host.innerHTML = DIRS.map(
+                (d) => `
+    <section class="dir" data-dir="${d.id}">
+        <header>
+            <h2>${d.name}</h2>
+            <p>${d.idea}</p>
+            <div class="swatches">${d.swatches.map(([c, n]) => `<i style="background:${c};color:${luma(c) > 0.5 ? "#222" : "#eee"}">${n}<br>${c}</i>`).join("")}</div>
+            <div class="notes">${d.notes.map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("")}</div>
+        </header>
+        <div class="row">
+            ${screens(d)
+                .map(
+                    ([cap, html]) => `
+                <figure class="shot">
+                    <div class="phone"><div class="screen ${d.id}">${status()}<div class="body">${html}</div></div></div>
+                    <figcaption>${cap}</figcaption>
+                </figure>`,
+                )
+                .join("")}
+        </div>
+    </section>`,
+            ).join("");
+
+            function luma(hex) {
+                const n = parseInt(hex.slice(1), 16);
+                return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+            }
+
+            document.querySelectorAll(".tabs button").forEach((b) =>
+                b.addEventListener("click", () => {
+                    document
+                        .querySelectorAll(".tabs button")
+                        .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+                    const show = b.dataset.show;
+                    document.querySelectorAll("section.dir").forEach((s) => {
+                        s.hidden = show !== "all" && s.dataset.dir !== show;
+                    });
+                    try {
+                        localStorage.setItem("vj-dir", show);
+                    } catch {}
+                }),
+            );
+            try {
+                const saved = localStorage.getItem("vj-dir");
+                if (saved) document.querySelector(`.tabs [data-show="${saved}"]`)?.click();
+            } catch {}
+        </script>
+    </body>
+</html>

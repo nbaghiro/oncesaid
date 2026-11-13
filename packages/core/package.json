@@ -1,0 +1,19 @@
+{
+    "name": "@oncesaid/core",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        "./words": "./src/words.ts",
+        "./moments": "./src/moments.ts",
+        "./playback": "./src/playback.ts"
+    },
+    "scripts": {
+        "typecheck": "tsc",
+        "test": "vitest run"
+    },
+    "devDependencies": {
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    }
+}

@@ -1,0 +1,31 @@
+{
+    "name": "app",
+    "version": "0.1.0",
+    "private": true,
+    "main": "expo-router/entry",
+    "scripts": {
+        "start": "expo start --port 8163",
+        "ios": "expo run:ios --port 8163",
+        "android": "expo run:android --port 8163",
+        "typecheck": "tsc"
+    },
+    "dependencies": {
+        "@expo/metro-runtime": "~58.0.15",
+        "@oncesaid/core": "workspace:*",
+        "expo": "catalog:",
+        "expo-constants": "catalog:",
+        "expo-dev-client": "catalog:",
+        "expo-linking": "catalog:",
+        "expo-router": "catalog:",
+        "expo-status-bar": "catalog:",
+        "react": "catalog:",
+        "react-dom": "catalog:",
+        "react-native": "catalog:",
+        "react-native-safe-area-context": "catalog:",
+        "react-native-screens": "catalog:"
+    },
+    "devDependencies": {
+        "@types/react": "catalog:",
+        "typescript": "catalog:"
+    }
+}

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Voice journal names</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg: #fbfaf6;
+                --grid: #dbe3ea;
+                --ink: #23262d;
+                --soft: #5d6370;
+                --faint: #9aa1ad;
+                --signal: #c43d22;
+                --wash: #fbe3dc;
+                --ok: #23845a;
+                --hand: "Kalam", cursive;
+                --text: "Schibsted Grotesk", system-ui, sans-serif;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                background-color: var(--bg);
+                color: var(--ink);
+                font: 15px/1.55 var(--text);
+                padding: 44px 16px 90px;
+                background-image:
+                    linear-gradient(var(--grid) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+                background-size: 20px 20px;
+            }
+            .wrap {
+                max-width: 1120px;
+                margin: 0 auto;
+            }
+            h1 {
+                font: 700 40px/1.1 var(--hand);
+                margin-bottom: 10px;
+            }
+            .lede {
+                max-width: 720px;
+                color: var(--soft);
+                margin-bottom: 8px;
+            }
+            .method {
+                max-width: 720px;
+                font-size: 13.5px;
+                color: var(--soft);
+                margin: 14px 0 34px;
+                padding: 12px 14px;
+                border: 1.5px solid var(--ink);
+                border-radius: 12px;
+                background: #fffffff0;
+            }
+            .method b {
+                color: var(--ink);
+            }
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+                gap: 22px;
+            }
+            .card {
+                background: #ffffff;
+                border: 2px solid var(--ink);
+                border-radius: 18px;
+                padding: 20px;
+                box-shadow: 5px 5px 0 var(--ink);
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+            .card.pick {
+                box-shadow: 5px 5px 0 var(--signal);
+                border-color: var(--signal);
+            }
+            .top {
+                display: flex;
+                gap: 16px;
+                align-items: center;
+            }
+            .icon {
+                width: 88px;
+                height: 88px;
+                border-radius: 21px;
+                flex: none;
+                overflow: hidden;
+                box-shadow: 0 0 0 1.5px var(--ink);
+            }
+            .mark {
+                font: 700 40px/1 var(--hand);
+                letter-spacing: -0.01em;
+            }
+            .mark span {
+                color: var(--signal);
+            }
+            .store {
+                font: 500 12.5px var(--text);
+                color: var(--soft);
+                margin-top: 6px;
+            }
+            .tag {
+                font: 400 19px/1.3 var(--hand);
+            }
+            .why {
+                font-size: 14px;
+                color: var(--soft);
+            }
+            .why b {
+                color: var(--ink);
+                font-weight: 600;
+            }
+            .chips {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .chips i {
+                font: 600 11.5px var(--text);
+                font-style: normal;
+                border: 1.5px solid var(--ink);
+                border-radius: 999px;
+                padding: 3px 9px;
+            }
+            .chips i.free {
+                border-color: var(--ok);
+                color: var(--ok);
+            }
+            .chips i.no {
+                border-color: var(--faint);
+                color: var(--faint);
+                text-decoration: line-through;
+            }
+            .chips i.warn {
+                border-color: var(--signal);
+                color: var(--signal);
+            }
+            .home {
+                display: flex;
+                gap: 18px;
+                align-items: flex-start;
+                padding: 12px;
+                border-radius: 14px;
+                background: #23262d;
+            }
+            .home figure {
+                text-align: center;
+                color: #f3f3f0;
+                font:
+                    500 11px -apple-system,
+                    system-ui,
+                    sans-serif;
+            }
+            .home figure .icon {
+                width: 56px;
+                height: 56px;
+                border-radius: 13px;
+                box-shadow: none;
+                margin-bottom: 5px;
+            }
+            .home .blank {
+                width: 56px;
+                height: 56px;
+                border-radius: 13px;
+                background: #3a3e47;
+                margin-bottom: 5px;
+            }
+            h2 {
+                font: 700 26px var(--hand);
+                margin: 46px 0 6px;
+            }
+            .also {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 10px 22px;
+                font-size: 14px;
+                color: var(--soft);
+            }
+            .also b {
+                color: var(--ink);
+                font-weight: 600;
+            }
+            .sources {
+                font-size: 12.5px;
+                color: var(--soft);
+                margin-top: 30px;
+            }
+            .sources a {
+                color: var(--soft);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="wrap">
+            <h1>What to call it</h1>
+            <p class="lede">
+                A shortlist for the voice journal, set in the Squared paper design. Every icon is a
+                first sketch built from the same parts: the grid, a pen line for the voice and one
+                red. The names lean on what makes the app different: your voice, drawn and kept, and
+                found again by the line you said.
+            </p>
+            <div class="method">
+                <b>How these were checked (13 November 2026).</b> About 130 names, in two rounds,
+                went through three checks: the .com and .app registries (RDAP), the US App Store
+                search for apps whose name starts with the word, and a web search for the finalists.
+                Nearly every real word is taken on .com and in the store, so the survivors are
+                either made-up compounds or common words used with a longer domain, as LingerCam
+                does. Names ending in -hum (Inkhum and the rest) were set aside after the first
+                round. <b>Not yet done:</b> a proper trademark search (USPTO, CIPO, EUIPO) in
+                classes 9 and 42, and checking Google Play.
+            </div>
+
+            <div class="grid" id="cards"></div>
+
+            <h2>Also considered</h2>
+            <div class="also">
+                <div>
+                    <b>Asides, Blether, Rambly, Witter.</b> Nothing in the store, but every domain
+                    is taken, so they'd need a longer domain like get-something.
+                </div>
+                <div>
+                    <b>Hark, Earmark, Aloud, Retold, Spoken, Said.</b> Lovely words, but each is
+                    already an app name in the store and taken on both domains. Retold is a
+                    family-story recorder, close to Xatira too.
+                </div>
+                <div>
+                    <b>Saybook, Talkbook, Wavebook, Earbook.</b> Clear in the store, but taken on
+                    both domains.
+                </div>
+                <div>
+                    <b>Thinkaloud, Daybook.</b> Already AI journal apps, so they're ruled out.
+                </div>
+            </div>
+
+            <p class="sources">
+                Sources: domain status from rdap.verisign.com (.com) and pubapi.registry.google
+                (.app); store collisions from the iTunes Search API, US store; trademark note from a
+                <a href="https://trademarkdir.com/trademark/hum-99739003"
+                    >trademark aggregator listing for HUM</a
+                >
+                and
+                <a href="https://trademarkdir.com/trademark/hum-88537606">another HUM filing</a>,
+                which need checking on USPTO TSDR before relying on them.
+            </p>
+        </div>
+
+        <script>
+            // Icon parts, drawn on a 100 x 100 tile.
+            const tile = (inner, bg = "#fbfaf6") =>
+                `<svg class="icon" viewBox="0 0 100 100">
+    <defs><pattern id="g${Math.random().toString(36).slice(2, 7)}" width="12.5" height="12.5" patternUnits="userSpaceOnUse"><path d="M12.5 0V12.5H0" fill="none" stroke="#dbe3ea" stroke-width="1"/></pattern></defs>
+    <rect width="100" height="100" fill="${bg}"/>
+    ${bg === "#fbfaf6" ? `<rect width="100" height="100" fill="url(#__)"/>` : ""}
+    ${inner}</svg>`.replace("url(#__)", (m) => m);
+
+            function gridTile(inner, bg = "#fbfaf6", line = "#dbe3ea") {
+                const id = "g" + Math.random().toString(36).slice(2, 8);
+                return `<svg class="icon" viewBox="0 0 100 100">
+        <defs><pattern id="${id}" width="12.5" height="12.5" patternUnits="userSpaceOnUse" x="-0.5" y="-0.5"><path d="M12.5 0V12.5H0" fill="none" stroke="${line}" stroke-width="1"/></pattern></defs>
+        <rect width="100" height="100" fill="${bg}"/><rect width="100" height="100" fill="url(#${id})"/>${inner}</svg>`;
+            }
+            // A pen-line voice: zigzag whose height swells and falls.
+            function penWave(x0, x1, y, amp, n, color = "#c43d22", w = 4) {
+                const pts = [];
+                for (let i = 0; i <= n; i++) {
+                    const t = i / n;
+                    const env = Math.sin(Math.PI * t) * (0.55 + 0.45 * Math.abs(Math.sin(i * 1.7)));
+                    pts.push([x0 + (x1 - x0) * t, y + (i % 2 ? 1 : -1) * amp * env]);
+                }
+                return `<path d="${pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ")}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+            }
+
+            const ICONS = {
+                earlier: () =>
+                    gridTile(
+                        `<path d="M30 30 h30 a14 14 0 0 1 0 28 h-8" fill="none" stroke="#23262d" stroke-width="4.5" stroke-linecap="round"/><path d="M38 21 l-9 9 9 9" fill="none" stroke="#23262d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>` +
+                            penWave(14, 86, 72, 13, 13),
+                    ),
+                oncesaid: () =>
+                    gridTile(
+                        `<text x="16" y="70" font-family="Kalam" font-weight="700" font-size="70" fill="#23262d">“</text>` +
+                            penWave(50, 88, 50, 16, 8),
+                    ),
+                saidline: () =>
+                    gridTile(
+                        `<text x="22" y="66" font-family="Kalam" font-weight="700" font-size="64" fill="#23262d">“</text><path d="M22 74 H80" stroke="#c43d22" stroke-width="5" stroke-linecap="round"/>`,
+                    ),
+                saidwell: () =>
+                    gridTile(
+                        `<ellipse cx="50" cy="34" rx="30" ry="9" fill="none" stroke="#23262d" stroke-width="4"/><path d="M20 34 v34 a30 9 0 0 0 60 0 v-34" fill="none" stroke="#23262d" stroke-width="4"/>` +
+                            penWave(28, 72, 58, 10, 9, "#c43d22", 3.5),
+                    ),
+                somewhen: () =>
+                    gridTile(
+                        `<circle cx="50" cy="50" r="32" fill="#fbfaf6" stroke="#23262d" stroke-width="4"/><path d="M50 30 V50 L62 58" fill="none" stroke="#23262d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` +
+                            penWave(28, 72, 70, 6, 9, "#c43d22", 3),
+                    ),
+            };
+
+            const NAMES = [
+                {
+                    id: "earlier",
+                    word: ["Ear", "lier"],
+                    store: "Earlier: Voice Journal",
+                    pick: true,
+                    tag: "Hear what you said earlier.",
+                    why: "<b>The one I'd choose.</b> A plain, friendly word with an ear in it, and it says what the app does: you ask, and it plays back what you said earlier. No app in the US store starts with the word. Because it's a common word, it can't get the bare .com or .app, so we'd use getearlier.app the way LingerCam uses a longer domain. The trademark search needs care, since common words are harder to register.",
+                    chips: [
+                        ["getearlier.app", "free"],
+                        ["earlierjournal.app", "free"],
+                        ["earlier.app", "no"],
+                        ["App Store clear", "free"],
+                        ["common word for trademark", "warn"],
+                    ],
+                },
+                {
+                    id: "oncesaid",
+                    word: ["Once", "said"],
+                    store: "Oncesaid: Voice Journal",
+                    tag: "Everything you once said, still there.",
+                    why: "Soft and a little wistful, and as a made-up compound it gets a domain of its own and is easier to register as a trademark. It reads a bit long on a home screen.",
+                    chips: [
+                        ["oncesaid.app", "free"],
+                        ["oncesaidapp.com", "free"],
+                        ["App Store clear", "free"],
+                    ],
+                },
+                {
+                    id: "saidline",
+                    word: ["Said", "line"],
+                    store: "Saidline: Voice Journal",
+                    tag: "Find the line you said.",
+                    why: "Carried over from the first round. The most direct about search, and less warm than the others.",
+                    chips: [
+                        ["saidline.app", "free"],
+                        ["saidline.com", "no"],
+                        ["App Store clear", "free"],
+                    ],
+                },
+                {
+                    id: "saidwell",
+                    word: ["Said", "well"],
+                    store: "Saidwell: Voice Journal",
+                    tag: "A well you speak into, and draw from.",
+                    why: "Two readings: something said well, and a well that keeps your words for later. Warm, but the meaning takes a second to land.",
+                    chips: [
+                        ["saidwellapp.com", "free"],
+                        ["getsaidwell.app", "free"],
+                        ["saidwell.app", "no"],
+                        ["App Store clear", "free"],
+                    ],
+                },
+                {
+                    id: "somewhen",
+                    word: ["Some", "when"],
+                    store: "Somewhen: Voice Journal",
+                    tag: "You said it somewhen. Ask, and hear it.",
+                    why: "Playful and unusual, a real but rare English word for 'at some time'. Memorable, but some people will read it as a typo.",
+                    chips: [
+                        ["getsomewhen.app", "free"],
+                        ["somewhenjournal.app", "free"],
+                        ["somewhen.app", "no"],
+                        ["App Store clear", "free"],
+                    ],
+                },
+            ];
+
+            document.getElementById("cards").innerHTML = NAMES.map(
+                (n) => `
+    <article class="card${n.pick ? " pick" : ""}">
+        <div class="top">${ICONS[n.id]()}<div><div class="mark">${n.word[0]}<span>${n.word[1]}</span></div><div class="store">${n.store}</div></div></div>
+        <p class="tag">${n.tag}</p>
+        <p class="why">${n.why}</p>
+        <div class="chips">${n.chips.map(([t, k]) => `<i class="${k}">${t}</i>`).join("")}</div>
+        <div class="home">
+            <figure><div class="blank"></div>Photos</figure>
+            <figure>${ICONS[n.id]()}${n.word.join("")}</figure>
+            <figure><div class="blank"></div>Notes</figure>
+            <figure><div class="blank"></div>Maps</figure>
+        </div>
+    </article>`,
+            ).join("");
+        </script>
+    </body>
+</html>

@@ -1,0 +1,46 @@
+---
+type Props = { title: string; description: string };
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <style is:global>
+            :root {
+                --sheet: #fbfaf6;
+                --grid: #dbe3ea;
+                --ink: #23262d;
+                --soft: #5d6370;
+                --signal: #c43d22;
+                color-scheme: light;
+            }
+            body {
+                margin: 0;
+                color: var(--ink);
+                background-color: var(--sheet);
+                background-image:
+                    linear-gradient(var(--grid) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+                background-size: 20px 20px;
+                font:
+                    16px/1.6 system-ui,
+                    sans-serif;
+            }
+            main {
+                max-width: 640px;
+                margin: 0 auto;
+                padding: 64px 16px;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <slot />
+        </main>
+    </body>
+</html>

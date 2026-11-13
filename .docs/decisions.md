@@ -1,0 +1,46 @@
+# Decisions
+
+## 2026-11-13: design direction
+
+Squared paper, as drawn in `.scratchpad/directions.html` (direction A), is the design. A warm
+off-white sheet with a 20 px grid (#fbfaf6 on #dbe3ea), one ink (#23262d) and one red (#c43d22)
+for the voice, Kalam for what you said and Schibsted Grotesk for labels. The voice is drawn as a
+pen line, the year fills in as squares, and a search runs as a red streak along the grid.
+Margin and Late room are set aside.
+
+Product shape: recording opens in one tap, Ask returns moments in your own voice rather than a
+written answer, playback starts at the words that matched, and one moment can be sent as a short
+captioned clip.
+
+## 2026-11-13: naming shortlist
+
+About 90 names were checked against .com and .app (RDAP), the US App Store and a web search.
+The shortlist is in `.scratchpad/names.html`: Inkhum (recommended; .com and .app both free),
+Penhum, Humline, Saidline, Inksay and Humday. A trademark search in classes 9 and 42 and a
+Google Play check are still to do. HUM is a live US mark, which matters most for the Hum- names.
+
+## 2026-11-13: names, round two, and repo layout
+
+Naib set the -hum names aside. The second shortlist in `.scratchpad/names.html` is Earlier
+(recommended, with getearlier.app), Oncesaid, Saidline, Saidwell and Somewhen.
+
+The app gets its own repo in LingerCam's layout: `apps/app` (Expo SDK 58, Expo Router, with local
+modules `transcribe` and `embed`), `apps/site` (Astro: landing, privacy, support), `packages/core`
+(pure TypeScript for moments, timings, ranking and clips, tested without a phone), `brand/`,
+`.docs/` and `.scratchpad/`. No API until backup or sync needs one. The folder is renamed once the
+name is chosen.
+
+## 2026-11-13: the name is Oncesaid
+
+Store title "Oncesaid: Voice Journal". oncesaid.app and oncesaidapp.com were both unregistered on
+13 November 2026 and no App Store app starts with the name. The folder moved from
+`voicejournal-tmp` to `oncesaid`. Still to do: register the domains, and a trademark search in
+classes 9 and 42 (US, Canada, EU).
+
+## 2026-11-13: repo set up
+
+The repo has LingerCam's tooling (pnpm workspace, Expo SDK 58, prettier, eslint, a pre-commit hook
+running `pnpm check`), a minimal app that opens on a placeholder Record screen, a one-page site,
+and `packages/core` with tested word timing, moment and playback logic. Ports 8160 to 8169 are
+Oncesaid's. Unlike LingerCam, `.scratchpad/` is committed, since the design explorers are the
+design's source for now.
