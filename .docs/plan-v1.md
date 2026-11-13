@@ -1162,3 +1162,41 @@ recording through Maestro (`record-button`, then the saved message); Record, Day
 back through the tab and placeholder test ids; and, with `run=access&state=expired`, the record
 button opening the paywall. On a phone: live words, haptics and the real interruption and cap
 events.
+
+### Days, 13 November 2026
+
+Built on `build/v1-days`: the Days screen (`src/days.tsx`), with two new files beside it.
+
+- `entry-dates.ts` (new): how an entry's time and length read on Days, in the phone's own date
+  order ("Tue Nov 10 · 9:40 pm" on en-US), "12 sec" under a minute and whole minutes after, and
+  the kicker ("8 entries since September", with the year when it isn't this year, and "A new
+  journal" when there are none). It's pure but uses `Intl` with the phone's locale, so it stays in
+  the app; it could move to core with tests at a merge.
+- `entry-peaks.ts` (new): `usePeaks(path)` and `loadPeaks(path)`, the same file and API the ask
+  builder wrote on `build/v1-ask-moment`, so the two merge as one. This copy narrows `loaded`
+  explicitly, because `loaded?.path === path ? loaded.peaks` fails `tsc` here.
+- Days is a `FlatList` over `GridLines` instead of `<Sheet tabs scroll>`, so a year of entries
+  stays virtualised. It uses the kit's `useTabBarSpace()` for the fade clearance, and starts below
+  the status bar so entries don't scroll under the clock. `Sheet`'s scroll mode does let content
+  run under the status bar; that's worth fixing in the kit.
+- The squares show 70 days at 14 a row; tapped, 378 days at 21 a row (about a year), and tapped
+  again, back. Today is red, a day with a live entry is filled ink.
+- Rows: date and time left, length right, the first line in Kalam (soft for "Recording now.",
+  "Writing out the words." and "No words were picked up in this one."), and the pen line from
+  `peaks.bin` at 60 points and 18 pt. A row is disabled while it's recording. Tapping opens
+  `/entry/[id]` with only `id`; touch and hold asks before deleting.
+- The header has Kept (`days-kept`) and Settings (`days-settings`). The empty state is a short
+  note and "Record your first entry" (`days-record-first`), which opens the Record tab.
+- Test ids: `days-screen`, `days-squares`, `days-entry-<n>`, `days-empty`.
+
+The entry detail at `/entry/[id]` is `src/moment.tsx`, which the ask builder is writing on
+`build/v1-ask-moment` with a shared player (`src/player.ts`). Days doesn't build a second one. Moment
+needs to handle being opened from Days with only `id`: show the entry from the start, title or
+first line, and play the whole entry.
+
+What ran on the "Oncesaid days" simulator (iPhone 17 Pro, iOS 26.5, Metro on 8165): the empty
+state on a cleared journal; the sample journal with 8 entries, compared with the design's Days
+phone; the year view and back; scrolling under the tab bar's fade; an entry opening
+`/entry/[id]`; Kept opening; delete through the confirm (the kicker went to 7). Expo's floating
+dev menu button sits over the Settings button on the simulator, so that tap opened the dev menu
+instead; the button is wired the same way as Kept.
