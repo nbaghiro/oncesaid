@@ -969,3 +969,52 @@ rather than assume the model loads.
   taken and the number of progress events, plus `ok`. Pass an entry's `audio.m4a` to clip real
   audio instead of the tones. On the simulator on 13 November 2026: `ok: true`, video in about
   0.6 s with 46 progress events, audio in about 10 ms.
+
+### Native modules merged, 13 November 2026
+
+`build/v1-record`, `build/v1-transcribe` and `build/v1-embed-clip` are merged into `build/v1`.
+The only conflicts were the three builders' notes above, and all three are kept. After a clean
+prebuild the app builds for the simulator with no warnings from `modules/`.
+
+**Module checks.** `src/module-checks.tsx` runs every harness from the dev tools, or straight from
+a link such as `xcrun simctl openurl booted "oncesaid://dev?check=record"`. It shows the report
+and writes it to `Documents/module-checks/<name>.json` in the app's container
+(`xcrun simctl get_app_container booted app.oncesaid data`). The checks are `record`,
+`recordLong`, `crash`, `recover`, `transcribe`, `embed`, `clip`, `clipRecording` (clips the
+longest harness recording, so the clip module cuts audio the recorder made) and `clear`.
+`dev-tools.tsx` shows only this for now. The settings builder keeps it as a section when building
+the rest of the dev tools.
+
+What ran on "Oncesaid iPhone 17 Pro" (iOS 26.5), in the app:
+
+- **record:** all 16 steps passed. With `long`, a 67 second recording rolled over into 4 segments
+  and joined into one `audio.m4a` (AAC mono 44.1 kHz, 67.0 s) with exactly 3,350 peak bytes. The
+  Mac's microphone gave real but quiet audio (about -30 dB at its loudest). A recording killed with
+  `simctl terminate` after 42 seconds was found on relaunch and finished at 30.1 seconds from the
+  closed segment.
+- **clip:** `ok: true` on the test tones and on a real recording. ffprobe: H.264 High, 1080 by
+  1920, 30 fps, AAC LC mono, exactly 6.000 s; the audio trim is 6.5 s. The frame at 3 seconds
+  shows card 3, as it should. All four failure cases rejected with readable sentences.
+- **embed:** `available: false`, "Embedding model requires compilation", as the builder found.
+  `info` reports 512 dimensions, but no vector could be made on the simulator.
+- **transcribe:** permission granted, then `localeStatus` gave `supported: false` and
+  `transcribeFile` rejected with "This phone can't turn speech into text on the device". So the
+  simulator can't transcribe inside the app either, and the sample journal will use its stored
+  transcripts there. The word logic check (`check-words.sh`) passes on the Mac.
+
+For the next builders:
+
+- **Error text.** Transcribe rejections reach JavaScript wrapped as "Calling the 'transcribeFile'
+  function has failed → Caused by: …", like record's. Clip and embed messages arrive clean. Use
+  `recordErrorMessage` (or the same stripping) before showing a transcribe error.
+- **The speech permission prompt says audio goes to Apple.** `requestPermission` shows the system
+  text "Speech data from this app will be sent to Apple to process your requests", which
+  contradicts "nothing leaves your phone". On the Mac, SpeechTranscriber worked without that
+  authorization. If a real iPhone confirms that too, onboarding should stop asking for it
+  **(verify)**.
+- `apps/app/expo-env.d.ts`, which `expo start` writes, is now in `.prettierignore`.
+
+Only a real iPhone can confirm: transcription (live and from a file) and the model download,
+meaning search, whether SpeechTranscriber needs speech recognition permission, a real call or
+Siri interrupting a recording, AirPods route changes, recording with the screen locked, how long a
+30 minute join takes, and clip export speed on the phone's encoder.

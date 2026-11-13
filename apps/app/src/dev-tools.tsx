@@ -1,5 +1,5 @@
-import { Placeholder } from "./placeholder.tsx";
+import { ModuleChecks } from "./module-checks.tsx";
 
 export function DevTools() {
-    return <Placeholder title="Dev tools" />;
+    return <ModuleChecks />;
 }
