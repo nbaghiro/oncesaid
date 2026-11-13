@@ -191,6 +191,18 @@ Measured on macOS 26.3 on 13 November 2026 (not on a phone): a 4.5 second `say` 
 with one word per run and correct times. en-US turned "Mum" into "Mom", which matters for the
 sample journal's expected transcripts.
 
+**Dev harness.** `modules/transcribe/transcribe-harness.ts` exports `runTranscribeHarness({
+locale?, text?, speed? })` for development builds. It asks for speech permission, checks the
+locale (installing it if it's supported and missing), writes synthesized speech to
+`Caches/transcribe-harness.caf` with `devSpeakToFile`, transcribes that file, then runs
+`startLive`, plays the same file into the live session with `devFeedLive` (the recorder's tap
+format, at twice real time by default) and `finishLive`. It resolves with a `HarnessReport`: each
+step with `ok`, a detail line and its time in milliseconds, the words from both paths and how many
+`volatile` and `final` events arrived. It never throws; a failed step ends the run and is the last
+entry in `steps`. The merge step can call it from a button in the dev tools and show the steps.
+`devSpeakToFile` and `devFeedLive` reject with "only available in development builds" in release.
+The word logic has a Mac check beside it: `apps/app/modules/transcribe/check-words.sh`.
+
 ### embed
 
 Exported from `modules/embed/embed.ts` as `Embedder`.
@@ -794,3 +806,41 @@ iphonesimulator -destination 'platform=iOS Simulator,name=Oncesaid iPhone 17 Pro
 
 Builders add dated notes here when a contract changes or something needs the next builder's
 attention.
+
+### 2026-11-13: transcribe
+
+- **Simulator.** In a process spawned on the "Oncesaid iPhone 17 Pro" simulator (iOS 26.5),
+  `SpeechTranscriber.isAvailable` is false, `supportedLocales` is empty, and analysis fails with
+  "Audio format is not supported". So on the simulator `localeStatus` reports
+  `supported: false`, and `startLive`, `transcribeFile` and `installLocale` reject with
+  `ERR_UNAVAILABLE` ("This phone can't turn speech into text on the device."). The sample journal
+  will take its stored-transcript path there. That was a command-line process rather than the app,
+  so the harness above is how the merge step confirms it in the app.
+- **Mac.** The same Swift (with stub `ExpoModulesCore` and `OncesaidRecord` modules) ran on macOS
+  26.3: file and live transcription of a 5.2 second synthesized passage gave the same 18 words,
+  with times within 0.06 seconds of each other, 26 `volatile` and 2 `final` events, and no
+  speech authorization requested. Whether the phone needs `SFSpeechRecognizer` authorization is
+  still unconfirmed; onboarding asks anyway.
+- **Installed.** `localeStatus` and the checks before `startLive` and `transcribeFile` use
+  `SpeechTranscriber.installedLocales`, as planned, rather than `AssetInventory.status`: on the Mac,
+  `status` said `supported` for an en-US model that was installed and working.
+- **Missing model.** `startLive` and `transcribeFile` don't download anything. They reject with
+  `ERR_NOT_INSTALLED` and a message naming the language, and the app calls `installLocale`.
+- **Error codes.** Rejections carry a `code` as well as the readable message: `ERR_UNAVAILABLE`,
+  `ERR_UNSUPPORTED`, `ERR_NOT_INSTALLED`, `ERR_INSTALL`, `ERR_NO_SPACE`, `ERR_NO_FILE`,
+  `ERR_UNREADABLE`, `ERR_NO_LIVE`, `ERR_FORMAT`, `ERR_TRANSCRIBE` and `ERR_DEV_ONLY`.
+- **Live.** `finishLive` waits up to 5 seconds for the recorder to end the tap, then ends it
+  itself, and uses `finalizeAndFinishThroughEndOfInput()` once the input has ended (the same
+  result as `finalizeAndFinish(through:)` without rounding the end time). If the analyzer failed
+  part way, `finishLive` rejects rather than returning part of the entry, so ingest transcribes the
+  whole file. With no audio at all it resolves with no words. `startLive` while a session is
+  running cancels the old one. Each `final` event is followed by `volatile` with empty text, so
+  the faint text never repeats words that just became final.
+- **Timeline.** Converted buffers are stamped from a running count of output frames, re-anchored
+  to the recorder's `sampleTime` whenever it jumps, so the analyzer sees one gapless timeline.
+- **Words.** A timed run holding several words shares its time between them by length. Untimed
+  text that follows a word directly (punctuation) joins it; untimed words after a space become
+  words with no length at the previous word's end. Times are rounded to the millisecond.
+- **Locale tags.** `Transcript.locale` and `model` use BCP 47 tags: `"en-US"` and
+  `"apple.speechtranscriber/en-US"` (the export example above shows `en_US`).
+- **Contract additions.** `devSpeakToFile` and `devFeedLive` in `transcribe.ts`, for the harness.
