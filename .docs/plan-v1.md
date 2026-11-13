@@ -1097,3 +1097,68 @@ What ran on "Oncesaid iPhone 17 Pro" (iOS 26.5):
 
 Not checked: RevenueCat with a real key, live words in `recorder.ts` (needs a phone), meaning
 search, and the 30 minute cap through `recorder.ts`.
+
+### Paper kit and Record, 13 November 2026
+
+Built on `build/v1`: the paper kit and the Record screen. Every route in the table above already
+existed; Days, Ask, Moment, Share, Kept, Settings and Paywall still render `src/placeholder.tsx`,
+which now draws the grid page, the header and a back button (on stack screens), so each builder
+only replaces their own screen file.
+
+**The kit**, all in `apps/app/src/`:
+
+- `paper.ts` adds `GRID_ORIGIN` (lines at x = 19 and y = 9 plus every 20 pt, from the screen's
+  top left, as the design's `background-position` puts them), `PAGE` (22 pt sides, 10 pt under
+  the status bar) and `TYPE` (kicker, title, live, said, hint, label, body, timer).
+- `grid-lines.tsx` (new, not in the ownership table): `GridLines({ top, left, square })`, an SVG
+  pattern placed so its lines meet the page's grid wherever the view sits. It's separate from
+  `sheet.tsx` so the tab bar can use it without an import cycle. The share card can use it with
+  `square={16}`.
+- `sheet.tsx`: `Sheet({ scroll, tabs })`, the page with the fixed grid, the safe area and the
+  design's margins. Content scrolls over the grid. `tabs` keeps the last line clear of the tab
+  bar.
+- `tab-bar.tsx`: `TabBar` (passed to `Tabs` as `tabBar`) and `useTabBarSpace()`. The bar is
+  absolutely positioned, so every tab screen runs under it; a 22 pt SVG mask fades the content
+  out while the grid carries on over the fade. Test ids `tab-record`, `tab-days`, `tab-ask`.
+- `icons.tsx`: `Icon({ name, size, color })` with the design's tab icons plus play, pause, mic,
+  full, keep, kept, share, back, close and settings.
+- `icon-button.tsx`: `IconButton`, round, outlined or `filled` (play is `filled`).
+- `ink-button.tsx`: `InkButton`, `solid` (Send clip) or `ghost` (Full, Keep).
+- `pen-line.tsx`: `PenLine({ peaks, height, width?, played, points })`. Without `width` it fills
+  its parent. It draws the whole line faint and the played part red on top, both through core's
+  `penLine`, so the two always share one geometry.
+- `squares.tsx`: `Squares({ cells, columns, onPress })` for `recentDays` cells.
+- `said-text.tsx`: `SaidText({ words, marks })` for matched words, or `current` for karaoke
+  (said ink, current word in the wash, the rest faint). The wash is a background plus a red
+  underline; React Native can't draw the design's inset shadow.
+- `page-header.tsx` (new): `PageHeader({ kicker, title, actions, leading })`.
+
+**Fonts.** Kalam and Schibsted Grotesk were already embedded at build time by the `expo-font`
+config plugin, so they're there before the first screen without a runtime load. The PostScript
+names in `FONT` match the files. Kalam needs a line height of about 1.4 times its size or iOS clips
+the tops of capitals, so `TYPE.title` uses 42 with negative margins to keep the design's spacing.
+
+**Record** (`src/record.tsx`) follows the design: the date kicker (in the phone's own date order,
+so en-CA reads "Friday, November 13"), the title, the red timer with its dot, live words (said in
+ink, forming faint, scrolled to the newest line), the live pen line, the 92 pt button with the
+dashed red ring turning every 14 seconds while recording, and the hint. The live line puts
+0.16 s of peaks in each point, fills from the left to 46 of 56 points and then scrolls; the paper
+ahead of it is a flat faint line, since there's no audio there yet. Other states: the 25 minute
+note, the 30 minute message, "Saved. You'll find it in Days.", Saving, an interruption with
+Continue and Finish (Finish only for `storage`), the microphone error with Open Settings, and the
+trial-ended state (the timer hidden, a note that recording needs Plus and that every recording
+stays playable, shareable and exportable, a faint dot, and "See Oncesaid Plus"; the button opens
+the paywall too). The tab bar shows on Record, though the design's Record phone has none, because
+Record is a tab.
+
+**Previews.** In development builds `oncesaid:///?preview=<name>` shows a fixed Record state from
+`src/record-preview.ts` (new): `idle`, `recording`, `notice`, `call`, `storage`, `saving`, `saved`,
+`limit`, `microphone` and `expired`. The simulator can't transcribe or be interrupted, so this is
+how those states are seen there. Buttons do nothing in a preview.
+
+What ran on "Oncesaid iPhone 17 Pro" (iOS 26.5): screenshots of every preview compared with the
+design's Record phone (rendered from `directions.html` with headless Chrome); a real 10 second
+recording through Maestro (`record-button`, then the saved message); Record, Days, Ask, Kept and
+back through the tab and placeholder test ids; and, with `run=access&state=expired`, the record
+button opening the paywall. On a phone: live words, haptics and the real interruption and cap
+events.
