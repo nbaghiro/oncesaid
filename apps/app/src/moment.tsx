@@ -1,5 +1,307 @@
-import { Placeholder } from "./placeholder.tsx";
+import { MOMENT_OPTIONS } from "@oncesaid/core/moments";
+import { clock, passageAt } from "@oncesaid/core/playback";
+import { firstLine } from "@oncesaid/core/transcript";
+import { joinWords, wordAt } from "@oncesaid/core/words";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
+import { ScrollView, StyleSheet, Text, View, type GestureResponderEvent } from "react-native";
 
-export function Moment() {
-    return <Placeholder title="Moment" />;
+import { usePeaks } from "./entry-peaks.ts";
+import { IconButton } from "./icon-button.tsx";
+import { InkButton } from "./ink-button.tsx";
+import { keepMoment, unkeepMoment, useEntry, useKeptMoment, type Entry } from "./journal.ts";
+import { PageHeader } from "./page-header.tsx";
+import { FONT, PAPER, TYPE } from "./paper.ts";
+import { PenLine } from "./pen-line.tsx";
+import { pause, play, playbackState, resume, seek, usePlayback } from "./player.ts";
+import { SaidText } from "./said-text.tsx";
+import { Sheet } from "./sheet.tsx";
+
+/** A moment plays on a little past its last word, so the voice isn't cut mid-breath. */
+const TAIL = 0.5;
+const SIDE_WIDTH = 104;
+
+function number(value: string | undefined): number | null {
+    if (value === undefined) return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
 }
+
+function kicker(time: number): string {
+    const date = new Date(time);
+    const day = new Intl.DateTimeFormat(undefined, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+    }).format(date);
+    const at = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(
+        date,
+    );
+    return `${day} · ${at}`;
+}
+
+function BackButton() {
+    return (
+        <IconButton
+            icon="back"
+            label="Back"
+            testID="moment-back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/days"))}
+        />
+    );
+}
+
+/** The pen line of the whole entry, played part in red, that a finger can drag through. */
+function Scrubber({
+    peaks,
+    played,
+    onSeek,
+}: {
+    peaks: readonly number[];
+    played: number;
+    onSeek: (fraction: number) => void;
+}) {
+    const [width, setWidth] = useState(0);
+    const at = (event: GestureResponderEvent) => {
+        if (width > 0) onSeek(Math.min(1, Math.max(0, event.nativeEvent.locationX / width)));
+    };
+    return (
+        <View
+            testID="moment-scrubber"
+            accessible
+            accessibilityRole="adjustable"
+            accessibilityLabel="Position in the entry"
+            onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+            style={styles.scrubber}
+            onStartShouldSetResponder={() => true}
+            onMoveShouldSetResponder={() => true}
+            onResponderTerminationRequest={() => false}
+            onResponderGrant={at}
+            onResponderMove={at}
+        >
+            <View pointerEvents="none">
+                <PenLine peaks={peaks} height={46} points={60} played={played} />
+            </View>
+        </View>
+    );
+}
+
+function Passage({
+    entry,
+    start,
+    first,
+    last,
+}: {
+    entry: Entry;
+    start: number;
+    first: number | null;
+    last: number | null;
+}) {
+    const playback = usePlayback();
+    const peaks = usePeaks(entry.peaksPath) ?? [];
+    const words = entry.words;
+    const hasRange = first !== null && last !== null && last >= first && first < words.length;
+    // A found moment starts playing a little before its first word, so those words show too.
+    const anchor = hasRange
+        ? {
+              first: Math.max(0, Math.min(first, wordAt(words, start))),
+              last: Math.min(last, words.length - 1),
+          }
+        : { first: 0, last: Math.min(words.length, MOMENT_OPTIONS.size) - 1 };
+    const momentEnd = hasRange ? (words[anchor.last]?.end ?? entry.duration) + TAIL : null;
+    const source = { entryId: entry.id, audioPath: entry.audioPath, duration: entry.duration };
+
+    const mine = playback.entryId === entry.id;
+    const duration = mine && playback.duration > 0 ? playback.duration : entry.duration;
+    const time = mine ? playback.time : start;
+    const current = mine ? wordAt(words, time) : -1;
+    const passage = passageAt(words.length, current, anchor);
+    const shown = words.slice(passage.first, passage.last + 1);
+    const kept = useKeptMoment(entry.id, passage.first, passage.last);
+
+    // Leaving the screen stops this entry, so audio never plays on with nothing showing it.
+    useEffect(
+        () => () => {
+            if (playbackState().entryId === entry.id && playbackState().playing) pause();
+        },
+        [entry.id],
+    );
+
+    function toggle() {
+        if (mine && playback.playing) {
+            pause();
+            return;
+        }
+        const ended = momentEnd !== null && playback.time >= momentEnd - TAIL - 0.05;
+        const atEnd = duration > 0 && playback.time >= duration - 0.05;
+        const started =
+            mine && playback.time > 0 && !ended && !atEnd
+                ? resume()
+                : play({ ...source, from: start, until: momentEnd, key: "moment" });
+        started.catch(() => undefined);
+    }
+
+    function full() {
+        play({ ...source, from: 0, until: null, key: "full" }).catch(() => undefined);
+    }
+
+    function keep() {
+        const head = words[passage.first];
+        const tail = words[passage.last];
+        if (head === undefined || tail === undefined) return;
+        const write = kept
+            ? unkeepMoment(kept.id)
+            : keepMoment({
+                  entryId: entry.id,
+                  firstWord: passage.first,
+                  lastWord: passage.last,
+                  start: head.start,
+                  end: tail.end,
+                  text: joinWords(shown),
+              });
+        write.catch(() => undefined);
+    }
+
+    const title = entry.title || firstLine(words, 44) || "No words were picked up";
+    const playing = mine && playback.playing;
+    return (
+        <>
+            <PageHeader
+                kicker={kicker(entry.createdAt)}
+                title={title}
+                leading={
+                    <View style={styles.leading}>
+                        <BackButton />
+                        <IconButton
+                            icon="share"
+                            label="Share this moment"
+                            testID="moment-share"
+                            disabled={shown.length === 0}
+                            onPress={() =>
+                                router.push({
+                                    pathname: "/share",
+                                    params: {
+                                        entry: entry.id,
+                                        first: String(passage.first),
+                                        last: String(passage.last),
+                                    },
+                                })
+                            }
+                        />
+                    </View>
+                }
+            />
+            <ScrollView style={styles.passage} showsVerticalScrollIndicator={false}>
+                {shown.length > 0 ? (
+                    <SaidText
+                        testID="moment-words"
+                        words={shown}
+                        {...(mine ? { current: current - passage.first } : {})}
+                        style={styles.karaoke}
+                    />
+                ) : (
+                    <Text testID="moment-no-words" style={styles.noWords}>
+                        No words were picked up in this one. It still plays in full.
+                    </Text>
+                )}
+            </ScrollView>
+            <Scrubber
+                peaks={peaks}
+                played={duration > 0 ? time / duration : 0}
+                onSeek={(fraction) => {
+                    seek(source, fraction * duration).catch(() => undefined);
+                }}
+            />
+            <View style={styles.times}>
+                <Text testID="moment-time" style={styles.time}>
+                    {clock(time)}
+                </Text>
+                <Text style={styles.time}>{clock(duration)}</Text>
+            </View>
+            <View style={styles.controls}>
+                <View style={styles.side}>
+                    <InkButton
+                        label="Full"
+                        icon="full"
+                        variant="ghost"
+                        testID="moment-full"
+                        accessibilityLabel="Play the whole entry"
+                        onPress={full}
+                        style={styles.sideButton}
+                    />
+                </View>
+                <IconButton
+                    icon={playing ? "pause" : "play"}
+                    label={playing ? "Pause" : "Play this moment"}
+                    testID="moment-play"
+                    onPress={toggle}
+                    filled
+                    size={64}
+                />
+                <View style={[styles.side, styles.sideEnd]}>
+                    <InkButton
+                        label={kept ? "Kept" : "Keep"}
+                        icon={kept ? "kept" : "keep"}
+                        variant="ghost"
+                        testID="moment-keep"
+                        accessibilityLabel={
+                            kept ? "Kept. Tap to stop keeping it" : "Keep this moment"
+                        }
+                        disabled={shown.length === 0}
+                        onPress={keep}
+                        style={styles.sideButton}
+                    />
+                </View>
+            </View>
+        </>
+    );
+}
+
+/** An entry playing with its words lighting up, opened at a found moment or from the start. */
+export function Moment() {
+    const params = useLocalSearchParams<{
+        id: string;
+        start?: string;
+        first?: string;
+        last?: string;
+    }>();
+    const entry = useEntry(params.id);
+    return (
+        <Sheet testID="moment-screen">
+            {entry === undefined ? null : entry === null || entry.deletedAt !== null ? (
+                <>
+                    <PageHeader kicker="Oncesaid" title="Not found" leading={<BackButton />} />
+                    <Text style={styles.noWords}>
+                        This entry isn&apos;t in your journal any more.
+                    </Text>
+                </>
+            ) : (
+                <Passage
+                    entry={entry}
+                    start={number(params.start) ?? 0}
+                    first={number(params.first)}
+                    last={number(params.last)}
+                />
+            )}
+        </Sheet>
+    );
+}
+
+const styles = StyleSheet.create({
+    leading: { flex: 1, flexDirection: "row", justifyContent: "space-between" },
+    passage: { flex: 1, marginTop: 6 },
+    karaoke: { fontFamily: FONT.said, fontSize: 23, lineHeight: 32, color: PAPER.ink },
+    noWords: { ...TYPE.hint, marginTop: 6 },
+    scrubber: { paddingVertical: 8, marginTop: 4 },
+    times: { flexDirection: "row", justifyContent: "space-between", marginTop: -2 },
+    time: {
+        fontFamily: FONT.labelMedium,
+        fontSize: 11.5,
+        color: PAPER.soft,
+        fontVariant: ["tabular-nums"],
+    },
+    controls: { flexDirection: "row", alignItems: "center", marginTop: 14 },
+    side: { flex: 1, alignItems: "flex-start" },
+    sideEnd: { alignItems: "flex-end" },
+    sideButton: { width: SIDE_WIDTH },
+});
