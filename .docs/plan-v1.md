@@ -1162,3 +1162,63 @@ recording through Maestro (`record-button`, then the saved message); Record, Day
 back through the tab and placeholder test ids; and, with `run=access&state=expired`, the record
 button opening the paywall. On a phone: live words, haptics and the real interruption and cap
 events.
+
+### Ask and Moment, 13 November 2026
+
+Built on `build/v1-ask-moment`: the Ask screen (`src/ask.tsx`) and the Moment screen
+(`src/moment.tsx`), with four new files that aren't in the ownership table, plus two additions to
+core.
+
+- `player.ts` (owned by "record and days" in the table, written here because Moment needs it): one
+  `expo-audio` player for the whole app, with state outside React (`usePlayback()`). `play({
+entryId, audioPath, from, until, key })` seeks and plays, pausing itself at `until`; `resume`,
+  `pause` and `seek` (which loads the entry without playing). `key` says who started it (a
+  result's moment id, `"moment"` or `"full"`), so a card knows it's the one playing, and a moment
+  played on Ask carries on when its Moment screen opens. `play` refuses while the recorder isn't
+  idle, since the recorder owns the audio session. The Days builder should use this file rather
+  than write another.
+- `entry-peaks.ts`: `usePeaks(peaksPath)` reads `peaks.bin` once and keeps the 32 most recent
+  entries. Days can use it for its pen lines.
+- `ask-result.tsx`: the result card. The play button is absolutely positioned top-right; the
+  quote's first line is found by laying the quote out once at the narrower width
+  (`onTextLayout`), then drawn as two `SaidText` runs, so the text wraps round the button the way
+  the design's float does.
+- `search-streak.tsx`: the red streaks, one across grid row 12 and one down grid column 12. Ask
+  measures where its content sits with `measureInWindow` when a search starts, so the streaks land
+  on the page's lines. They run for at least 1.6 s. An `Animated.delay` inside a native-driven
+  looped sequence never ran on the simulator, so each streak loops a plain `timing`. The streak
+  line is drawn as 14 Views of rising opacity rather than an SVG gradient.
+- Core: `passageAt(count, current, anchor)` and `clock(seconds)` in `playback.ts`, with tests.
+
+**Behaviour.**
+
+- Ask searches on the keyboard's Search key, not as you type, and searches again quietly when the
+  journal changes. Without Plus the box opens the paywall and a note says every entry is still in
+  Days to play, share and export. The mic icon is drawn as in the design but doesn't dictate; tapping
+  the box focuses the field, and the keyboard's own dictation works.
+- A card's play button plays from `playFrom` to the moment's end and turns into pause. Tapping the
+  card opens `/entry/[id]` with `start`, `first` and `last`.
+- Moment shows the found moment (widened back to the word where playback starts) and turns pages
+  of the same size as playback moves on, so Full and scrubbing keep the words in view. Before
+  anything plays the passage is all ink; once this entry is playing it's said, now and to-come.
+  Play plays the moment and stops 0.5 s after its last word; Full plays the whole entry; the pen
+  line covers the whole entry and can be tapped or dragged. Keep keeps the passage on screen and
+  turns into Kept (tap again to stop keeping it). Share sends `entry`, `first` and `last` of that
+  passage to `/share`. Leaving Moment pauses its entry.
+
+**Differences from the design kept on purpose.** Moment has a back button and the share button in
+a row above the kicker, since it's a stack screen. Card dates follow the phone's date order
+("Wed, Sep 2"). Only the first card says "into the entry", as drawn. Quotes come from
+`quoteWindow`, so a quote can start mid-sentence ("the old house the whole time. Her garden...").
+
+What ran on a simulator named "Oncesaid ask-moment" (iPhone 17 Pro, iOS 26.5) with Metro on 8166
+and the sample journal, through Maestro: "garden" and "tomatoes" return the right entries with the
+words marked; a card plays in place; opening it continues the same playback on Moment with words
+lighting up; play and pause; Keep to Kept; tapping the pen line seeks (0:09 of 0:14) and lights the
+words up to there; Full restarts from 0:00; with `run=access&state=expired`, Ask shows the note
+and the box opens the paywall. Fast refresh didn't pick up edits in this session, so each check
+relaunched the app. Not checked: meaning search (the simulator can't embed), playback with a real
+call interrupting, and audio from a 30 minute entry.
+
+For the merge: if a recording starts while something plays, the recorder takes the session and
+the player isn't told; Record could call `pause()` from `player.ts` before starting.
