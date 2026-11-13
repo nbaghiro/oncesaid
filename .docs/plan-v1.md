@@ -1328,3 +1328,28 @@ share sheet, both clips gone from `Caches/clips` afterwards; Kept with two momen
 and removing one; Settings in trial and Plus; the paywall in trial, expired (dev override) and
 Plus after a stub purchase at 15 days; Export to the share sheet. Not checked: RevenueCat with a
 real key, the speech permission and model download on a phone, and the links in a browser.
+
+### Merge, 13 November 2026
+
+The Days, Ask and Moment, and Share and Paywall branches are merged into `build/v1`.
+
+- `entry-peaks.ts` is the Days and Moment copy (`usePeaks`, `loadPeaks`). Share and Kept use it
+  too. `when.ts` is folded into `entry-dates.ts`, and clip lengths use core's `clock()`.
+- `Sheet` has a `modal` prop for page-sheet modals (Share, Export, Paywall), which replaces
+  `modal-lift.ts`. A scrolling `Sheet` now stops at the status bar instead of passing under the
+  clock.
+- Record pauses the shared player before it starts recording.
+- The dev link de-duplication keys on every parameter, so `run=keep` with a new `id` runs.
+- `NSMicrophoneUsageDescription` no longer mentions backup.
+- The Moment scrubber passes its measured width to `PenLine`. Without it the pen line didn't draw.
+- `placeholder.tsx` is gone, since every route has its screen.
+
+Walked by hand on "Oncesaid iPhone 17 Pro" with the sample journal: onboarding from a fresh
+install, a real recording, Days (year view, scrolling), Ask, Moment from Ask and from Days, Full,
+Keep, Share (a 12.7 s 1080x1920 H.264 clip with AAC, cleaned up after the sheet closed), Kept,
+Settings, Export (zip of 9 entries plus `journal.json`), and the paywall in trial, active (stub
+purchase) and expired. With the trial expired, recording and Ask open the paywall, and entries
+still play, share and export.
+
+Open the dev client with `&__expo_disable_fab=1` in its URL so Expo's floating button doesn't sit
+over the top-right buttons.
