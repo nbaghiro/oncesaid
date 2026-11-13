@@ -49,7 +49,12 @@ export type RecordStatus = {
     entryId?: string;
 };
 
-export type InterruptionReason = "call" | "siri" | "otherAudio" | "mediaReset";
+/**
+ * `call` when CallKit shows a call in progress. iOS doesn't say when Siri took the microphone, so
+ * Siri arrives as `otherAudio`. `storage` means a segment couldn't be written (the phone is full);
+ * it comes with `canResume: false`, and the screen should offer Finish only.
+ */
+export type InterruptionReason = "call" | "siri" | "otherAudio" | "mediaReset" | "storage";
 
 export type RecordEvents = {
     /** About 10 times a second: the newest peaks (0 to 1, 50 a second) since the last event. */
@@ -78,14 +83,35 @@ declare class RecordNative extends NativeModule<RecordEvents> {
     start(options: StartOptions): Promise<void>;
     pause(): Promise<void>;
     resume(): Promise<void>;
+    /**
+     * Joins the segments into `audio.m4a`. Called while the cap is already stopping, it waits for
+     * and returns that recording. If joining fails, it rejects and keeps the segments, and
+     * `findUnfinished` reports the entry on the next launch.
+     */
     stop(): Promise<Recording>;
     /** Stops without keeping anything and deletes the entry's folder. */
     discard(): Promise<void>;
     getStatus(): RecordStatus;
-    /** Entry folders under `root` whose recording never finished, oldest first. */
+    /**
+     * Entry folders under `root` whose recording never finished, oldest first. The entry being
+     * recorded right now is left out.
+     */
     findUnfinished(root: string): Promise<Unfinished[]>;
-    /** Joins an unfinished entry's closed segments into `audio.m4a` and writes its peaks. */
+    /**
+     * Joins an unfinished entry's segments into `audio.m4a` and sizes its peaks to match. Safe to
+     * call again on a folder that already finished. When nothing in the folder can be read it
+     * rejects and marks the manifest `failed`, so the folder isn't reported again.
+     */
     finishUnfinished(directory: string): Promise<Recording>;
 }
 
 export const Recorder = requireNativeModule<RecordNative>("OncesaidRecord");
+
+/**
+ * Expo wraps a rejected native call as "Calling the 'start' function has failed → Caused by: …".
+ * This returns only the recorder's own sentence, which is written to be shown on screen.
+ */
+export function recordErrorMessage(error: unknown): string {
+    const text = error instanceof Error ? error.message : String(error);
+    return text.split("Caused by: ").pop()?.trim() ?? text;
+}

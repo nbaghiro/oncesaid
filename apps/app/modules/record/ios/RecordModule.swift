@@ -1,49 +1,106 @@
 import ExpoModulesCore
 
+struct StartOptions: Record {
+    @Field var entryId: String = ""
+    @Field var directory: String = ""
+    @Field var startedAt: Double = 0
+    @Field var maxSeconds: Double = 1800
+    @Field var noticeSeconds: Double = 1500
+}
+
 public class RecordModule: Module {
+    private let recorder = Recorder()
+
     public func definition() -> ModuleDefinition {
         Name("OncesaidRecord")
 
         Events("level", "elapsed", "state", "interrupted", "segmentWritten", "limit", "route", "stopped")
 
+        OnCreate {
+            self.recorder.emit = { [weak self] name, body in
+                self?.sendEvent(name, body)
+            }
+        }
+
         AsyncFunction("getPermission") { () -> String in
-            "undetermined"
+            Recorder.permission()
         }
 
-        AsyncFunction("requestPermission") { () -> String in
-            throw NotBuiltException()
+        AsyncFunction("requestPermission") { () async -> String in
+            await Recorder.requestPermission()
         }
 
-        AsyncFunction("start") { (_: [String: Any]) in
-            throw NotBuiltException()
+        AsyncFunction("start") { (options: StartOptions) in
+            guard !options.entryId.isEmpty, !options.directory.isEmpty else {
+                throw Self.exception(RecordFailure("A recording needs an entry id and a folder."))
+            }
+            try Self.readable {
+                try self.recorder.start(
+                    Recorder.StartRequest(
+                        entryId: options.entryId,
+                        directory: Self.path(options.directory),
+                        startedAt: Int64(options.startedAt),
+                        maxSeconds: options.maxSeconds,
+                        noticeSeconds: options.noticeSeconds
+                    )
+                )
+            }
         }
 
         AsyncFunction("pause") {
-            throw NotBuiltException()
+            try Self.readable { try self.recorder.pause() }
         }
 
         AsyncFunction("resume") {
-            throw NotBuiltException()
+            try Self.readable { try self.recorder.resume() }
         }
 
-        AsyncFunction("stop") { () -> [String: Any] in
-            throw NotBuiltException()
+        AsyncFunction("stop") { () async throws -> [String: Any] in
+            do {
+                return try await self.recorder.stop()
+            } catch {
+                throw Self.exception(error)
+            }
         }
 
         AsyncFunction("discard") {
-            throw NotBuiltException()
+            try Self.readable { try self.recorder.discard() }
         }
 
         Function("getStatus") { () -> [String: Any] in
-            ["state": "idle", "elapsed": 0]
+            self.recorder.status()
         }
 
-        AsyncFunction("findUnfinished") { (_: String) -> [[String: Any]] in
-            []
+        AsyncFunction("findUnfinished") { (root: String) -> [[String: Any]] in
+            self.recorder.findUnfinished(root: Self.path(root))
         }
 
-        AsyncFunction("finishUnfinished") { (_: String) -> [String: Any] in
-            throw NotBuiltException()
+        AsyncFunction("finishUnfinished") { (directory: String) async throws -> [String: Any] in
+            do {
+                return try await self.recorder.finishUnfinished(directory: Self.path(directory))
+            } catch {
+                throw Self.exception(error)
+            }
         }
+    }
+
+    /// The contract asks for plain paths; a `file://` URI is accepted too rather than failing.
+    private static func path(_ value: String) -> String {
+        guard value.hasPrefix("file://"), let url = URL(string: value) else { return value }
+        return url.path
+    }
+
+    private static func readable(_ body: () throws -> Void) throws {
+        do {
+            try body()
+        } catch {
+            throw exception(error)
+        }
+    }
+
+    private static func exception(_ error: Error) -> Exception {
+        let message = (error as? RecordFailure)?.message
+            ?? "Something went wrong with the recording. Please try again."
+        return Exception(name: "RecordError", description: message, code: "ERR_RECORD")
     }
 }
