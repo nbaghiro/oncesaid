@@ -1,5 +1,1 @@
-import { Stack } from "expo-router";
-
-export default function Layout() {
-    return <Stack screenOptions={{ headerShown: false }} />;
-}
+export { Root as default } from "@/root.tsx";

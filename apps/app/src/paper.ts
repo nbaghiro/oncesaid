@@ -14,3 +14,17 @@ export const PAPER = {
 
 /** One square of the grid, in points. */
 export const SQUARE = 20;
+
+/**
+ * The bundled faces, by PostScript name (how iOS finds fonts embedded by the expo-font plugin).
+ * Kalam is for what you said and titles; Schibsted Grotesk is for labels and times.
+ */
+export const FONT = {
+    saidLight: "Kalam-Light",
+    said: "Kalam-Regular",
+    saidBold: "Kalam-Bold",
+    label: "SchibstedGrotesk-Regular",
+    labelMedium: "SchibstedGrotesk-Medium",
+    labelSemiBold: "SchibstedGrotesk-SemiBold",
+    labelBold: "SchibstedGrotesk-Bold",
+} as const;

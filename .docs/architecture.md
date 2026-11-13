@@ -5,7 +5,7 @@
 | Path               | What it holds                                                                                         |
 | ------------------ | ----------------------------------------------------------------------------------------------------- |
 | `apps/app`         | The Expo app: Expo SDK 58, Expo Router. Routes in `app/` only pick a screen from `src/`.              |
-| `apps/app/modules` | Local native modules: `record`, `transcribe`, `embed` (planned).                                      |
+| `apps/app/modules` | Local native modules (Swift, iOS): `record`, `transcribe`, `embed`, `clip`. See `.docs/plan-v1.md`.   |
 | `apps/site`        | The Astro website: landing, privacy, support and account deletion, which the stores need.             |
 | `packages/core`    | Plain TypeScript with tests, used by the app: word timings, search moments, playback and clip ranges. |
 | `brand/`           | Icon, wordmark and store screenshot sources.                                                          |
@@ -33,7 +33,7 @@ Neon Postgres, Cloudflare R2), as described in `recording-and-storage.md`.
 
 ## Versions
 
-Pinned in `pnpm-workspace.yaml` and kept in step with `../lingercam` and `../smallwares`: Expo SDK
+iPhone only, iOS 26.0 minimum. Pinned in `pnpm-workspace.yaml` and kept in step with `../lingercam` and `../smallwares`: Expo SDK
 58, React Native 0.88, React 19.3, TypeScript 6.0, Node 26, pnpm 10.33.
 
 ## Ports
@@ -50,8 +50,9 @@ Pinned in `pnpm-workspace.yaml` and kept in step with `../lingercam` and `../sma
 - **Design:** Squared paper. A warm sheet `#fbfaf6` with a 20 pt grid `#dbe3ea`, ink `#23262d`,
   soft `#5d6370`, faint `#9aa1ad`, and one red `#c43d22` with its wash `#fbe3dc`. The red is
   only ever the voice: the pen line, the record dot, a matched phrase.
-- **Type:** Kalam for what you said, Schibsted Grotesk for labels and times. Neither is bundled
-  yet; the app uses the system font until they are.
+- **Type:** Kalam for what you said, Schibsted Grotesk for labels and times, both under the OFL
+  and embedded by the `expo-font` plugin from `apps/app/assets/fonts/`. Use them through `FONT`
+  in `apps/app/src/paper.ts` (PostScript names).
 - **Shape:** hard ink outlines, 14 pt corners, round ink buttons, a solid offset shadow on the
   share card. No blur and no gradients.
 - **Motion:** the pen line draws as you speak; a search runs as a red streak along a grid line.

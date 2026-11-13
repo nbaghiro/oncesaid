@@ -44,3 +44,21 @@ running `pnpm check`), a minimal app that opens on a placeholder Record screen, 
 and `packages/core` with tested word timing, moment and playback logic. Ports 8160 to 8169 are
 Oncesaid's. Unlike LingerCam, `.scratchpad/` is committed, since the design explorers are the
 design's source for now.
+
+## 2026-11-13: v1 scope and build plan
+
+Naib set the first release: iPhone only with iOS 26.0 as the minimum, local only with no account
+or server, transcription by Apple's SpeechAnalyzer and SpeechTranscriber (no Whisper), entries
+capped at 30 minutes with a note at 25, and a 14-day free trial followed by Oncesaid Plus through
+RevenueCat (placeholder prices $4.99 a month and $39.99 a year). Without Plus, recording and Ask
+are locked, and every existing entry stays playable, shareable and exportable. No analytics or
+crash reporting. Cloud backup is a later piece of work, but ids, `updated_at` and `deleted_at`
+are in place for it.
+
+Choices made while writing `.docs/plan-v1.md`: search by meaning uses `NLContextualEmbedding`
+mean-pooled and centred on the journal's mean, over `NLEmbedding.sentenceEmbedding`, after a small
+comparison on macOS where both were weak and the contextual model ranked topical queries better.
+Keyword search (SQLite FTS5) carries most of the ranking weight. The trial is the app's own,
+counted from the end of onboarding. Export streams a zip with `fflate` so memory stays flat.
+Words are stored as JSON on each entry, and segments are tracked in a manifest in the entry's
+folder rather than in SQLite, because native code writes them without JavaScript running.

@@ -11,7 +11,8 @@ const config: ExpoConfig = {
     slug: "oncesaid",
     scheme: "oncesaid",
     version: "0.1.0",
-    platforms: ["ios", "android"],
+    // iPhone only for now. Android comes later behind the same module interfaces.
+    platforms: ["ios"],
     orientation: "portrait",
     userInterfaceStyle: "light",
     backgroundColor: PAPER.sheet,
@@ -32,7 +33,30 @@ const config: ExpoConfig = {
         package: "app.oncesaid",
         permissions: ["android.permission.RECORD_AUDIO"],
     },
-    plugins: ["expo-router"],
+    plugins: [
+        "expo-router",
+        ["expo-build-properties", { ios: { deploymentTarget: "26.0" } }],
+        ["expo-sqlite", { enableFTS: true }],
+        ["expo-audio", { microphonePermission: MICROPHONE }],
+        [
+            "expo-font",
+            {
+                fonts: [
+                    "./assets/fonts/Kalam_300Light.ttf",
+                    "./assets/fonts/Kalam_400Regular.ttf",
+                    "./assets/fonts/Kalam_700Bold.ttf",
+                    "./assets/fonts/SchibstedGrotesk_400Regular.ttf",
+                    "./assets/fonts/SchibstedGrotesk_500Medium.ttf",
+                    "./assets/fonts/SchibstedGrotesk_600SemiBold.ttf",
+                    "./assets/fonts/SchibstedGrotesk_700Bold.ttf",
+                ],
+            },
+        ],
+        ["expo-splash-screen", { backgroundColor: PAPER.sheet }],
+        "expo-sharing",
+        "expo-web-browser",
+        "expo-asset",
+    ],
     experiments: { typedRoutes: true },
 };
 
