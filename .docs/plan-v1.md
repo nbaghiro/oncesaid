@@ -1162,3 +1162,71 @@ recording through Maestro (`record-button`, then the saved message); Record, Day
 back through the tab and placeholder test ids; and, with `run=access&state=expired`, the record
 button opening the paywall. On a phone: live words, haptics and the real interruption and cap
 events.
+
+### Share, Kept, Settings, onboarding and paywall, 13 November 2026
+
+Built on `build/v1-share-paywall`: `share.tsx`, `share-card.tsx`, `share-clip.ts`, `kept.tsx`,
+`settings.tsx`, `onboarding.tsx`, `paywall.tsx`, and `export.tsx` restyled with the paper kit. The
+UI kit, routes and `root.tsx` are unchanged.
+
+**New files** (not in the ownership table):
+
+- `card-capture.ts`: captures a view as a PNG through react-native-view-shot's native module.
+  The package's `react-native` export condition points at its TypeScript source, which fails this
+  repo's strict type check (`verbatimModuleSyntax`, `exactOptionalPropertyTypes`), so importing
+  `react-native-view-shot` breaks `pnpm check`. A pnpm patch that drops that condition would let
+  the merge step use `captureRef` directly.
+- `entry-peaks.ts`: `readPeaks` and `useEntryPeaks`, an entry's `peaks.bin` as 0..1 values,
+  cached. Days and Moment may want the same; one copy should stay at merge.
+- `when.ts`: the date and length formats these screens print.
+- `legal-links.ts`: Terms of Use (Apple's standard licence agreement until Oncesaid has its own),
+  the privacy page at `https://oncesaid.app/privacy` (**not published yet**; the site has no
+  privacy page) and Apple's subscriptions page.
+- `language-name.ts`: Hermes has no `Intl.DisplayNames`, so common languages are listed.
+- `modal-lift.ts`: inside a page-sheet modal `Sheet` still pads by the screen's top safe area,
+  which leaves about 60 pt of empty sheet. Share, Paywall and Export pull their first row up. A
+  `modal` prop on `Sheet` would be the cleaner fix in the kit.
+
+**Share.** The still card draws the whole pen line red (the design shows it part played). Send clip
+renders one card per word (words under 0.18 s apart share a card), each a 360 by 640 pt frame drawn
+off the side of the screen and captured at 1080 by 1920, then calls `Clipper.exportVideo`; Send
+audio only uses `trimAudio`. Cards and clips are deleted after the share sheet closes. The quote
+starts with a capital and drops a trailing comma. Test ids: `share-send`, `share-send-audio`,
+`share-close`, `share-missing`.
+
+**Kept.** Cards like Ask's results, with the play button top-right and the quote wrapping around
+it: the first line is measured with `onTextLayout` and laid out narrower, the rest runs full width.
+Tapping a card or its play button opens `/entry/[id]` with `start`, `first` and `last`; long-press
+removes it after a confirm. Test ids `kept-<n>`, `kept-<n>-play`, `kept-back`, `kept-empty`.
+
+**Paywall.** Yearly first and selected, the price on the Subscribe button, the placeholder note
+when `placeholder` is true, the renewal and cancellation terms, Restore purchases, Terms of Use
+and Privacy Policy. The close button always shows. Because the trial is the app's own,
+subscribing during it starts billing straight away, and the terms say so.
+
+**Onboarding.** Three pages: what Oncesaid does, where the journal lives, then microphone and
+speech recognition. Once speech is allowed it checks the locale and downloads the model with
+progress; Start doesn't wait for the download. Test ids `onboarding-next`, `onboarding-back`,
+`onboarding-microphone`, `onboarding-speech`, `onboarding-done`.
+
+**Settings.** Plus status (trial days left, renewal, or expired), Manage subscription when
+active, Restore purchases, Export everything, the transcription language (read only; choosing one
+needs a supported-locales call the transcribe contract doesn't have yet), privacy, terms, version
+and, in development builds, the dev tools.
+
+For the merge step:
+
+- `NSMicrophoneUsageDescription` in `app.config.ts` says recordings stay on the phone "unless you
+  turn on backup", but v1 has no backup. Suggested: "Oncesaid records your journal entries. The
+  recordings stay on your phone."
+- The `oncesaid://dev?run=keep&id=` link was ignored the second time within a few seconds for a
+  different entry id; the dev tools' link de-duplication may key on `run` alone.
+
+What ran on "Oncesaid share-paywall" (iPhone 17 Pro, iOS 26.5), Metro on 8167, with the sample
+journal: onboarding from a fresh install (the simulator reports transcription unsupported, which
+onboarding shows); Share for "the tomatoes go against the east wall", where Send clip made a
+4.08 s H.264 1080 by 1920 video whose frames light the words in order, and audio only opened the
+share sheet, both clips gone from `Caches/clips` afterwards; Kept with two moments, opening one
+and removing one; Settings in trial and Plus; the paywall in trial, expired (dev override) and
+Plus after a stub purchase at 15 days; Export to the share sheet. Not checked: RevenueCat with a
+real key, the speech permission and model download on a phone, and the links in a browser.

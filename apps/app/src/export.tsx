@@ -1,11 +1,15 @@
 import { router } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { StyleSheet, Text, View } from "react-native";
 
 import { clearExports, writeExport, type ExportProgress } from "./archive.ts";
-import { FONT, PAPER, SQUARE } from "./paper.ts";
+import { IconButton } from "./icon-button.tsx";
+import { InkButton } from "./ink-button.tsx";
+import { useEntryStats } from "./journal.ts";
+import { PAPER, TYPE } from "./paper.ts";
+import { useModalLift } from "./modal-lift.ts";
+import { Sheet } from "./sheet.tsx";
 
 type Phase = "ready" | "writing" | "sharing" | "done" | "failed";
 
@@ -13,7 +17,10 @@ function megabytes(bytes: number): string {
     return `${(bytes / 1_000_000).toFixed(bytes < 10_000_000 ? 1 : 0)} MB`;
 }
 
+/** Writes every entry's audio and transcript into one zip, then opens the share sheet. */
 export function ExportEverything() {
+    const lift = useModalLift();
+    const stats = useEntryStats();
     const [phase, setPhase] = useState<Phase>("ready");
     const [progress, setProgress] = useState<ExportProgress>({ written: 0, total: 0 });
     const [error, setError] = useState<string | null>(null);
@@ -40,14 +47,26 @@ export function ExportEverything() {
 
     const fraction = progress.total > 0 ? Math.min(1, progress.written / progress.total) : 0;
     const busy = phase === "writing" || phase === "sharing";
+    const count = stats?.count ?? 0;
 
     return (
-        <SafeAreaView style={styles.page}>
-            <Text style={styles.kicker}>Your journal, as files</Text>
-            <Text style={styles.title}>Export everything</Text>
-            <Text style={styles.body}>
-                This makes one zip file with every entry's audio and a transcript file with the
-                words and their times. You choose where it goes next, such as Files or AirDrop.
+        <Sheet testID="export-screen">
+            <View style={[styles.top, { marginTop: lift }]}>
+                <Text style={styles.kicker}>Your journal, as files</Text>
+                <IconButton
+                    icon="close"
+                    label="Close"
+                    testID="export-close"
+                    size={36}
+                    disabled={busy}
+                    onPress={() => router.back()}
+                />
+            </View>
+            <Text style={styles.title} accessibilityRole="header">
+                Export everything
+            </Text>
+            <Text style={styles.lead}>
+                {`One zip file with the audio of ${count === 1 ? "your entry" : `all ${count} entries`}, a transcript file with every word and its time, and your kept moments. You choose where it goes next, such as Files or AirDrop.`}
             </Text>
             {busy || phase === "done" ? (
                 <View style={styles.progress}>
@@ -61,80 +80,55 @@ export function ExportEverything() {
                     </Text>
                 </View>
             ) : null}
-            {error ? <Text style={styles.label}>The export stopped: {error}</Text> : null}
-            <View style={styles.actions}>
-                <Pressable
-                    testID="export-start"
-                    accessibilityRole="button"
-                    accessibilityLabel="Export everything"
-                    disabled={busy}
-                    onPress={() => {
-                        run().catch(() => setPhase("failed"));
-                    }}
-                    style={[styles.button, busy && styles.buttonBusy]}
-                >
-                    <Text style={styles.buttonText}>
-                        {phase === "writing"
-                            ? "Writing the zip"
-                            : phase === "done"
-                              ? "Export again"
-                              : "Export"}
-                    </Text>
-                </Pressable>
-                <Pressable
-                    testID="export-close"
-                    accessibilityRole="button"
-                    accessibilityLabel="Close"
-                    disabled={busy}
-                    onPress={() => router.back()}
-                    style={styles.secondary}
-                >
-                    <Text style={styles.secondaryText}>Close</Text>
-                </Pressable>
-            </View>
-        </SafeAreaView>
+            {error ? (
+                <Text style={styles.error} testID="export-error">
+                    The export stopped. {error}
+                </Text>
+            ) : null}
+            <View style={styles.spacer} />
+            <Text style={styles.hint}>
+                Only the zip leaves your phone, and only where you send it.
+            </Text>
+            <InkButton
+                label={
+                    phase === "writing"
+                        ? "Writing the zip"
+                        : phase === "done"
+                          ? "Export again"
+                          : "Export"
+                }
+                testID="export-start"
+                disabled={busy || count === 0}
+                onPress={() => {
+                    run().catch(() => setPhase("failed"));
+                }}
+            />
+        </Sheet>
     );
 }
 
 const styles = StyleSheet.create({
-    page: { flex: 1, backgroundColor: PAPER.sheet, paddingHorizontal: SQUARE, gap: 12 },
-    kicker: {
-        marginTop: SQUARE,
-        fontFamily: FONT.labelSemiBold,
-        fontSize: 12,
-        letterSpacing: 1,
-        textTransform: "uppercase",
-        color: PAPER.faint,
+    top: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        minHeight: 36,
     },
-    title: { fontFamily: FONT.saidBold, fontSize: 32, color: PAPER.ink },
-    body: { fontFamily: FONT.label, fontSize: 16, lineHeight: 23, color: PAPER.soft },
-    progress: { gap: 8, marginTop: 8 },
+    kicker: TYPE.kicker,
+    title: { ...TYPE.title, marginTop: -2, marginBottom: 4 },
+    lead: { ...TYPE.hint, fontSize: 17, lineHeight: 24, color: PAPER.ink },
+    progress: { gap: 8, marginTop: 20 },
     track: {
-        height: 10,
-        borderRadius: 5,
+        height: 12,
+        borderRadius: 3,
         borderWidth: 1.5,
         borderColor: PAPER.ink,
+        backgroundColor: PAPER.sheet,
         overflow: "hidden",
     },
     fill: { height: "100%", backgroundColor: PAPER.ink },
-    label: { fontFamily: FONT.label, fontSize: 14, color: PAPER.soft },
-    actions: { marginTop: 16, gap: 10 },
-    button: {
-        height: 52,
-        borderRadius: 26,
-        backgroundColor: PAPER.ink,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    buttonBusy: { opacity: 0.5 },
-    buttonText: { fontFamily: FONT.labelSemiBold, fontSize: 16, color: PAPER.sheet },
-    secondary: {
-        height: 48,
-        borderRadius: 24,
-        borderWidth: 1.5,
-        borderColor: PAPER.ink,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    secondaryText: { fontFamily: FONT.labelSemiBold, fontSize: 16, color: PAPER.ink },
+    label: TYPE.label,
+    error: { ...TYPE.body, color: PAPER.ink, marginTop: 14 },
+    spacer: { flex: 1 },
+    hint: { ...TYPE.hint, textAlign: "center", marginBottom: 14 },
 });
