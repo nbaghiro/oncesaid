@@ -794,3 +794,72 @@ iphonesimulator -destination 'platform=iOS Simulator,name=Oncesaid iPhone 17 Pro
 
 Builders add dated notes here when a contract changes or something needs the next builder's
 attention.
+
+### 2026-11-13: record
+
+The `record` module is built to the contract above, with these changes and findings.
+
+- **Joining re-encodes when there's more than one segment.** A passthrough join keeps each
+  segment's AAC priming behind an edit list. AVPlayer honours it, but `AVAudioFile` doesn't: on
+  macOS 26.3 a passthrough join of three segments read as 65.15 seconds with about 67 ms of
+  silence at each join, against 65.02 seconds in AVPlayer. Over a 30 minute entry (60 segments)
+  that's about 4 seconds of drift for any word times that come from `transcribeFile`, which
+  reads through `AVAudioFile`. Passthrough also refused to write several AAC segments into an
+  `.m4a` container at all. So several segments are decoded in order with `AVAssetReader` and
+  written once as AAC 64 kbps mono 44.1 kHz with `AVAssetWriter`, which gives one timeline for
+  every reader. One segment (any entry under 30 seconds with no pause) is copied as it is. A full
+  30 minute join took 4.1 seconds on an M-series Mac; it hasn't been timed on a phone yet, and
+  Record should show the `stopping` state as "Saving" while it runs.
+- **Interruption reasons.** `call` comes from CallKit's `CXCallObserver`. iOS doesn't say when
+  Siri took the microphone, so Siri arrives as `otherAudio`; `siri` stays in the type but isn't
+  sent. A new reason, `storage`, means a segment couldn't be written (the phone is full). It comes
+  with `canResume: false`, so Record should offer Finish only.
+- **Pausing closes the segment**, for `pause()` as well as interruptions, so every pause leaves a
+  complete file on disk.
+- **`stop()` during the cap.** If the cap is already stopping the entry, `stop()` waits for it and
+  returns the same `Recording` (its `endedBy` is `limit`). If joining fails, `stop()` rejects,
+  the segments and manifest stay, and `findUnfinished` reports the entry on the next launch.
+- **`start()` refuses** when a recording is going, without microphone permission, with less than
+  50 MB free, or when the folder already has a `manifest.json` (a finished entry is never
+  recorded over).
+- **Manifest `failed`.** `finishUnfinished` on a folder with nothing readable marks the manifest
+  `failed` and rejects, so `findUnfinished` doesn't report it again. JavaScript should mark that
+  entry `failed` (or delete it). Calling `finishUnfinished` on an already finished folder returns
+  its recording again.
+- **`peaks.bin` is exactly `ceil(duration × 50)` bytes** after joining: trimmed when a truncated
+  last segment was dropped, padded with zeros if short.
+- **`findUnfinished` leaves out the entry being recorded**, and both recovery calls accept a
+  `file://` URI as well as a plain path.
+- **Error messages.** Expo wraps a rejection as "Calling the 'start' function has failed →
+  Caused by: …". `recordErrorMessage(error)` in `record.ts` returns only the recorder's sentence,
+  which is written to be shown on screen.
+
+What was checked:
+
+- The disk path (segments, manifest, peaks, joining, recovery with a truncated open segment, an
+  unreadable folder, a full 30 minute entry) by compiling `EntryFolder`, `SegmentJoiner`,
+  `PeakMeter`, `Take` and `RecordFailure` into a macOS command line driver.
+- The whole module on the "Oncesaid iPhone 17 Pro" simulator (iOS 26.5) with the harness below:
+  every `runRecordHarness()` step passed, and a recording killed after 40 seconds with
+  `xcrun simctl terminate` was found and finished by `recoverRecordHarness()` (30.1 seconds from
+  the closed segment; the open one was skipped).
+- Not checked, because they need a phone: interruptions by a real call, route changes, recording
+  with the screen locked, and joining time on a phone.
+
+**Harness.** `apps/app/modules/record/record-harness.ts`, for development builds only. It
+records into `Documents/record-harness/`, outside the journal, and never touches the database.
+
+- `runRecordHarness({ long?: boolean })` records 4 seconds, pauses, resumes for 2, stops, and
+  checks the duration, the audio file, the peaks size, the events and the state order. It also
+  checks that a second `start`, a `stop` while idle and recording over a finished folder are
+  refused, that `discard` deletes the folder, and runs the cap scaled down to 6 seconds with a
+  notice at 3. With `long: true` the first recording runs 65 seconds so segments roll over.
+  Resolves with `{ ok, steps: { name, ok, detail }[] }`.
+- `startCrashRecording()` starts a recording and leaves it going. Kill the app after at least 35
+  seconds, relaunch, then call `recoverRecordHarness()`, which finds and finishes it.
+- `clearRecordHarness()` deletes the folder.
+
+The settings builder can add a "Recorder check" row to `dev-tools.tsx` that calls
+`runRecordHarness()` and lists the steps. Grant the simulator the microphone first with
+`xcrun simctl privacy booted grant microphone app.oncesaid`; the simulator records from the
+Mac's input, so the audio may be silence, which is fine for these checks.
