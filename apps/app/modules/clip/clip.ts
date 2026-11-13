@@ -15,11 +15,14 @@ export type ClipFrame = {
 
 export type VideoOptions = {
     audioFile: string;
-    /** Seconds in the source audio. */
+    /** Seconds in the source audio, clamped to its length. At most 30 seconds apart. */
     start: number;
     end: number;
     frames: ClipFrame[];
-    /** Absolute path of the `.mp4` to write. An existing file is replaced. */
+    /**
+     * Absolute path of the `.mp4` to write. An existing file is replaced and missing folders are
+     * made. A failed export leaves no file behind.
+     */
     output: string;
 };
 
@@ -32,7 +35,9 @@ export type AudioOptions = {
 };
 
 export type ClipFile = {
+    /** Absolute path of the written file. */
     file: string;
+    /** Seconds, read back from the written file. */
     duration: number;
 };
 
@@ -43,6 +48,15 @@ export type ClipEvents = {
 declare class ClipNative extends NativeModule<ClipEvents> {
     exportVideo(options: VideoOptions): Promise<ClipFile>;
     trimAudio(options: AudioOptions): Promise<ClipFile>;
+    /**
+     * Development builds only (rejects in release): writes `tones.m4a` (a new pitch each second)
+     * and numbered 1080 by 1920 cards into `directory`, for `clip-harness.ts`.
+     */
+    makeTestMedia(
+        directory: string,
+        seconds: number,
+        cards: number,
+    ): Promise<{ audioFile: string; frames: string[] }>;
 }
 
 export const Clipper = requireNativeModule<ClipNative>("OncesaidClip");

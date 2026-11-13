@@ -913,3 +913,59 @@ Mac's input, so the audio may be silence, which is fine for these checks.
 - **Locale tags.** `Transcript.locale` and `model` use BCP 47 tags: `"en-US"` and
   `"apple.speechtranscriber/en-US"` (the export example above shows `en_US`).
 - **Contract additions.** `devSpeakToFile` and `devFeedLive` in `transcribe.ts`, for the harness.
+
+### embed and clip, 13 November 2026
+
+**Contract changes.** Both TypeScript entries are still the source of truth.
+
+- `Embedder.info().available` now means the model loads and can embed, not only that its assets
+  are present. `info` tries to load the model and, when it can't, returns `available: false` with
+  a new optional `reason` (readable text). A load failure is remembered so later calls don't
+  retry; `prepare` clears it, requests the assets again and retries once.
+- `info().language` is the code the model was found for (`"en"` for `"en-US"`). Tags are tried
+  whole and then with subtags dropped from the end (`zh-Hans-CN`, `zh-Hans`, `zh`).
+- An empty or whitespace-only text gets a vector of zeros instead of failing the batch. Core's
+  `cosine` and `centre` need to handle a zero vector (return 0, not `NaN`).
+- `Embedder` is a plain object wrapping the native module, so callers don't change. Native code
+  returns the vectors as a `Uint8Array` of Float32 bytes, and `embed.ts` views them as a
+  `Float32Array`, copying only when the bytes aren't 4-byte aligned. `embed([])` resolves with an
+  empty array without calling native code.
+- `Clipper.exportVideo` and `trimAudio` clamp the range to the audio's length, reject a range
+  longer than 30 seconds (with 0.05 s of allowance for word boundaries), create missing output
+  folders, replace an existing file and leave no file behind when they fail. `ClipFile.duration`
+  is read back from the written file.
+- The video's audio is decoded from the source range and re-encoded as AAC (mono, 44.1 kHz,
+  96 kbps). Copying the AAC packets would cut on a packet boundary, about 23 ms out; re-encoding
+  makes the cut sample accurate and costs little for 30 seconds. `trimAudio` stays passthrough.
+- Video is 1080 by 1920 H.264 High at a steady 30 fps, with the `moov` atom at the front. A card
+  that isn't 1080 by 1920 is fitted inside the frame on the sheet colour.
+- New and development builds only: `Clipper.makeTestMedia(directory, seconds, cards)` writes a
+  tone track (a new pitch each second) and numbered cards. It rejects in release builds.
+
+**Errors.** Every rejection is a sentence a person can read: missing or unreadable audio, a range
+outside the audio, a clip over 30 seconds, no cards or an unreadable card, not enough free space
+(checked before writing, and mapped from out-of-space errors), and the export stopping because the
+app left the screen. The hardware video encoder stops in the background, so Share should keep the
+person on the screen while it renders.
+
+**Meaning search doesn't run on the simulator.** On the iOS 26.5 simulator, `NLContextualEmbedding`
+reports its English assets present but `load()` fails with "Embedding model requires
+compilation", even after asking for the assets again. The same code works on macOS 26.3 (512
+values a vector, a batch of four short passages in under 0.1 s). So on the simulator `info`
+returns `available: false`, ingest should skip embeddings, and Ask is keyword only. Meaning search
+needs checking on a real iPhone **(verify)**. Ingest and Ask must check `info().available`
+rather than assume the model loads.
+
+**Harnesses.** Both are plain async functions, for the dev tools to import behind `__DEV__`:
+
+- `runEmbedHarness(language = "en-US")` in `modules/embed/embed-harness.ts` calls `prepare` and
+  `info`, embeds four journal-like passages plus an empty text, and ranks them against four
+  queries using vectors centred on the passages' mean. It reports `info`, `prepareError`,
+  `embedError`, `msPerPassage`, `emptyTextIsZero`, each query's scores and `correct` (out of 4).
+  On the simulator it reports `available: false` with the reason above.
+- `runClipHarness(audioFile?)` in `modules/clip/clip-harness.ts` makes test media in
+  `Caches/clips/harness/`, exports a 6 second video (seconds 2 to 8, four cards 1.5 s apart) and a
+  6.5 second audio trim, then checks four failure cases. It reports each file, duration, time
+  taken and the number of progress events, plus `ok`. Pass an entry's `audio.m4a` to clip real
+  audio instead of the tones. On the simulator on 13 November 2026: `ok: true`, video in about
+  0.6 s with 46 progress events, audio in about 10 ms.
