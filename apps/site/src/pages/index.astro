@@ -1,52 +1,72 @@
 ---
-import Layout from "../layout.astro";
 import HomeClose from "../home-close.astro";
 import HomePricing from "../home-pricing.astro";
 import HomePrivacy from "../home-privacy.astro";
 import HomeQuestions from "../home-questions.astro";
+import Layout from "../layout.astro";
 import StoreBadges from "../store-badges.astro";
 ---
 
 <Layout>
     <section class="hero">
         <div class="wrap">
-            <div>
-                <h1 class="rise">Talk about your day. Later, ask what you said.</h1>
-                <p class="intro rise" style="--d: 1">
-                    Oncesaid is a voice journal for iPhone and Android. You record an entry in one
-                    tap, and the words appear as you speak. When you want something back, ask in
-                    your own words and it plays the moment in your voice.
-                </p>
-                <div class="act rise" style="--d: 2">
-                    <StoreBadges />
-                    <span class="note">Free for 14 days. No account needed.</span>
-                </div>
+            <h1 class="rise">Ask what you said.</h1>
+            <p class="intro rise" style="--d: 1">
+                Oncesaid is a voice journal for iPhone and Android. Record an entry in one tap, then
+                ask a question and hear the moment in your own voice.
+            </p>
+            <div class="act rise" style="--d: 2">
+                <StoreBadges class="center" />
+                <span class="note">Free for 14 days. No account needed.</span>
             </div>
-            <div class="show rise" style="--d: 2">
-                <div class="leaf bare">
-                    <img
-                        class="crop"
-                        src="/shots/crop-match.webp"
-                        alt="A search result with the matched words marked in red."
-                        width="1074"
-                        height="446"
-                    />
-                </div>
-                <figure class="iphone">
-                    <img
-                        src="/shots/moment-playing-full.webp"
-                        alt="A moment playing, with the spoken words lit."
-                        width="1206"
-                        height="2622"
-                        fetchpriority="high"
-                    />
-                </figure>
-            </div>
+        </div>
+        <div class="fan rise" style="--d: 3">
+            <figure class="iphone l o">
+                <img
+                    src="/shots/record.webp"
+                    alt="The Record screen, ready to start."
+                    width="840"
+                    height="1826"
+                />
+            </figure>
+            <figure class="iphone l i">
+                <img
+                    src="/shots/days.webp"
+                    alt="Days, with ten weeks of squares and the latest entries."
+                    width="840"
+                    height="1826"
+                />
+            </figure>
+            <figure class="iphone c">
+                <img
+                    src="/shots/ask.webp"
+                    alt="Ask, with two moments found for a question about tomatoes."
+                    width="840"
+                    height="1826"
+                    fetchpriority="high"
+                />
+            </figure>
+            <figure class="iphone r i">
+                <img
+                    src="/shots/moment-playing.webp"
+                    alt="A moment playing, with the spoken words lit."
+                    width="840"
+                    height="1826"
+                />
+            </figure>
+            <figure class="iphone r o">
+                <img
+                    src="/shots/kept.webp"
+                    alt="Kept moments, with one moment from a walk by the lake."
+                    width="840"
+                    height="1826"
+                />
+            </figure>
         </div>
     </section>
 
-    <section class="wrap ask rise" id="how">
-        <div class="phones">
+    <div class="wrap rows" id="how">
+        <section class="row rise">
             <figure class="iphone">
                 <img
                     src="/shots/ask-lake.webp"
@@ -56,311 +76,238 @@ import StoreBadges from "../store-badges.astro";
                     loading="lazy"
                 />
             </figure>
+            <div class="copy">
+                <span class="kicker">Ask</span>
+                <h2>Ask a question and hear the moment in your voice.</h2>
+                <p>
+                    Type a question the way you'd say it. Search runs on the phone and looks for the
+                    words you used and for passages close in meaning. Each result is a few sentences
+                    from an entry with the matching words marked.
+                </p>
+                <p>
+                    Tap one and it plays from about three seconds before those words, with each word
+                    lit as it's spoken. Oncesaid returns what you said. It doesn't write a summary
+                    or an answer of its own.
+                </p>
+            </div>
+        </section>
+        <section class="row flip rise">
             <figure class="iphone">
                 <img
-                    src="/shots/moment-playing.webp"
-                    alt="The moment playing from just before the matched words."
+                    src="/shots/record.webp"
+                    alt="The Record screen, ready to start."
                     width="840"
                     height="1826"
                     loading="lazy"
                 />
             </figure>
-        </div>
-        <div class="copy">
-            <span class="kicker">Ask</span>
-            <h2>Ask a question and hear the moment in your voice.</h2>
-            <p>
-                Type a question the way you'd say it. Search runs on the phone and looks for the
-                words you used and for passages close in meaning. Each result is a few sentences
-                from an entry with the matching words marked.
-            </p>
-            <p>
-                Tap one and it plays from about three seconds before those words, with each word lit
-                as it's spoken. Oncesaid returns what you said. It doesn't write a summary or an
-                answer of its own.
-            </p>
-        </div>
-    </section>
+            <div class="copy">
+                <span class="kicker">Record</span>
+                <h2>Record in one tap, and the words appear as you speak.</h2>
+                <p>
+                    The app opens on the Record screen. Tap once to start and again to stop, and the
+                    entry saves itself with its transcript. Recording carries on with the screen
+                    locked, and a call or a closed app keeps what you'd said so far.
+                </p>
+                <p>
+                    Speech recognition on your phone writes the words while you talk, so the
+                    transcript is ready when you stop. It keeps the time of every word, which is how
+                    a search result can play from the right place.
+                </p>
+            </div>
+        </section>
+        <section class="row rise">
+            <figure class="iphone">
+                <img
+                    src="/shots/days-year.webp"
+                    alt="Days, with the whole year of squares and the latest entries."
+                    width="840"
+                    height="1826"
+                    loading="lazy"
+                />
+            </figure>
+            <div class="copy">
+                <span class="kicker">Days</span>
+                <h2>The year in squares.</h2>
+                <p>
+                    Every day you record fills a square, so the Days screen shows the year at a
+                    glance. Your entries are listed below it, newest first, with the date, the
+                    length and the first words.
+                </p>
+            </div>
+        </section>
+        <section class="row flip rise">
+            <figure class="iphone">
+                <img
+                    src="/shots/share.webp"
+                    alt="Sharing a moment as a captioned clip."
+                    width="840"
+                    height="1826"
+                    loading="lazy"
+                />
+            </figure>
+            <div class="copy">
+                <span class="kicker">Keep and share</span>
+                <h2>Keep a moment, or send it.</h2>
+                <p>
+                    Any moment can be kept so it's easy to find again. You can also send one as a
+                    clip of up to 30 seconds, with its words as captions. Only that clip leaves your
+                    phone, and only when you send it.
+                </p>
+            </div>
+        </section>
+    </div>
 
-    <section class="wrap block">
-        <div class="head rise">
-            <span class="kicker">How it works</span>
-            <h2>Recording, the year and sharing</h2>
-        </div>
-        <div class="cards">
-            <article class="card rise">
-                <div class="pic">
-                    <img
-                        class="flat"
-                        src="/shots/crop-pen.webp"
-                        alt="The pen line drawn while recording."
-                        width="1206"
-                        height="210"
-                        loading="lazy"
-                    />
-                </div>
-                <div class="copy">
-                    <h3>Record in one tap</h3>
-                    <p>
-                        The app opens on the Record screen. Tap once to start and again to stop, and
-                        the entry saves itself with its transcript. Recording carries on with the
-                        screen locked, and a call or a closed app keeps what you'd said so far.
-                    </p>
-                </div>
-            </article>
-            <article class="card rise" style="--d: 1">
-                <div class="pic">
-                    <img
-                        src="/shots/crop-words.webp"
-                        alt="Transcript words with one word marked."
-                        width="1206"
-                        height="490"
-                        loading="lazy"
-                    />
-                </div>
-                <div class="copy">
-                    <h3>Words appear as you speak</h3>
-                    <p>
-                        Speech recognition on your phone writes the words while you talk, so the
-                        transcript is ready when you stop. It keeps the time of every word, which is
-                        how a search result can play from the right place.
-                    </p>
-                </div>
-            </article>
-            <article class="card rise">
-                <div class="pic">
-                    <img
-                        class="flat"
-                        src="/shots/crop-year.webp"
-                        alt="Squares for days, with today in red."
-                        width="1146"
-                        height="420"
-                        loading="lazy"
-                    />
-                </div>
-                <div class="copy">
-                    <h3>The year in squares</h3>
-                    <p>
-                        Every day you record fills a square, so the Days screen shows the year at a
-                        glance. Your entries are listed below it, newest first, with the date, the
-                        length and the first words.
-                    </p>
-                </div>
-            </article>
-            <article class="card rise" style="--d: 1">
-                <div class="pic peek">
-                    <img
-                        class="flat"
-                        src="/shots/crop-card.webp"
-                        alt="A moment as a captioned card."
-                        width="1090"
-                        height="1160"
-                        loading="lazy"
-                    />
-                </div>
-                <div class="copy">
-                    <h3>Keep a moment, or send it</h3>
-                    <p>
-                        Any moment can be kept so it's easy to find again. You can also send one as
-                        a clip of up to 30 seconds, with its words as captions. Only that clip
-                        leaves your phone, and only when you send it.
-                    </p>
-                </div>
-            </article>
-        </div>
-    </section>
-
-    <HomePrivacy />
+    <HomePrivacy centered />
 
     <HomePricing />
 
-    <HomeQuestions />
+    <HomeQuestions centered />
 
     <HomeClose />
 </Layout>
 
 <style>
-    /* Hero: words on the left; on the right one phone with a result close-up beside it. */
+    /* Hero: the headline, the stores, then five phones fanned in a shallow arc. */
     .hero {
-        --u: min(290px, calc((100svh - 250px) / 2.2));
-        padding: 72px 0 88px;
+        --u: min(262px, max(200px, calc((100svh - 390px) / 2.15)));
+        text-align: center;
+        padding: 64px 0 120px;
         overflow: clip;
     }
-    .hero .wrap {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        align-items: center;
-        gap: 48px;
-    }
     .hero h1 {
-        font: 700 clamp(34px, 4.4vw, 56px) / 1.08 var(--text);
+        font: 700 clamp(38px, 4.6vw, 60px) / 1.05 var(--text);
         letter-spacing: -0.03em;
     }
     .hero .intro {
-        margin-top: 18px;
+        margin: 18px auto 0;
         color: var(--soft);
-        font-size: clamp(17px, 1.45vw, 19px);
-        line-height: 1.6;
-        max-width: 30em;
+        font-size: clamp(17px, 1.5vw, 19px);
+        line-height: 1.55;
+        max-width: 36em;
+        text-wrap: balance;
     }
     .hero .act {
-        margin-top: 28px;
+        margin-top: 26px;
         display: flex;
         flex-wrap: wrap;
+        justify-content: center;
         align-items: center;
-        gap: 14px 20px;
+        gap: 8px 22px;
+    }
+    .act :global(.stores.center) {
+        justify-content: center;
     }
     .hero .note {
+        flex-basis: 100%;
+        text-align: center;
         color: var(--soft);
-        font-size: 15px;
+        font-size: 13.5px;
     }
-    .show {
-        position: relative;
+    .fan {
         display: flex;
-        align-items: center;
-        padding-left: calc(var(--u) * 0.62);
+        justify-content: center;
+        align-items: flex-start;
+        margin-top: 36px;
     }
-    .show .iphone {
-        --w: var(--u);
+    .fan .iphone {
+        --w: calc(var(--u) * var(--s, 1));
+        margin: 0 calc(var(--u) * -0.07);
+        transform-origin: 50% 100%;
+        transform: translateY(var(--y, 0)) rotate(var(--r, 0deg));
     }
-    .show .leaf.bare {
-        position: absolute;
-        left: 0;
-        bottom: calc(var(--u) * 0.32);
-        width: calc(var(--u) * 1.05);
+    .fan .o {
+        --s: 0.82;
+        --y: calc(var(--u) * 0.3);
+        z-index: 1;
+    }
+    .fan .i {
+        --s: 0.91;
+        --y: calc(var(--u) * 0.1);
         z-index: 2;
     }
+    .fan .c {
+        z-index: 3;
+    }
+    .fan .l.o {
+        --r: -5deg;
+    }
+    .fan .l.i {
+        --r: -2.5deg;
+    }
+    .fan .r.i {
+        --r: 2.5deg;
+    }
+    .fan .r.o {
+        --r: 5deg;
+    }
 
-    /* Ask, the main feature: two phones and a longer paragraph. */
-    .ask {
+    /* Features: one phone beside a heading and a paragraph or two, alternating sides. */
+    .rows {
+        display: grid;
+        gap: 120px;
+    }
+    .row {
         display: grid;
         grid-template-columns: auto 1fr;
         align-items: center;
         gap: 72px;
-        padding-top: 110px;
+        max-width: 900px;
+        width: 100%;
+        margin: 0 auto;
     }
-    .ask .phones {
-        display: flex;
-        align-items: flex-start;
-        gap: 22px;
+    .row.flip {
+        grid-template-columns: 1fr auto;
     }
-    .ask .iphone {
-        --w: 250px;
+    .row .iphone {
+        --w: 290px;
     }
-    .ask .iphone + .iphone {
-        margin-top: 60px;
+    .row.flip .iphone {
+        order: 2;
     }
-
-    /* Cards: a close-up on squared paper, a heading and a paragraph. */
-    .cards {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 24px;
-    }
-    .card {
-        border: 1.5px solid var(--ink);
-        border-radius: 18px;
-        background: var(--sheet);
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-    }
-    .card .pic {
-        height: 230px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 22px 28px;
-        border-bottom: 1.5px solid var(--ink);
-        background-image:
-            linear-gradient(var(--grid) 1px, transparent 1px),
-            linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-        background-size: 20px 20px;
-    }
-    .card .pic img {
-        max-width: 100%;
-        max-height: 100%;
-        width: auto;
-        height: auto;
-        border-radius: 10px;
-        box-shadow: var(--shadow-sheet);
-    }
-    /* A tall close-up shows its top half, running off the bottom of the picture. */
-    .card .pic.peek {
-        align-items: flex-start;
-        padding-bottom: 0;
-        overflow: hidden;
-    }
-    .card .pic.peek img {
-        width: 62%;
-        max-height: none;
-    }
-    .card .pic img.flat {
-        box-shadow: none;
-        border-radius: 0;
-    }
-    .card .copy {
-        padding: 24px 26px 28px;
-    }
-    .card .copy p {
-        font-size: 16.5px;
-        margin-top: 10px;
+    .row .copy p {
+        max-width: 29em;
+        text-wrap: pretty;
     }
 
-    @media (max-width: 960px) {
-        .hero .wrap {
-            grid-template-columns: 1fr;
-            gap: 44px;
+    @media (max-width: 760px) {
+        .rows {
+            gap: 88px;
         }
-        .show {
+        .row,
+        .row.flip {
+            grid-template-columns: 1fr;
+            gap: 36px;
+        }
+        .row .iphone {
             justify-self: center;
         }
-        .ask {
-            grid-template-columns: 1fr;
-            gap: 44px;
-        }
-        .ask .phones {
-            justify-content: center;
-        }
-    }
-    @media (max-width: 760px) {
-        .cards {
-            grid-template-columns: 1fr;
-        }
-        .ask {
-            padding-top: 80px;
+        .row.flip .iphone {
+            order: 0;
         }
     }
     @media (max-width: 640px) {
         .hero {
-            --u: min(210px, 54vw);
-            padding: 40px 0 48px;
+            --u: min(204px, 54vw);
+            padding: 40px 0 72px;
         }
         .hero h1 {
-            font-size: 36px;
+            font-size: 40px;
         }
-        .show {
-            padding-left: calc(var(--u) * 0.34);
+        .hero .act {
+            margin-top: 24px;
         }
-        .show .leaf.bare {
-            width: calc(var(--u) * 0.9);
-            left: calc(var(--u) * -0.08);
-        }
-        .ask .iphone {
-            --w: min(170px, 42vw);
-        }
-        .ask .phones {
-            gap: 14px;
-        }
-        .ask .iphone + .iphone {
+        .fan {
             margin-top: 40px;
         }
-        .card .pic {
-            height: 190px;
-            padding: 18px;
+        .fan .o {
+            display: none;
         }
-        .card .copy {
-            padding: 20px 20px 24px;
+        .fan .iphone {
+            margin: 0 calc(var(--u) * -0.16);
+        }
+        .row .iphone {
+            --w: min(250px, 66vw);
         }
     }
 </style>

@@ -15,6 +15,10 @@ const NOTES = [
     "Can't sleep again.",
     "Spent the afternoon digging the new bed.",
     "Long phone call with Layla tonight.",
+    "Dad's birthday dinner, everyone came.",
+    "Finally fixed the bike chain.",
+    "Rain all day, read on the couch.",
+    "Sam lost his first tooth.",
 ];
 const SECTIONS = "header, section, footer, .prose h2";
 const MIN_BAND = 420;
@@ -39,17 +43,17 @@ type Margins = { left: number; right: number };
 function band(b: Band, r: () => number, small: boolean, margins: Margins): string {
     let out = "";
     if (!small) {
-        for (let k = 0; k < 2; k++) {
+        for (let k = 0; k < 3; k++) {
             const left = (b.i + k) % 2 === 0;
-            const text = NOTES[(b.i * 2 + k) % NOTES.length] ?? "";
+            const text = NOTES[(b.i * 3 + k) % NOTES.length] ?? "";
             const x = left ? 40 + r() * 16 : b.w - 40 - r() * 16;
-            const y = b.y + b.h * (0.2 + 0.6 * r());
+            const y = b.y + b.h * (k < 2 ? 0.15 + 0.4 * r() : 0.6 + 0.3 * r());
             const turn = left ? -90 + (r() - 0.5) * 4 : 90 + (r() - 0.5) * 4;
             const size = 24 + r() * 6;
             // Written up the margin, a note is about half its font size wide per letter.
             const half = text.length * size * 0.26;
             const side = left ? "left" : "right";
-            if (y - half < margins[side] + 60) continue;
+            if (y - half < margins[side] + 48) continue;
             margins[side] = y + half;
             out += `<text x="${fixed(x)}" y="${fixed(y)}" text-anchor="middle" font-family="Kalam, cursive" font-size="${fixed(size)}" fill="${INK}" fill-opacity="0.17" transform="rotate(${fixed(turn)} ${fixed(x)} ${fixed(y)})">${text}</text>`;
         }
