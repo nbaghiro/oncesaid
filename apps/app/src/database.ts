@@ -96,10 +96,20 @@ const MIGRATIONS: string[] = [
     UPDATE entries SET words = '[]', transcript = '' WHERE deleted_at IS NOT NULL;
     UPDATE kept_moments SET text = '' WHERE deleted_at IS NOT NULL;
     `,
+    // Deleted moments' words stayed in the search index's segments until a merge. Secure delete
+    // removes them at once; the rebuild drops what earlier deletes left behind.
+    `
+    INSERT INTO moments_search (moments_search, rank) VALUES ('secure-delete', 1);
+    INSERT INTO moments_search (moments_search) VALUES ('rebuild');
+    `,
 ];
 
-/** Set on every connection: these pragmas are per connection, and SQLite's defaults are off. */
-const CONNECTION_PRAGMAS = "PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;";
+/**
+ * Set on every connection: these pragmas are per connection, and SQLite's defaults are off.
+ * Secure delete zeroes what a delete frees, so deleted words don't linger in the file.
+ */
+const CONNECTION_PRAGMAS =
+    "PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA secure_delete = ON;";
 
 async function migrate(db: SQLiteDatabase): Promise<void> {
     await db.execAsync(`PRAGMA journal_mode = WAL; ${CONNECTION_PRAGMAS}`);
@@ -136,6 +146,12 @@ export async function writeTransaction(
     } finally {
         await txn.closeAsync();
     }
+}
+
+/** Copies the write-ahead log into the file and empties it, so old page images go with it. */
+export async function checkpoint(): Promise<void> {
+    const db = await database();
+    await db.execAsync("PRAGMA wal_checkpoint(TRUNCATE);");
 }
 
 let opening: Promise<SQLiteDatabase> | null = null;

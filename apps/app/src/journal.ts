@@ -3,7 +3,7 @@ import type { Word } from "@oncesaid/core/words";
 import { dayKey } from "@oncesaid/core/year";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { database, writeTransaction } from "./database.ts";
+import { checkpoint, database, writeTransaction } from "./database.ts";
 import { newId } from "./ids.ts";
 import { audioPath, deleteEntryFiles, peaksPath } from "./journal-files.ts";
 
@@ -287,6 +287,7 @@ export async function deleteEntry(id: string): Promise<void> {
     });
     deleteEntryFiles(id);
     journalChanged();
+    await checkpoint().catch(() => undefined);
 }
 
 /** Removes an entry that never recorded anything, row and folder, leaving no tombstone. */
@@ -305,6 +306,7 @@ export async function clearJournal(): Promise<void> {
         );
     });
     journalChanged();
+    await checkpoint().catch(() => undefined);
 }
 
 /** The count of live entries and when the first was made, for the Days kicker. */
