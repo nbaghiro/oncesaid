@@ -35,8 +35,8 @@ export function ExportEverything() {
                 dialogTitle: "Export everything",
             });
             setPhase("done");
-        } catch (reason) {
-            setError(reason instanceof Error ? reason.message : String(reason));
+        } catch {
+            setError("The export stopped. Check there's free space on your iPhone and try again.");
             setPhase("failed");
         } finally {
             clearExports();
@@ -73,14 +73,14 @@ export function ExportEverything() {
                     </View>
                     <Text style={styles.label} testID="export-progress">
                         {phase === "done"
-                            ? "Done. The zip has been removed from Oncesaid's storage."
+                            ? "The share sheet is closed. Export again if you need another copy."
                             : `${megabytes(progress.written)} of ${megabytes(progress.total)}`}
                     </Text>
                 </View>
             ) : null}
             {error ? (
                 <Text style={styles.error} testID="export-error">
-                    The export stopped. {error}
+                    {error}
                 </Text>
             ) : null}
             <View style={styles.spacer} />

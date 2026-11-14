@@ -155,7 +155,7 @@ function ShareBody({ entry, plan, peaks }: { entry: Entry; plan: ClipPlan; peaks
                 </Text>
                 {phase.kind === "failed" ? (
                     <Text style={styles.error} testID="share-error">
-                        The clip couldn&apos;t be made. {phase.message}
+                        {phase.message}
                     </Text>
                 ) : null}
                 <InkButton

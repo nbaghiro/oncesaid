@@ -30,9 +30,8 @@ enum ClipError: LocalizedError {
             return "There isn't enough free space on this iPhone to make the clip. Free up some space and try again."
         case .interrupted:
             return "The clip stopped because Oncesaid left the screen. Please try again with the app open."
-        case .failed(let error):
-            let detail = error.map { " (\($0.localizedDescription))" } ?? ""
-            return "The clip couldn't be made\(detail). Please try again."
+        case .failed:
+            return "The clip couldn't be made. Please try again."
         }
     }
 

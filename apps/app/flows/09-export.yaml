@@ -28,7 +28,7 @@ name: 09-export
 - extendedWaitUntil:
     visible:
       id: "export-progress"
-      text: "Done. The zip has been removed from Oncesaid's storage."
+      text: "The share sheet is closed. Export again if you need another copy."
     timeout: 15000
 - assertNotVisible:
     id: "export-error"

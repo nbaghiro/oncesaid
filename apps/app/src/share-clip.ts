@@ -121,6 +121,7 @@ function deleteQuietly(uri: string): void {
 /** Error text from the clip module, or a general sentence when there's nothing readable. */
 export function clipErrorMessage(error: unknown): string {
     const text = error instanceof Error ? error.message : String(error);
-    const caused = text.split("Caused by:").pop()?.trim();
-    return caused && caused.length > 0 ? caused : "Something went wrong while making the clip.";
+    // Only the clip module's own sentences are written to be shown; anything else is generic.
+    const caused = text.includes("Caused by:") ? text.split("Caused by:").pop()?.trim() : "";
+    return caused && caused.length > 0 ? caused : "The clip couldn't be made. Please try again.";
 }

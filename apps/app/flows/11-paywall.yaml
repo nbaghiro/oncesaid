@@ -148,7 +148,7 @@ name: 11-paywall
 - extendedWaitUntil:
     visible:
       id: "export-progress"
-      text: "Done.*"
+      text: "The share sheet is closed.*"
     timeout: 15000
 - tapOn:
     id: "export-close"
