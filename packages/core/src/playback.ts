@@ -4,13 +4,18 @@ import { wordAt, type Word } from "./words.ts";
 export const PREROLL = 3;
 
 /**
- * Where to start playing a search result: about `preroll` seconds before the match, moved back to
- * the start of the word playing there so playback never begins partway through a word.
+ * Where to start playing a search result: about `preroll` seconds before the match. When a word is
+ * playing there, playback starts at that word so it never begins partway through one. Otherwise
+ * (a pause, or the entry's start) it starts at the next word, and never after the match, so a long
+ * silence before the match isn't played.
  */
 export function playFrom(words: readonly Word[], matchStart: number, preroll = PREROLL): number {
     const target = Math.max(0, matchStart - preroll);
     const index = wordAt(words, target);
-    return index < 0 ? 0 : (words[index]?.start ?? 0);
+    const playing = words[index];
+    if (playing !== undefined && playing.end > target) return playing.start;
+    const next = words[index + 1];
+    return next === undefined ? target : Math.min(next.start, Math.max(matchStart, target));
 }
 
 /** The longest clip that can be shared from one moment. */

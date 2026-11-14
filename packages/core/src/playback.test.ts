@@ -16,6 +16,27 @@ describe("playFrom", () => {
     it("never starts before the beginning", () => {
         expect(playFrom(words, 1)).toBe(0);
     });
+
+    it("skips a long pause before the match", () => {
+        const paused: Word[] = [
+            { text: "so", start: 10, end: 10.3 },
+            { text: "anyway", start: 10.3, end: 10.8 },
+            { text: "garden", start: 40, end: 40.5 },
+        ];
+        expect(playFrom(paused, 40)).toBe(40);
+    });
+
+    it("starts at the first word when the entry opens with silence", () => {
+        const late: Word[] = [
+            { text: "hello", start: 5, end: 5.4 },
+            { text: "there", start: 5.5, end: 6 },
+        ];
+        expect(playFrom(late, 5.5)).toBe(5);
+    });
+
+    it("starts at the next word when the target falls between words", () => {
+        expect(playFrom(words, 14.8)).toBe(12);
+    });
 });
 
 describe("clipRange", () => {
