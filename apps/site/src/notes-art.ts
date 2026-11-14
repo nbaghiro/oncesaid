@@ -19,8 +19,39 @@ const NOTES = [
     "Finally fixed the bike chain.",
     "Rain all day, read on the couch.",
     "Sam lost his first tooth.",
+    "Coffee with Ada.",
+    "Blackberries by the fence.",
+    "Fog on the lake.",
+    "New shoes, sore feet.",
+    "Mom's soup recipe, finally.",
+    "Train was late again.",
+    "Layla called from Lisbon.",
+    "First frost.",
 ];
 const SECTIONS = "header, section, footer, .prose h2";
+// Anything a note must not be drawn over.
+const CONTENT = "h1, h2, h3, p, li, a, img, .iphone, .stores, table";
+
+type Box = { l: number; r: number; t: number; b: number };
+let blocked: Box[] = [];
+
+function contentBoxes(): Box[] {
+    return [...document.querySelectorAll(CONTENT)]
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width > 0 && r.height > 0)
+        .map((r) => ({
+            l: r.left - 8,
+            r: r.right + 8,
+            t: r.top + window.scrollY - 8,
+            b: r.bottom + window.scrollY + 8,
+        }));
+}
+
+/** A note written up the margin covers a tall, narrow box centred on (x, y). */
+function clear(x: number, y: number, half: number, size: number): boolean {
+    const box = { l: x - size * 0.7, r: x + size * 0.7, t: y - half, b: y + half };
+    return !blocked.some((c) => box.l < c.r && box.r > c.l && box.t < c.b && box.b > c.t);
+}
 const MIN_BAND = 420;
 
 type Band = { y: number; h: number; i: number; w: number };
@@ -38,30 +69,36 @@ function seeded(seed: number): () => number {
 const fixed = (n: number) => n.toFixed(1);
 
 /** How far down each margin the last note reaches, so the next one can't run into it. */
-type Margins = { left: number; right: number };
+type Margins = Record<string, number>;
 
 function band(b: Band, r: () => number, small: boolean, margins: Margins): string {
     let out = "";
     if (!small) {
-        let n = b.i * 5;
+        let n = b.i * 7;
+        // Wide windows have room for two lanes of notes in each margin, a near and a far one.
+        const lanes = (b.w - 1180) / 2 >= 128 ? [0, 1] : [0];
         for (const left of [b.i % 2 === 0, b.i % 2 !== 0]) {
-            const side = left ? "left" : "right";
-            // Up to three notes a side, anywhere along the band, placed top to bottom.
-            const ys = [r(), r(), r()]
-                .map((t) => b.y + b.h * (0.06 + 0.88 * t))
-                .sort((a, c) => a - c);
-            for (const y of ys) {
-                const text = NOTES[n++ % NOTES.length] ?? "";
-                const size = 21 + r() * 9;
-                // Written up the margin, a note is about half its font size wide per letter.
-                const half = text.length * size * 0.26;
-                if (y - half < margins[side] + 40 || y + half > b.y + b.h + 60) continue;
-                margins[side] = y + half;
-                const inset = 30 + r() * 34;
-                const x = left ? inset : b.w - inset;
-                const turn = left ? -90 + (r() - 0.5) * 5 : 90 + (r() - 0.5) * 5;
-                const ink = 0.13 + r() * 0.06;
-                out += `<text x="${fixed(x)}" y="${fixed(y)}" text-anchor="middle" font-family="Kalam, cursive" font-size="${fixed(size)}" fill="${INK}" fill-opacity="${ink.toFixed(3)}" transform="rotate(${fixed(turn)} ${fixed(x)} ${fixed(y)})">${text}</text>`;
+            for (const lane of lanes) {
+                const key = `${left ? "left" : "right"}${lane}`;
+                // Up to three notes a lane, anywhere along the band, placed top to bottom.
+                const ys = [r(), r(), r()]
+                    .map((t) => b.y + b.h * (0.05 + 0.9 * t))
+                    .sort((a, c) => a - c);
+                for (const y of ys) {
+                    const text = NOTES[n++ % NOTES.length] ?? "";
+                    const size = 19 + r() * 10;
+                    // Written up the margin, a note is about half its font size wide per letter.
+                    const half = text.length * size * 0.26;
+                    const last = margins[key] ?? -Infinity;
+                    if (y - half < last + 28 || y + half > b.y + b.h + 60) continue;
+                    const inset = (lane === 0 ? 28 : 86) + r() * 16;
+                    const x = left ? inset : b.w - inset;
+                    if (!clear(x, y, half, size)) continue;
+                    margins[key] = y + half;
+                    const turn = left ? -90 + (r() - 0.5) * 5 : 90 + (r() - 0.5) * 5;
+                    const ink = 0.12 + r() * 0.06;
+                    out += `<text x="${fixed(x)}" y="${fixed(y)}" text-anchor="middle" font-family="Kalam, cursive" font-size="${fixed(size)}" fill="${INK}" fill-opacity="${ink.toFixed(3)}" transform="rotate(${fixed(turn)} ${fixed(x)} ${fixed(y)})">${text}</text>`;
+                }
             }
         }
     }
@@ -90,7 +127,8 @@ function sectionTops(): number[] {
 function draw(w: number, height: number): string {
     const tops = sectionTops();
     const small = w < 700;
-    const margins: Margins = { left: -Infinity, right: -Infinity };
+    const margins: Margins = {};
+    blocked = contentBoxes();
     let body = "";
     tops.forEach((y, i) => {
         const h = (tops[i + 1] ?? height) - y;
