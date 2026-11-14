@@ -1,10 +1,22 @@
 {
     "entries": [
         {
+            "name": "tomatoes",
+            "daysAgo": 1,
+            "time": "19:10",
+            "text": "Mum rang while I was cooking. The last tomatoes from her plants finally went red on my windowsill, so I sent her a photo. She said I'd left them too long, and that Grandad always picked them green and let them ripen in a paper bag in the dark. Next year she wants to grow the yellow ones too."
+        },
+        {
             "name": "garden",
             "daysAgo": 3,
             "time": "21:40",
             "text": "Mum called about the garden again. She was firm about it. She said the tomatoes go against the east wall, that's where Grandad always had them, and the light there lasts till eight in July. Then she asked about Sam, and whether we're still coming up at Christmas."
+        },
+        {
+            "name": "lisbon",
+            "daysAgo": 6,
+            "time": "20:45",
+            "text": "Helped Leila pack the last of her boxes for Lisbon today. Her flat looks so big with nothing in it. We found the photo from Dad's fiftieth, the one where everyone is squinting into the sun, and she made me keep it. We ate takeaway noodles on the floor because the table had already gone. She's nervous about the language and pretending she isn't. I said I'd visit in March. When I got home the house felt very quiet, so I put the radio on and wrote her a card for the flight."
         },
         {
             "name": "lake",
@@ -13,10 +25,22 @@
             "text": "Walked the long way round the lake after work. Cold, but the light on the water was ridiculous. There were two herons on the far bank and I stood there for ages watching them. I should do that walk more often instead of sitting on the train scrolling."
         },
         {
+            "name": "market",
+            "daysAgo": 12,
+            "time": "11:30",
+            "text": "Went to the Saturday market with Mum. She bought far too many apples and argued with the man about the price of garlic. On the way home she said to plant the garlic along the back fence before the first frost, pointy end up, about a hand apart. I wrote it down so I don't forget."
+        },
+        {
             "name": "pancakes",
             "daysAgo": 16,
             "time": "09:20",
             "text": "First pancakes in the new pan this morning. Ruined two, the third one was perfect. The trick is to wait until the butter stops foaming. Ada ate four and asked for lemon and sugar like her grandmother does."
+        },
+        {
+            "name": "trail",
+            "daysAgo": 19,
+            "time": "07:30",
+            "text": "Ran the trail by the lake this morning, eight kilometres. Fog sat on the water the whole way and I couldn't see the far bank at all. My knee was a bit stiff at the end, so I'll stretch properly tonight and take tomorrow off."
         },
         {
             "name": "studio",
@@ -25,10 +49,22 @@
             "text": "Long day at the studio. The client wants the whole homepage redone by Friday, which means the launch slips again. I'm tired, but the new logo finally looks right. I think the deadline stress is mostly about money, so I should sit down with the budget this weekend."
         },
         {
+            "name": "trains",
+            "daysAgo": 27,
+            "time": "21:05",
+            "text": "Sam and I finally talked about the spring. He wants to take the long trip before the new job starts, and I think he's right. We looked at trains instead of flights. It would take three days to get there, but we'd see everything on the way."
+        },
+        {
             "name": "running",
             "daysAgo": 31,
             "time": "07:10",
             "text": "Ran five kilometres without stopping for the first time. My knee held up fine. It was raining the whole way and I didn't mind at all."
+        },
+        {
+            "name": "pitch",
+            "daysAgo": 38,
+            "time": "18:40",
+            "text": "Pitched the new identity to the client today. They loved the colours and hated the name, which is fine, the name was always the weak part. I came home and slept for an hour, then made a big pot of soup."
         },
         {
             "name": "sister",
@@ -41,6 +77,12 @@
             "daysAgo": 58,
             "time": "23:50",
             "text": "Can't sleep again. Too much coffee after lunch, probably. I keep going over the conversation with my manager about the promotion. Tomorrow I'll write down what I actually want and stop guessing what she thinks."
+        },
+        {
+            "name": "blackberries",
+            "daysAgo": 66,
+            "time": "16:20",
+            "text": "Picked blackberries along the canal with Ada after school. She ate more than she put in the tub, and her hands were purple for the rest of the day. We made a small crumble with the rest and she told everyone she'd made it herself."
         },
         {
             "name": "beans",

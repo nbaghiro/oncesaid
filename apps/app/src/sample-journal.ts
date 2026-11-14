@@ -61,6 +61,41 @@ const FILES: Record<string, Fixture> = {
         peaks: require("../fixtures/peaks/beans.bin"),
         transcript: require("../fixtures/transcripts/beans.json"),
     },
+    tomatoes: {
+        audio: require("../fixtures/audio/tomatoes.m4a"),
+        peaks: require("../fixtures/peaks/tomatoes.bin"),
+        transcript: require("../fixtures/transcripts/tomatoes.json"),
+    },
+    lisbon: {
+        audio: require("../fixtures/audio/lisbon.m4a"),
+        peaks: require("../fixtures/peaks/lisbon.bin"),
+        transcript: require("../fixtures/transcripts/lisbon.json"),
+    },
+    market: {
+        audio: require("../fixtures/audio/market.m4a"),
+        peaks: require("../fixtures/peaks/market.bin"),
+        transcript: require("../fixtures/transcripts/market.json"),
+    },
+    trail: {
+        audio: require("../fixtures/audio/trail.m4a"),
+        peaks: require("../fixtures/peaks/trail.bin"),
+        transcript: require("../fixtures/transcripts/trail.json"),
+    },
+    trains: {
+        audio: require("../fixtures/audio/trains.m4a"),
+        peaks: require("../fixtures/peaks/trains.bin"),
+        transcript: require("../fixtures/transcripts/trains.json"),
+    },
+    pitch: {
+        audio: require("../fixtures/audio/pitch.m4a"),
+        peaks: require("../fixtures/peaks/pitch.bin"),
+        transcript: require("../fixtures/transcripts/pitch.json"),
+    },
+    blackberries: {
+        audio: require("../fixtures/audio/blackberries.m4a"),
+        peaks: require("../fixtures/peaks/blackberries.bin"),
+        transcript: require("../fixtures/transcripts/blackberries.json"),
+    },
 };
 
 const DAY = 86_400_000;

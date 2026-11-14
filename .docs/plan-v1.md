@@ -1359,7 +1359,7 @@ over the top-right buttons.
 QA round 1. The end-to-end checks are Maestro flows in `apps/app/flows/`, run in order with
 `pnpm --filter app flows` against Metro on 8163 and the "Oncesaid iPhone 17 Pro" simulator. They
 start from a fresh install, so the trial and the purchase stub begin clean, and `02-sample-journal`
-resets the journal, so later flows expect its 8 entries plus the one `03-record` makes. Screenshots
+resets the journal, so later flows expect its 15 entries plus the one `03-record` makes. Screenshots
 land flat in `.scratchpad/qa/latest/` (ignored by git). In Maestro, `text:` matches the whole text or
 accessibility label as a regex; `label:` only names a step. Toggle buttons are tapped with
 `retryTapIfNoChange: false`, because a retried tap undoes the first one. The dev `run=clear` action
