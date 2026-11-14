@@ -1,0 +1,11 @@
+# Clears the Ask box with its clear button, asks Q and waits for the results.
+appId: app.oncesaid
+---
+- tapOn: { id: "ask-input" }
+- tapOn: { text: "Clear text", optional: true }
+- assertVisible: "Ask about a person, a place or a day"
+- inputText: ${Q}
+- pressKey: Enter
+- extendedWaitUntil: { visible: { id: "(ask-count|ask-empty)" }, timeout: 15000 }
+- hideKeyboard
+- waitForAnimationToEnd

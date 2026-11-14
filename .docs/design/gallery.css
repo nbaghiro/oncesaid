@@ -1,0 +1,172 @@
+/* Squared paper for the screen gallery. The phone frame is the marketing site's (frame.css). */
+@font-face {
+    font-family: "Kalam";
+    font-weight: 700;
+    src: url("../../apps/app/assets/fonts/Kalam_700Bold.ttf");
+}
+@font-face {
+    font-family: "Schibsted Grotesk";
+    font-weight: 400;
+    src: url("../../apps/app/assets/fonts/SchibstedGrotesk_400Regular.ttf");
+}
+@font-face {
+    font-family: "Schibsted Grotesk";
+    font-weight: 600;
+    src: url("../../apps/app/assets/fonts/SchibstedGrotesk_600SemiBold.ttf");
+}
+
+:root {
+    --sheet: #fbfaf6;
+    --grid: #dbe3ea;
+    --ink: #23262d;
+    --soft: #5d6370;
+    --signal: #c43d22;
+    --said: "Kalam", cursive;
+    --text: "Schibsted Grotesk", system-ui, sans-serif;
+    --shadow-soft:
+        0 1px 1px rgba(35, 38, 45, 0.04), 0 10px 24px -12px rgba(35, 38, 45, 0.18),
+        0 40px 80px -36px rgba(35, 38, 45, 0.32);
+}
+
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    padding: 64px 40px 96px;
+    color: var(--ink);
+    font: 400 15px/1.5 var(--text);
+    background-color: var(--sheet);
+    background-image:
+        linear-gradient(rgba(219, 227, 234, 0.62) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(219, 227, 234, 0.62) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+header,
+section {
+    max-width: 1320px;
+    margin: 0 auto;
+}
+header {
+    margin-bottom: 40px;
+}
+header p {
+    max-width: 640px;
+    color: var(--soft);
+}
+.kicker {
+    margin: 0;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+}
+h1,
+h2 {
+    font-family: var(--said);
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 0;
+}
+h1 {
+    font-size: 48px;
+    margin: 4px 0 12px;
+}
+h2 {
+    font-size: 34px;
+    padding-top: 48px;
+    margin-bottom: 24px;
+    border-top: 1.5px solid var(--ink);
+}
+code {
+    font-size: 13px;
+}
+.screens {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 48px 32px;
+    margin-bottom: 56px;
+}
+figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+figcaption {
+    display: grid;
+    gap: 2px;
+    width: 230px;
+    margin-top: 18px;
+    font-size: 14px;
+}
+figcaption b {
+    font-weight: 600;
+}
+figcaption span {
+    color: var(--soft);
+}
+figcaption a {
+    color: var(--soft);
+    font-size: 12px;
+    text-decoration-color: var(--grid);
+}
+
+/* The phone: the screenshot sits inside a dark band with a lighter titanium edge. */
+.iphone {
+    --w: 230px;
+    display: block;
+    position: relative;
+    flex: none;
+    width: var(--w);
+    margin: 0;
+    padding: calc(var(--w) * 0.03);
+    border-radius: calc(var(--w) * 0.168);
+    background: #0f1013;
+    box-shadow:
+        inset 0 0 0 calc(var(--w) * 0.004) #3b3e45,
+        0 0 0 calc(var(--w) * 0.005) #a3a7ae,
+        0 0 0 calc(var(--w) * 0.009) #2b2d32,
+        var(--shadow-soft);
+}
+.iphone img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1206 / 2622;
+    border-radius: calc(var(--w) * 0.138);
+    background: var(--sheet);
+}
+.iphone::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--w) * 0.058);
+    left: 50%;
+    width: calc(var(--w) * 0.293);
+    height: calc(var(--w) * 0.086);
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: #050506;
+}
+.iphone::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--w) * -0.014);
+    top: calc(var(--w) * 0.42);
+    width: calc(var(--w) * 0.008);
+    height: calc(var(--w) * 0.17);
+    border-radius: 2px;
+    background: #8d9198;
+    box-shadow: 0 calc(var(--w) * 0.22) 0 #8d9198;
+}
+
+@media (max-width: 560px) {
+    body {
+        padding: 40px 16px 64px;
+    }
+    h1 {
+        font-size: 36px;
+    }
+    .screens {
+        grid-template-columns: 1fr;
+    }
+}

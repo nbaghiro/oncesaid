@@ -1,0 +1,10 @@
+# Asks Q, opens the first result and keeps it, then goes back to Ask.
+appId: app.oncesaid
+---
+- tapOn: { id: "tab-ask" }
+- runFlow: { file: ask.yaml, env: { Q: "${Q}" } }
+- tapOn: { id: "result-0-quote" }
+- assertVisible: { id: "moment-screen" }
+- tapOn: { id: "moment-keep", retryTapIfNoChange: false }
+- waitForAnimationToEnd
+- tapOn: { id: "moment-back" }

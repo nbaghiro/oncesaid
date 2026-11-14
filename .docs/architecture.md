@@ -30,7 +30,14 @@ Not built, on purpose: Android, cloud backup and sync, analytics and crash repor
 | `packages/core`     | Plain TypeScript with Vitest tests: words, moments, search, ranking, peaks, access, export. |
 | `brand/`            | Icon and wordmark sources.                                                                  |
 | `.docs/`            | Architecture, decisions, the v1 plan, recording and storage, the iPhone checklist.          |
+| `.docs/design/`     | Every screen of the app with the sample journal, for product shots: `index.html`.           |
 | `.scratchpad/`      | Design explorers: `directions.html` (direction A), `names.html` and `voice-lines.html`.     |
+
+`.docs/design/` shows every screen and state of the app in a phone frame, from real simulator
+screenshots with the development sample journal: `shots/` holds the PNG originals, `shots/web/`
+840 px WebP copies, and `index.html` opens straight from the files. `make.sh` regenerates all of it
+by running `flow/gallery.yaml` with Maestro on the Oncesaid simulator against Metro on 8163, then
+`make-gallery.mjs`, which also lists the screens, their names and descriptions.
 
 There's no API. Cloud backup will add `apps/api` on the same stack as LingerCam (Hono on Render,
 Neon Postgres, Cloudflare R2), as described in `recording-and-storage.md`.

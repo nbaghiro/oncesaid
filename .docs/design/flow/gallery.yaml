@@ -1,0 +1,221 @@
+# Every screen and state of the app, with the development sample journal, for .docs/design.
+# Run with .docs/design/make.sh against Metro on 8163 and the "Oncesaid iPhone 17 Pro" simulator.
+appId: app.oncesaid
+name: design-gallery
+---
+# Onboarding, from a fresh install
+- launchApp:
+    clearState: true
+    permissions:
+      microphone: unset
+      speech: unset
+- runFlow: ../../../apps/app/flows/shared/open.yaml
+- extendedWaitUntil: { visible: { id: "onboarding-page-0" }, timeout: 30000 }
+- waitForAnimationToEnd
+- swipe: { start: "50%, 30%", end: "50%, 30%", duration: 2500 }
+- takeScreenshot: onboarding-intro
+- tapOn: { id: "onboarding-next" }
+- waitForAnimationToEnd
+- takeScreenshot: onboarding-private
+- tapOn: { id: "onboarding-next" }
+- waitForAnimationToEnd
+- takeScreenshot: onboarding-permissions
+- tapOn: { id: "onboarding-microphone" }
+- extendedWaitUntil: { visible: "Allow", timeout: 10000 }
+- takeScreenshot: onboarding-microphone-prompt
+- tapOn: "Allow"
+- tapOn: { id: "onboarding-speech" }
+- extendedWaitUntil: { visible: "Allow", timeout: 10000, optional: true }
+- tapOn: { text: "Allow", optional: true }
+- waitForAnimationToEnd
+- takeScreenshot: onboarding-allowed
+- tapOn: { id: "onboarding-done" }
+- extendedWaitUntil: { visible: { id: "record-screen" }, timeout: 15000 }
+
+# An empty journal
+- runFlow:
+    file: ../../../apps/app/flows/shared/dev.yaml
+    env: { LINK: "run=trial&state=0", EXPECT: '"state": "trial"' }
+- runFlow:
+    file: ../../../apps/app/flows/shared/dev.yaml
+    env: { LINK: "run=access&state=real", EXPECT: '"devAccess": "real"' }
+- tapOn: { id: "tab-days" }
+- extendedWaitUntil: { visible: { id: "days-empty" }, timeout: 15000 }
+- waitForAnimationToEnd
+- takeScreenshot: days-empty
+- tapOn: { id: "days-kept" }
+- assertVisible: { id: "kept-empty" }
+- waitForAnimationToEnd
+- takeScreenshot: kept-empty
+- tapOn: { id: "kept-back" }
+
+# The sample journal
+- runFlow:
+    file: ../../../apps/app/flows/shared/dev.yaml
+    env: { LINK: "run=sample", EXPECT: '"ok": true' }
+
+# Record
+- tapOn: { id: "tab-record" }
+- waitForAnimationToEnd
+- takeScreenshot: record-idle
+- runFlow: { file: shared/preview.yaml, env: { NAME: "recording", SHOT: "record-recording" } }
+- runFlow: { file: shared/preview.yaml, env: { NAME: "notice", SHOT: "record-notice" } }
+- runFlow: { file: shared/preview.yaml, env: { NAME: "call", SHOT: "record-call" } }
+- runFlow: { file: shared/preview.yaml, env: { NAME: "storage", SHOT: "record-storage" } }
+- runFlow: { file: shared/preview.yaml, env: { NAME: "saving", SHOT: "record-saving" } }
+- runFlow: { file: shared/preview.yaml, env: { NAME: "saved", SHOT: "record-saved" } }
+- runFlow: { file: shared/preview.yaml, env: { NAME: "limit", SHOT: "record-limit" } }
+- runFlow: { file: shared/preview.yaml, env: { NAME: "microphone", SHOT: "record-microphone" } }
+- runFlow: { file: shared/preview.yaml, env: { NAME: "expired", SHOT: "record-expired" } }
+- openLink: "oncesaid:///"
+
+# Ask
+- tapOn: { id: "tab-ask" }
+- waitForAnimationToEnd
+- takeScreenshot: ask-empty
+- tapOn: { id: "ask-input" }
+- inputText: "What did Mom say"
+- waitForAnimationToEnd
+- takeScreenshot: ask-typing
+- hideKeyboard
+- runFlow: { file: shared/ask.yaml, env: { Q: "What did Mom say about the tomatoes?" } }
+- takeScreenshot: ask-results
+- runFlow: { file: shared/ask.yaml, env: { Q: "walks by the lake in the morning" } }
+- takeScreenshot: ask-results-lake
+- runFlow: { file: shared/ask.yaml, env: { Q: "the zebra at the zoo" } }
+- takeScreenshot: ask-no-results
+
+# Moment, from an Ask result
+- runFlow: { file: shared/ask.yaml, env: { Q: "What did Mom say about the tomatoes?" } }
+- tapOn: { text: ".*called about the garden again.*" }
+- assertVisible: { id: "moment-screen" }
+- waitForAnimationToEnd
+- takeScreenshot: moment-reading
+- tapOn: { id: "moment-play", retryTapIfNoChange: false }
+- swipe: { start: "50%, 30%", end: "50%, 30%", duration: 2200 }
+- takeScreenshot: moment-playing
+- extendedWaitUntil: { visible: { id: "moment-play", text: "Play.*" }, timeout: 30000 }
+- waitForAnimationToEnd
+- takeScreenshot: moment-played
+- tapOn: { id: "moment-full" }
+- waitForAnimationToEnd
+- takeScreenshot: moment-full-entry
+- tapOn: { id: "moment-full" }
+- waitForAnimationToEnd
+
+# Share
+- tapOn: { id: "moment-share" }
+- assertVisible: { id: "share-screen" }
+- waitForAnimationToEnd
+- takeScreenshot: share
+- tapOn: { id: "share-send" }
+- extendedWaitUntil: { visible: "Making the clip.*", timeout: 15000 }
+- takeScreenshot: share-making-clip
+- extendedWaitUntil:
+    visible: { text: "(Save to Files|Copy|AirDrop|Messages|Mail|Save Video|Save to Photos)" }
+    timeout: 180000
+- waitForAnimationToEnd
+- takeScreenshot: share-sheet-clip
+- swipe: { direction: DOWN, duration: 400 }
+- waitForAnimationToEnd
+- tapOn: { id: "share-send-audio" }
+- extendedWaitUntil:
+    visible: { text: "(Save to Files|Copy|AirDrop|Messages|Mail)" }
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: share-sheet-audio
+- swipe: { direction: DOWN, duration: 400 }
+- waitForAnimationToEnd
+- tapOn: { id: "share-close" }
+- tapOn: { id: "moment-back" }
+
+# Kept: three moments kept from Ask
+- runFlow: { file: shared/keep.yaml, env: { Q: "that walk by the water" } }
+- runFlow: { file: shared/keep.yaml, env: { Q: "the yellow ones" } }
+- runFlow: { file: shared/keep.yaml, env: { Q: "restaurant by the river with the blue doors" } }
+- tapOn: { id: "tab-days" }
+- tapOn: { id: "days-kept" }
+- assertVisible: { id: "kept-0" }
+- waitForAnimationToEnd
+- takeScreenshot: kept
+- longPressOn: { id: "kept-0" }
+- extendedWaitUntil: { visible: "Remove this kept moment?", timeout: 10000 }
+- takeScreenshot: kept-remove-confirm
+- tapOn: "Cancel"
+- tapOn: { id: "kept-0" }
+- assertVisible: { id: "moment-screen" }
+- waitForAnimationToEnd
+- takeScreenshot: moment-kept
+- tapOn: { id: "moment-back" }
+- tapOn: { id: "kept-back" }
+
+# Days
+- extendedWaitUntil: { visible: { id: "days-entry-0" }, timeout: 15000 }
+- waitForAnimationToEnd
+- takeScreenshot: days
+- tapOn: { id: "days-squares" }
+- waitForAnimationToEnd
+- takeScreenshot: days-year
+- tapOn: { id: "days-squares" }
+- waitForAnimationToEnd
+- longPressOn: { id: "days-entry-2" }
+- extendedWaitUntil: { visible: "Delete this entry?", timeout: 10000 }
+- takeScreenshot: days-delete-confirm
+- tapOn: "Cancel"
+- swipe: { start: "50%, 80%", end: "50%, 20%", duration: 900 }
+- swipe: { start: "50%, 80%", end: "50%, 20%", duration: 900 }
+- waitForAnimationToEnd
+- takeScreenshot: days-scrolled
+- swipe: { start: "50%, 25%", end: "50%, 90%", duration: 500 }
+- swipe: { start: "50%, 25%", end: "50%, 90%", duration: 500 }
+- tapOn: { id: "days-entry-3" }
+- assertVisible: { id: "moment-screen" }
+- waitForAnimationToEnd
+- takeScreenshot: moment-entry
+- tapOn: { id: "moment-back" }
+
+# Settings and export
+- tapOn: { id: "days-settings" }
+- assertVisible: { id: "settings-screen" }
+- waitForAnimationToEnd
+- takeScreenshot: settings
+- scrollUntilVisible: { element: { id: "settings-about" } }
+- waitForAnimationToEnd
+- takeScreenshot: settings-scrolled
+- tapOn: { id: "settings-export" }
+- assertVisible: { id: "export-screen" }
+- waitForAnimationToEnd
+- takeScreenshot: export
+- tapOn: { id: "export-close" }
+
+# Plus
+- tapOn: { id: "settings-plus" }
+- assertVisible: { id: "paywall-screen" }
+- waitForAnimationToEnd
+- takeScreenshot: paywall-trial
+- tapOn: { id: "paywall-close" }
+- scrollUntilVisible: { element: { id: "settings-back" }, direction: UP }
+- tapOn: { id: "settings-back" }
+- runFlow:
+    file: ../../../apps/app/flows/shared/dev.yaml
+    env: { LINK: "run=access&state=plus", EXPECT: '"devAccess": "plus"' }
+- openLink: "oncesaid:///paywall"
+- assertVisible: { id: "paywall-screen" }
+- waitForAnimationToEnd
+- takeScreenshot: paywall-plus
+- tapOn: { id: "paywall-close" }
+- runFlow:
+    file: ../../../apps/app/flows/shared/dev.yaml
+    env: { LINK: "run=access&state=expired", EXPECT: '"devAccess": "expired"' }
+- openLink: "oncesaid:///paywall"
+- assertVisible: { id: "paywall-screen" }
+- waitForAnimationToEnd
+- takeScreenshot: paywall-expired
+- tapOn: { id: "paywall-close" }
+- tapOn: { id: "tab-ask" }
+- waitForAnimationToEnd
+- takeScreenshot: ask-locked
+- runFlow:
+    file: ../../../apps/app/flows/shared/dev.yaml
+    env: { LINK: "run=access&state=real", EXPECT: '"devAccess": "real"' }
+- tapOn: { id: "tab-record" }

@@ -1,0 +1,248 @@
+// Builds .docs/design from a run of flow/gallery.yaml: numbered PNG originals in shots/, 840 px
+// WebP copies in shots/web/ (the size the site uses) and index.html. Run by make.sh.
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const [from] = process.argv.slice(2);
+const here = new URL(".", import.meta.url).pathname;
+const shots = join(here, "shots");
+const web = join(shots, "web");
+
+const AREAS = [
+    {
+        title: "Onboarding",
+        screens: [
+            [
+                "onboarding-intro",
+                "Welcome",
+                "The first page, with a sample entry drawing its pen line.",
+            ],
+            ["onboarding-private", "Private", "The second page: the journal stays on the phone."],
+            [
+                "onboarding-permissions",
+                "Permissions",
+                "The microphone and speech requests, before either is answered.",
+            ],
+            [
+                "onboarding-microphone-prompt",
+                "Microphone prompt",
+                "The iOS request the app raises from that page.",
+            ],
+            ["onboarding-allowed", "Allowed", "Both permissions granted, ready to start."],
+        ],
+    },
+    {
+        title: "Record",
+        screens: [
+            ["record-idle", "Ready", "The Record screen before a recording."],
+            [
+                "record-recording",
+                "Recording",
+                "Words appearing as they're spoken, with the live pen line.",
+            ],
+            ["record-notice", "Near the limit", "The note shown 25 minutes into a recording."],
+            [
+                "record-call",
+                "Paused for a call",
+                "A recording paused by a call, with Continue and Finish.",
+            ],
+            [
+                "record-storage",
+                "Phone full",
+                "A recording stopped because the phone is out of space.",
+            ],
+            ["record-saving", "Saving", "The moment between stopping and the entry being saved."],
+            ["record-saved", "Saved", "The entry is saved and waiting in Days."],
+            [
+                "record-limit",
+                "30 minute limit",
+                "An entry that reached 30 minutes and saved itself.",
+            ],
+            ["record-microphone", "No microphone", "Microphone access was turned off in Settings."],
+            ["record-expired", "Trial ended", "Recording needs Plus once the trial ends."],
+        ],
+    },
+    {
+        title: "Days",
+        screens: [
+            ["days-empty", "Empty journal", "Days before the first entry."],
+            [
+                "days",
+                "Days",
+                "Ten weeks of squares, darker on busier days, and the latest entries.",
+            ],
+            [
+                "days-year",
+                "The year",
+                "Every day since January, shaded by how many entries it has.",
+            ],
+            ["days-scrolled", "Scrolled", "Further down the list of entries."],
+            [
+                "days-delete-confirm",
+                "Delete an entry",
+                "The confirmation after a long press on an entry.",
+            ],
+        ],
+    },
+    {
+        title: "Moment",
+        screens: [
+            [
+                "moment-reading",
+                "Reading",
+                "A moment opened from Ask, ready to play from the matched words.",
+            ],
+            [
+                "moment-playing",
+                "Playing",
+                "Each word lights up as it plays, and the pen line turns red.",
+            ],
+            ["moment-played", "Played", "The moment after it has played to the end."],
+            ["moment-full-entry", "Full", "Full plays the whole entry from its start."],
+            ["moment-kept", "Kept", "A kept moment, opened from Kept."],
+            ["moment-entry", "From Days", "An entry opened from the Days list, already kept."],
+        ],
+    },
+    {
+        title: "Ask",
+        screens: [
+            ["ask-empty", "Ask", "Ask before a question."],
+            ["ask-typing", "Typing", "A question being typed."],
+            ["ask-results", "Results", "Four moments for a question about Mom and the tomatoes."],
+            ["ask-results-lake", "More results", "Three moments for walks by the lake."],
+            ["ask-no-results", "Nothing found", "A question the journal has no answer to."],
+            ["ask-locked", "Trial ended", "Ask needs Plus once the trial ends."],
+        ],
+    },
+    {
+        title: "Kept",
+        screens: [
+            ["kept-empty", "Nothing kept", "Kept before any moment is kept."],
+            ["kept", "Kept moments", "Three kept moments, ready to play."],
+            [
+                "kept-remove-confirm",
+                "Remove",
+                "The confirmation after a long press on a kept moment.",
+            ],
+        ],
+    },
+    {
+        title: "Share",
+        screens: [
+            ["share", "Share", "One moment as a captioned card."],
+            ["share-making-clip", "Making the clip", "The clip being made on the phone."],
+            ["share-sheet-clip", "Clip", "The iOS share sheet with the finished clip."],
+            ["share-sheet-audio", "Audio only", "The iOS share sheet with just the audio."],
+        ],
+    },
+    {
+        title: "Settings",
+        screens: [
+            ["settings", "Settings", "Plus, export and the transcription language."],
+            [
+                "settings-scrolled",
+                "Privacy and about",
+                "The rest of Settings. The last row, Development tools, is only in development builds.",
+            ],
+            ["export", "Export", "Exporting every entry as one zip."],
+        ],
+    },
+    {
+        title: "Plus",
+        screens: [
+            ["paywall-trial", "In the trial", "Plus during the free trial, with both plans."],
+            ["paywall-plus", "Plus active", "Plus for someone who has it."],
+            ["paywall-expired", "Trial ended", "Plus after the trial has ended."],
+        ],
+    },
+];
+
+rmSync(shots, { recursive: true, force: true });
+mkdirSync(web, { recursive: true });
+const missing = [];
+let number = 0;
+for (const area of AREAS) {
+    area.items = [];
+    for (const [name, title, about] of area.screens) {
+        const source = join(from, `${name}.png`);
+        if (!existsSync(source)) {
+            missing.push(name);
+            continue;
+        }
+        number += 1;
+        const file = `${String(number).padStart(2, "0")}-${name}`;
+        copyFileSync(source, join(shots, `${file}.png`));
+        execFileSync("cwebp", [
+            "-quiet",
+            "-q",
+            "88",
+            "-m",
+            "6",
+            "-resize",
+            "840",
+            "0",
+            source,
+            "-o",
+            join(web, `${file}.webp`),
+        ]);
+        area.items.push({ file, title, about });
+    }
+}
+const extra = readdirSync(from).filter(
+    (f) => f.endsWith(".png") && !AREAS.some((a) => a.screens.some(([n]) => `${n}.png` === f)),
+);
+
+const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const sections = AREAS.filter((area) => area.items.length > 0)
+    .map(
+        (area) => `        <section>
+            <h2>${area.title}</h2>
+            <div class="screens">
+${area.items
+    .map(
+        (item) => `                <figure>
+                    <a class="iphone" href="shots/${item.file}.png">
+                        <img src="shots/web/${item.file}.webp" alt="${escape(item.about)}" width="840" height="1826" loading="lazy" />
+                    </a>
+                    <figcaption>
+                        <b>${escape(item.title)}</b>
+                        <span>${escape(item.about)}</span>
+                        <a href="shots/${item.file}.png">${item.file}.png</a>
+                    </figcaption>
+                </figure>`,
+    )
+    .join("\n")}
+            </div>
+        </section>`,
+    )
+    .join("\n");
+
+writeFileSync(
+    join(here, "index.html"),
+    `<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Oncesaid screens</title>
+        <link rel="stylesheet" href="gallery.css" />
+    </head>
+    <body>
+        <header>
+            <p class="kicker">Oncesaid, every screen</p>
+            <h1>The app, screen by screen</h1>
+            <p>
+                Real screenshots from the iPhone 17 Pro simulator with the development sample journal
+                (136 entries since January). Each phone links to its full-size PNG. Regenerate with
+                <code>.docs/design/make.sh</code>.
+            </p>
+        </header>
+${sections}
+    </body>
+</html>
+`,
+);
+console.log(`${number} screens`);
+if (missing.length > 0) console.log(`not captured: ${missing.join(", ")}`);
+if (extra.length > 0) console.log(`captured but not listed: ${extra.join(", ")}`);

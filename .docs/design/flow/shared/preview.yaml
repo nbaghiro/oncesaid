@@ -1,0 +1,7 @@
+# Shows one fixed Record state from the development preview and saves it as SHOT.
+appId: app.oncesaid
+---
+- openLink: "oncesaid:///?preview=${NAME}"
+- extendedWaitUntil: { visible: { id: "record-screen" }, timeout: 15000 }
+- waitForAnimationToEnd
+- takeScreenshot: ${SHOT}
