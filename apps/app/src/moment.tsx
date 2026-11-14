@@ -1,10 +1,17 @@
 import { MOMENT_OPTIONS } from "@oncesaid/core/moments";
 import { clock, passageAt } from "@oncesaid/core/playback";
 import { firstLine } from "@oncesaid/core/transcript";
-import { joinWords, wordAt } from "@oncesaid/core/words";
+import { joinWords, wordAt, type Word } from "@oncesaid/core/words";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View, type GestureResponderEvent } from "react-native";
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
+import {
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+    type GestureResponderEvent,
+    type TextLayoutEvent,
+} from "react-native";
 
 import { momentWhen, partOfDay } from "./entry-dates.ts";
 import { usePeaks } from "./entry-peaks.ts";
@@ -102,6 +109,78 @@ function Scrubber({
                 ) : null}
             </View>
         </View>
+    );
+}
+
+/**
+ * The passage, scrolled to keep the lit word's line in view while this entry plays, until the
+ * person scrolls by hand. Playing again hands the scrolling back.
+ */
+function PassageWords({
+    words,
+    current,
+    playing,
+    empty,
+}: {
+    words: readonly Word[];
+    /** The lit word's index in `words`, or undefined when this entry isn't the one playing. */
+    current: number | undefined;
+    playing: boolean;
+    empty: ReactNode;
+}) {
+    const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+    const view = useRef(0);
+    const offset = useRef(0);
+    const byHand = useRef(false);
+    const [lines, setLines] = useState<TextLayoutEvent["nativeEvent"]["lines"]>([]);
+
+    useEffect(() => {
+        if (playing) byHand.current = false;
+    }, [playing]);
+
+    useEffect(() => {
+        if (!playing || byHand.current || current === undefined || view.current === 0) return;
+        let at = 0;
+        for (let index = 0; index < current; index++) at += (words[index]?.text.length ?? 0) + 1;
+        let seen = 0;
+        const line = lines.find((item) => {
+            seen += item.text.length;
+            return at < seen;
+        });
+        if (line === undefined) return;
+        const top = offset.current;
+        if (line.y >= top && line.y + line.height <= top + view.current) return;
+        scroll.current?.scrollTo({ y: Math.max(0, line.y - view.current / 3), animated: true });
+    }, [playing, current, lines, words]);
+
+    return (
+        <ScrollView
+            ref={scroll}
+            style={styles.passage}
+            showsVerticalScrollIndicator={false}
+            scrollEventThrottle={64}
+            onLayout={(event) => {
+                view.current = event.nativeEvent.layout.height;
+            }}
+            onScroll={(event) => {
+                offset.current = event.nativeEvent.contentOffset.y;
+            }}
+            onScrollBeginDrag={() => {
+                byHand.current = true;
+            }}
+        >
+            {words.length > 0 ? (
+                <SaidText
+                    testID="moment-words"
+                    onTextLayout={(event) => setLines(event.nativeEvent.lines)}
+                    words={words}
+                    {...(current !== undefined ? { current } : {})}
+                    style={styles.karaoke}
+                />
+            ) : (
+                empty
+            )}
+        </ScrollView>
     );
 }
 
@@ -212,15 +291,11 @@ function Passage({
                     </View>
                 }
             />
-            <ScrollView style={styles.passage} showsVerticalScrollIndicator={false}>
-                {shown.length > 0 ? (
-                    <SaidText
-                        testID="moment-words"
-                        words={shown}
-                        {...(mine ? { current: current - passage.first } : {})}
-                        style={styles.karaoke}
-                    />
-                ) : (
+            <PassageWords
+                words={shown}
+                current={mine ? current - passage.first : undefined}
+                playing={mine && playback.playing}
+                empty={
                     <Text
                         maxFontSizeMultiplier={SCALE.text}
                         testID="moment-no-words"
@@ -228,8 +303,8 @@ function Passage({
                     >
                         {noWords(entry)}
                     </Text>
-                )}
-            </ScrollView>
+                }
+            />
             <Scrubber
                 peaks={peaks}
                 time={time}

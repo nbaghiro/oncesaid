@@ -1,4 +1,10 @@
-import { StyleSheet, Text, type StyleProp, type TextStyle } from "react-native";
+import {
+    StyleSheet,
+    Text,
+    type StyleProp,
+    type TextLayoutEvent,
+    type TextStyle,
+} from "react-native";
 
 import { PAPER, SCALE } from "./paper.ts";
 
@@ -14,6 +20,7 @@ type SaidTextProps = {
     style?: StyleProp<TextStyle>;
     numberOfLines?: number;
     testID?: string;
+    onTextLayout?: (event: TextLayoutEvent) => void;
 };
 
 type Run = { text: string; kind: "plain" | "mark" | "said" | "now" | "toCome" };
@@ -35,6 +42,7 @@ export function SaidText({
     style,
     numberOfLines,
     testID,
+    onTextLayout,
 }: SaidTextProps) {
     const marked = new Set(marks);
     const runs: Run[] = [];
@@ -57,6 +65,7 @@ export function SaidText({
             style={style}
             numberOfLines={numberOfLines}
             testID={testID}
+            {...(onTextLayout ? { onTextLayout } : {})}
         >
             {runs.map((run, index) => (
                 <Text maxFontSizeMultiplier={SCALE.text} key={index} style={styles[run.kind]}>
