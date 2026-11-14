@@ -9,6 +9,7 @@ import { InkButton } from "./ink-button.tsx";
 import { openPage, PRIVACY_URL, TERMS_URL } from "./legal-links.ts";
 import { FONT, PAPER, SCALE, TYPE } from "./paper.ts";
 import { purchases, type PlusPlan } from "./purchase.ts";
+import { purchaseProblemText } from "./purchase-problem.ts";
 import { Sheet } from "./sheet.tsx";
 import { fullDate } from "./entry-dates.ts";
 
@@ -17,15 +18,10 @@ const DAY = 86_400_000;
 const INCLUDED = [
     "Record as many entries as you like, up to 30 minutes each.",
     "Ask your journal and hear the answers in your own voice.",
-    "Your recordings and their words stay on your phone, as they do now.",
 ];
 
 function perPeriod(plan: PlusPlan): string {
     return `${plan.price} a ${plan.period}`;
-}
-
-function errorText(error: unknown): string {
-    return error instanceof Error ? error.message : String(error);
 }
 
 type Plans = { kind: "loading" } | { kind: "ready"; plans: PlusPlan[] } | { kind: "failed" };
@@ -113,7 +109,7 @@ export function Paywall() {
             applyPlusStatus(next);
             if (next.active) router.back();
         } catch (error) {
-            setMessage(`The purchase didn't go through. ${errorText(error)}`);
+            setMessage(purchaseProblemText("buy", error));
         } finally {
             setBusy(null);
         }
@@ -131,7 +127,7 @@ export function Paywall() {
                     : "No Oncesaid Plus subscription was found for this Apple Account.",
             );
         } catch (error) {
-            setMessage(`Purchases couldn't be restored. ${errorText(error)}`);
+            setMessage(purchaseProblemText("restore", error));
         } finally {
             setBusy(null);
         }

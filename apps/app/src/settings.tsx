@@ -11,6 +11,7 @@ import { languageName } from "./language-name.ts";
 import { PageHeader } from "./page-header.tsx";
 import { FONT, PAPER, SCALE, TYPE } from "./paper.ts";
 import { purchases } from "./purchase.ts";
+import { purchaseProblemText } from "./purchase-problem.ts";
 import { journalLocale } from "./settings.ts";
 import { Sheet } from "./sheet.tsx";
 import { fullDate } from "./entry-dates.ts";
@@ -112,8 +113,7 @@ export function Settings() {
                     : "No Oncesaid Plus subscription was found for this Apple Account.",
             );
         } catch (error) {
-            const text = error instanceof Error ? error.message : String(error);
-            setRestoreNote(`Purchases couldn't be restored. ${text}`);
+            setRestoreNote(purchaseProblemText("restore", error));
         } finally {
             setRestoring(false);
         }

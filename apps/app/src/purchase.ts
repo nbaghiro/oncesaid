@@ -1,3 +1,4 @@
+import { PurchaseProblem } from "./purchase-problem.ts";
 import { revenueCatPurchases } from "./purchase-revenuecat.ts";
 import { stubPurchases } from "./purchase-stub.ts";
 
@@ -43,8 +44,6 @@ export const NO_PLUS: PlusStatus = {
     willRenew: false,
 };
 
-const UNAVAILABLE = "Oncesaid Plus isn't available in this build.";
-
 const unavailablePurchases: PurchaseLayer = {
     kind: "unavailable",
     async configure() {},
@@ -52,13 +51,13 @@ const unavailablePurchases: PurchaseLayer = {
         return NO_PLUS;
     },
     async plans() {
-        throw new Error(UNAVAILABLE);
+        throw new PurchaseProblem("unavailable");
     },
     async buy() {
-        throw new Error(UNAVAILABLE);
+        throw new PurchaseProblem("unavailable");
     },
     async restore() {
-        throw new Error(UNAVAILABLE);
+        throw new PurchaseProblem("unavailable");
     },
     onChange() {
         return () => undefined;

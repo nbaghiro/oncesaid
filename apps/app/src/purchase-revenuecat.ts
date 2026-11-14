@@ -1,6 +1,11 @@
-import Purchases, { type CustomerInfo, type PurchasesPackage } from "react-native-purchases";
+import Purchases, {
+    PURCHASES_ERROR_CODE,
+    type CustomerInfo,
+    type PurchasesPackage,
+} from "react-native-purchases";
 
 import type { PlusPlan, PlusStatus, PurchaseLayer } from "./purchase.ts";
+import { PurchaseProblem } from "./purchase-problem.ts";
 
 /** Oncesaid Plus through RevenueCat. No user id is set: the anonymous id is enough without accounts. */
 
@@ -26,6 +31,24 @@ function cancelled(error: unknown): boolean {
         "userCancelled" in error &&
         (error as { userCancelled: unknown }).userCancelled === true
     );
+}
+
+function problemOf(error: unknown): PurchaseProblem {
+    const code =
+        typeof error === "object" && error !== null && "code" in error
+            ? (error as { code: unknown }).code
+            : undefined;
+    switch (code) {
+        case PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR:
+            return new PurchaseProblem("pending");
+        case PURCHASES_ERROR_CODE.NETWORK_ERROR:
+        case PURCHASES_ERROR_CODE.OFFLINE_CONNECTION_ERROR:
+            return new PurchaseProblem("offline");
+        case PURCHASES_ERROR_CODE.PURCHASE_NOT_ALLOWED_ERROR:
+            return new PurchaseProblem("notAllowed");
+        default:
+            return new PurchaseProblem("other");
+    }
 }
 
 async function packages(): Promise<{ plan: PlusPlan; pack: PurchasesPackage }[]> {
@@ -81,19 +104,24 @@ export function revenueCatPurchases(apiKey: string): PurchaseLayer {
         },
         async buy(planId) {
             ensure();
-            const found = (await packages()).find((item) => item.plan.id === planId);
-            if (found === undefined) throw new Error("That plan isn't available right now.");
             try {
+                const found = (await packages()).find((item) => item.plan.id === planId);
+                if (found === undefined) throw new PurchaseProblem("other");
                 const result = await Purchases.purchasePackage(found.pack);
                 return statusOf(result.customerInfo);
             } catch (error) {
+                if (error instanceof PurchaseProblem) throw error;
                 if (cancelled(error)) return statusOf(await Purchases.getCustomerInfo());
-                throw error;
+                throw problemOf(error);
             }
         },
         async restore() {
             ensure();
-            return statusOf(await Purchases.restorePurchases());
+            try {
+                return statusOf(await Purchases.restorePurchases());
+            } catch (error) {
+                throw problemOf(error);
+            }
         },
         onChange(listener) {
             ensure();
