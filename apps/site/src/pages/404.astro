@@ -1,0 +1,35 @@
+---
+import Layout from "../layout.astro";
+---
+
+<Layout
+    title="Page not found"
+    description="This page isn't on oncesaid.app. The home page and support page are a tap away."
+    noindex
+>
+    <section class="wrap missing">
+        <span class="kicker">404</span>
+        <h1>This page isn't here.</h1>
+        <p>
+            The address may be mistyped, or the page may have moved. You can go to the
+            <a href="/">home page</a> or find help on the <a href="/support/">support page</a>.
+        </p>
+    </section>
+</Layout>
+
+<style>
+    .missing {
+        padding-block: 120px 140px;
+        text-align: center;
+    }
+    h1 {
+        font: 700 clamp(34px, 4.4vw, 52px) / 1.08 var(--text);
+        letter-spacing: -0.03em;
+    }
+    p {
+        margin: 18px auto 0;
+        color: var(--soft);
+        font-size: 18px;
+        max-width: 30em;
+    }
+</style>

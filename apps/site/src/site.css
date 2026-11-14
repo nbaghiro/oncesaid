@@ -1,0 +1,496 @@
+/* Squared paper for the website: tokens, type, the phone frame, sheets of paper, the header and
+   footer, the shared sections and the long-form pages. Tokens match apps/app/src/paper.ts. */
+@font-face {
+    font-family: "Schibsted Grotesk";
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/SchibstedGrotesk_400Regular.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Schibsted Grotesk";
+    font-weight: 500;
+    font-display: swap;
+    src: url("/fonts/SchibstedGrotesk_500Medium.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Schibsted Grotesk";
+    font-weight: 600;
+    font-display: swap;
+    src: url("/fonts/SchibstedGrotesk_600SemiBold.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Schibsted Grotesk";
+    font-weight: 700;
+    font-display: swap;
+    src: url("/fonts/SchibstedGrotesk_700Bold.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Kalam";
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/Kalam_400Regular.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Kalam";
+    font-weight: 700;
+    font-display: swap;
+    src: url("/fonts/Kalam_700Bold.woff2") format("woff2");
+}
+
+:root {
+    --sheet: #fbfaf6;
+    --grid: #dbe3ea;
+    --ink: #23262d;
+    --soft: #5d6370;
+    --faint: #9aa1ad;
+    --red: #c43d22;
+    --wash: #fbe3dc;
+    --hand: "Kalam", "Comic Neue", cursive;
+    --text: "Schibsted Grotesk", system-ui, sans-serif;
+    --gutter: 16px;
+    --shadow-soft:
+        0 1px 1px rgba(35, 38, 45, 0.04), 0 10px 24px -12px rgba(35, 38, 45, 0.18),
+        0 40px 80px -36px rgba(35, 38, 45, 0.32);
+    --shadow-sheet:
+        0 1px 0 rgba(35, 38, 45, 0.05), 0 2px 6px -2px rgba(35, 38, 45, 0.08),
+        0 22px 44px -26px rgba(35, 38, 45, 0.26);
+    color-scheme: light;
+}
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 24px;
+}
+body {
+    background-color: var(--sheet);
+    background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: var(--ink);
+    font:
+        17px/1.6 var(--text),
+        system-ui,
+        sans-serif;
+    overflow-x: hidden;
+}
+a {
+    color: inherit;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+}
+img,
+svg {
+    display: block;
+}
+button,
+input {
+    font: inherit;
+    color: inherit;
+}
+:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+}
+[hidden] {
+    display: none !important;
+}
+.sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+.wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 32px;
+}
+
+/* The logo with the name beside it, in lowercase as in the lockup. */
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: var(--ink);
+    font: 700 24px/1 var(--text);
+    letter-spacing: -0.02em;
+    text-transform: lowercase;
+}
+.brand img {
+    height: 26px;
+    width: auto;
+}
+.brand.stack {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font-size: 26px;
+}
+.brand.stack img {
+    height: 44px;
+}
+
+/* Header: the logo, the section links and the App Store pill. */
+header.top .wrap {
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+header.top nav {
+    display: flex;
+    gap: 26px;
+    font: 500 15px var(--text);
+    color: var(--soft);
+}
+header.top nav a {
+    text-decoration: none;
+}
+header.top nav a:hover {
+    color: var(--ink);
+}
+header.top .end {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font: 600 14px var(--text);
+    background: var(--sheet);
+    white-space: nowrap;
+    text-decoration: none;
+}
+.pill:hover {
+    background: #fff;
+}
+
+/* The store badges, at the height the design gives the store button. */
+.stores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.badge {
+    display: inline-block;
+    border-radius: 9px;
+    line-height: 0;
+}
+.badge svg {
+    height: 52px;
+    width: auto;
+}
+
+/* The phone: the screenshot sits inside a dark band with a lighter titanium edge. Sizes follow
+   --w so the island and corners stay in proportion at every width. */
+.iphone {
+    --w: 360px;
+    position: relative;
+    flex: none;
+    width: var(--w);
+    margin: 0;
+    padding: calc(var(--w) * 0.03);
+    border-radius: calc(var(--w) * 0.168);
+    background: #0f1013;
+    box-shadow:
+        inset 0 0 0 calc(var(--w) * 0.004) #3b3e45,
+        0 0 0 calc(var(--w) * 0.005) #a3a7ae,
+        0 0 0 calc(var(--w) * 0.009) #2b2d32,
+        var(--shadow-soft);
+}
+.iphone img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1206 / 2622;
+    border-radius: calc(var(--w) * 0.138);
+    background: var(--sheet);
+}
+.iphone::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--w) * 0.058);
+    left: 50%;
+    width: calc(var(--w) * 0.293);
+    height: calc(var(--w) * 0.086);
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: #050506;
+}
+.iphone::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--w) * -0.014);
+    top: calc(var(--w) * 0.42);
+    width: calc(var(--w) * 0.008);
+    height: calc(var(--w) * 0.17);
+    border-radius: 2px;
+    background: #8d9198;
+    box-shadow: 0 calc(var(--w) * 0.22) 0 #8d9198;
+}
+
+/* A sheet of paper with soft depth. A bare leaf is a crop that already has its own border. */
+.leaf {
+    position: relative;
+    background-color: #fdfcf9;
+    background-image:
+        linear-gradient(rgba(219, 227, 234, 0.55) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(219, 227, 234, 0.55) 1px, transparent 1px);
+    background-size: 20px 20px;
+    border-radius: 16px;
+    box-shadow: var(--shadow-sheet);
+}
+.leaf.bare {
+    background: none;
+    box-shadow: none;
+    padding: 0;
+}
+.leaf.bare .crop {
+    border-radius: 0;
+    filter: drop-shadow(0 10px 18px rgba(35, 38, 45, 0.16))
+        drop-shadow(0 2px 4px rgba(35, 38, 45, 0.1));
+}
+.crop {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
+/* Words for a feature or a section. */
+.kicker {
+    display: block;
+    font: 600 13px/1.4 var(--text);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--soft);
+    margin-bottom: 12px;
+}
+.copy h2,
+.copy h3 {
+    font: 700 clamp(25px, 2.4vw, 32px) / 1.18 var(--text);
+    letter-spacing: -0.02em;
+}
+.copy h3 {
+    font-size: 22px;
+}
+.copy p {
+    margin-top: 14px;
+    color: var(--soft);
+    font-size: 17px;
+    line-height: 1.65;
+    max-width: 30em;
+}
+.head {
+    max-width: 640px;
+    margin-bottom: 36px;
+}
+.head h2 {
+    font: 700 clamp(28px, 2.8vw, 38px) / 1.15 var(--text);
+    letter-spacing: -0.02em;
+}
+.head p {
+    margin-top: 12px;
+    color: var(--soft);
+    font-size: 18px;
+    line-height: 1.6;
+}
+.block {
+    padding-top: 120px;
+}
+
+/* The close: the logo, one line and the badge. */
+.close {
+    text-align: center;
+    padding-block: 110px 96px;
+}
+.close .brand.stack {
+    margin-bottom: 26px;
+}
+.close h2 {
+    font: 700 clamp(26px, 2.6vw, 32px) / 1.2 var(--text);
+    letter-spacing: -0.02em;
+}
+.close p {
+    color: var(--soft);
+    margin: 8px auto 26px;
+    max-width: 30em;
+}
+
+footer {
+    border-top: 1px solid rgba(35, 38, 45, 0.16);
+    padding: 30px 0 40px;
+    color: var(--soft);
+    font-size: 15px;
+    background: var(--sheet);
+}
+footer .wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+}
+footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+}
+footer .brand {
+    font-size: 20px;
+}
+footer .brand img {
+    height: 22px;
+}
+
+/* Long-form pages: privacy, terms and support, set as a sheet of paper on the grid. */
+.prose-page {
+    padding: 40px 0 96px;
+}
+.prose {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 52px 56px 60px;
+    border: 1.5px solid var(--ink);
+    border-radius: 18px;
+    background: var(--sheet);
+    color: #3a3e47;
+    font-size: 17px;
+    line-height: 1.7;
+}
+.prose h1 {
+    font: 700 clamp(32px, 4vw, 44px) / 1.1 var(--text);
+    letter-spacing: -0.03em;
+    color: var(--ink);
+}
+.prose .updated {
+    color: var(--soft);
+    font-size: 15px;
+    margin-top: 10px;
+}
+.prose h2 {
+    font: 700 24px/1.25 var(--text);
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin: 44px 0 4px;
+}
+.prose h3 {
+    font: 600 18px/1.4 var(--text);
+    color: var(--ink);
+    margin: 28px 0 0;
+}
+.prose p,
+.prose ul,
+.prose ol {
+    margin-top: 12px;
+}
+.prose ul,
+.prose ol {
+    padding-left: 22px;
+}
+.prose li + li {
+    margin-top: 6px;
+}
+.prose strong {
+    color: var(--ink);
+    font-weight: 600;
+}
+.prose a {
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+.prose .stores {
+    margin-top: 18px;
+}
+
+/* Reveal: a short rise as each block enters. Only with scripts on and motion allowed. */
+@media (prefers-reduced-motion: no-preference) {
+    .js .rise {
+        opacity: 0;
+        transform: translateY(18px);
+        transition:
+            opacity 0.7s ease,
+            transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+        transition-delay: calc(var(--d, 0) * 90ms);
+    }
+    .js .rise.in {
+        opacity: 1;
+        transform: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+/* The background art: lines from sample entries in the margins, behind all content. */
+.art-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+@media (max-width: 980px) {
+    header.top nav {
+        display: none;
+    }
+}
+@media (max-width: 640px) {
+    .wrap {
+        padding: 0 var(--gutter);
+    }
+    header.top .wrap {
+        height: 64px;
+    }
+    .pill {
+        font-size: 13px;
+        padding: 6px 12px;
+    }
+    .badge svg {
+        height: 48px;
+    }
+    .block {
+        padding-top: 88px;
+    }
+    .close {
+        padding-block: 72px;
+    }
+    footer .wrap {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .prose-page {
+        padding: 16px 0 64px;
+    }
+    .prose {
+        padding: 30px 20px 36px;
+        font-size: 16.5px;
+    }
+    .prose h2 {
+        font-size: 21px;
+        margin-top: 36px;
+    }
+    .prose .badge svg {
+        height: 44px;
+    }
+}

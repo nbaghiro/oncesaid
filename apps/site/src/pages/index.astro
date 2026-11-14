@@ -1,18 +1,630 @@
 ---
 import Layout from "../layout.astro";
+import StoreBadges from "../store-badges.astro";
 ---
 
-<Layout
-    title="Oncesaid: voice journal"
-    description="A voice journal that keeps your recordings on your phone and plays back the moment you ask for."
->
-    <h1>Oncesaid</h1>
-    <p>
-        A voice journal. Talk about your day, then ask what you said and hear the moment in your own
-        voice. Your recordings and their words stay on your phone.
-    </p>
-    <p>Coming to the App Store.</p>
-    <p>
-        <a href="/privacy/">Privacy Policy</a> · <a href="/support/">Support</a>
-    </p>
+<Layout>
+    <section class="hero">
+        <div class="wrap">
+            <div>
+                <h1 class="rise">Talk about your day. Later, ask what you said.</h1>
+                <p class="intro rise" style="--d: 1">
+                    Oncesaid is a voice journal for iPhone and Android. You record an entry in one
+                    tap, and the words appear as you speak. When you want something back, ask in
+                    your own words and it plays the moment in your voice.
+                </p>
+                <div class="act rise" style="--d: 2">
+                    <StoreBadges />
+                    <span class="note">Free for 14 days. No account needed.</span>
+                </div>
+            </div>
+            <div class="show rise" style="--d: 2">
+                <div class="leaf bare">
+                    <img
+                        class="crop"
+                        src="/shots/crop-match.webp"
+                        alt="A search result with the matched words marked in red."
+                        width="1074"
+                        height="446"
+                    />
+                </div>
+                <figure class="iphone">
+                    <img
+                        src="/shots/moment-playing-full.webp"
+                        alt="A moment playing, with the spoken words lit."
+                        width="1206"
+                        height="2622"
+                        fetchpriority="high"
+                    />
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    <section class="wrap ask rise" id="how">
+        <div class="phones">
+            <figure class="iphone">
+                <img
+                    src="/shots/ask-lake.webp"
+                    alt="Ask, with one moment found for a question about a walk by the water."
+                    width="840"
+                    height="1826"
+                    loading="lazy"
+                />
+            </figure>
+            <figure class="iphone">
+                <img
+                    src="/shots/moment-playing.webp"
+                    alt="The moment playing from just before the matched words."
+                    width="840"
+                    height="1826"
+                    loading="lazy"
+                />
+            </figure>
+        </div>
+        <div class="copy">
+            <span class="kicker">Ask</span>
+            <h2>Ask a question and hear the moment in your voice.</h2>
+            <p>
+                Type a question the way you'd say it. Search runs on the phone and looks for the
+                words you used and for passages close in meaning. Each result is a few sentences
+                from an entry with the matching words marked.
+            </p>
+            <p>
+                Tap one and it plays from about three seconds before those words, with each word lit
+                as it's spoken. Oncesaid returns what you said. It doesn't write a summary or an
+                answer of its own.
+            </p>
+        </div>
+    </section>
+
+    <section class="wrap block">
+        <div class="head rise">
+            <span class="kicker">How it works</span>
+            <h2>Recording, the year and sharing</h2>
+        </div>
+        <div class="cards">
+            <article class="card rise">
+                <div class="pic">
+                    <img
+                        class="flat"
+                        src="/shots/crop-pen.webp"
+                        alt="The pen line drawn while recording."
+                        width="1206"
+                        height="210"
+                        loading="lazy"
+                    />
+                </div>
+                <div class="copy">
+                    <h3>Record in one tap</h3>
+                    <p>
+                        The app opens on the Record screen. Tap once to start and again to stop, and
+                        the entry saves itself with its transcript. Recording carries on with the
+                        screen locked, and a call or a closed app keeps what you'd said so far.
+                    </p>
+                </div>
+            </article>
+            <article class="card rise" style="--d: 1">
+                <div class="pic">
+                    <img
+                        src="/shots/crop-words.webp"
+                        alt="Transcript words with one word marked."
+                        width="1206"
+                        height="490"
+                        loading="lazy"
+                    />
+                </div>
+                <div class="copy">
+                    <h3>Words appear as you speak</h3>
+                    <p>
+                        Speech recognition on your phone writes the words while you talk, so the
+                        transcript is ready when you stop. It keeps the time of every word, which is
+                        how a search result can play from the right place.
+                    </p>
+                </div>
+            </article>
+            <article class="card rise">
+                <div class="pic">
+                    <img
+                        class="flat"
+                        src="/shots/crop-year.webp"
+                        alt="Squares for days, with today in red."
+                        width="1146"
+                        height="420"
+                        loading="lazy"
+                    />
+                </div>
+                <div class="copy">
+                    <h3>The year in squares</h3>
+                    <p>
+                        Every day you record fills a square, so the Days screen shows the year at a
+                        glance. Your entries are listed below it, newest first, with the date, the
+                        length and the first words.
+                    </p>
+                </div>
+            </article>
+            <article class="card rise" style="--d: 1">
+                <div class="pic peek">
+                    <img
+                        class="flat"
+                        src="/shots/crop-card.webp"
+                        alt="A moment as a captioned card."
+                        width="1090"
+                        height="1160"
+                        loading="lazy"
+                    />
+                </div>
+                <div class="copy">
+                    <h3>Keep a moment, or send it</h3>
+                    <p>
+                        Any moment can be kept so it's easy to find again. You can also send one as
+                        a clip of up to 30 seconds, with its words as captions. Only that clip
+                        leaves your phone, and only when you send it.
+                    </p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="wrap block rise" id="privacy">
+        <div class="head">
+            <span class="kicker">Privacy</span>
+            <h2>On your phone, with no account.</h2>
+            <p>
+                Recording, transcription and search all run on your phone. There's no sign-in, and
+                nothing waits on a connection.
+            </p>
+        </div>
+        <div class="facts">
+            <div>
+                <b>
+                    <i></i>On your phone
+                </b>
+                <p>Recordings, transcripts, the search index and your questions.</p>
+            </div>
+            <div class="red">
+                <b>
+                    <i></i>Leaves your phone
+                </b>
+                <p>A clip of one moment, only when you send it.</p>
+            </div>
+            <div>
+                <b>
+                    <i></i>Purchases
+                </b>
+                <p>Subscriptions go through the App Store or Google Play, and RevenueCat.</p>
+            </div>
+            <div>
+                <b>
+                    <i></i>Export
+                </b>
+                <p>
+                    Save all your audio and every transcript to your files, whether or not you
+                    subscribe.
+                </p>
+            </div>
+        </div>
+        <p class="after-facts">
+            If your phone backs up to iCloud or to your Google account, the backup can include the
+            journal, as it does for other apps. <a href="/privacy/">Read the privacy policy</a>
+        </p>
+    </section>
+
+    <section class="wrap block rise" id="pricing">
+        <div class="price">
+            <div>
+                <span class="kicker">Pricing</span>
+                <h2>Free for 14 days, then Plus.</h2>
+                <p>
+                    The trial includes everything and needs no payment details. After it, recording
+                    new entries and asking your journal need Plus, billed through the App Store or
+                    Google Play. Every entry you've recorded stays playable and exportable either
+                    way.
+                </p>
+                <div class="plans">
+                    <div>
+                        Plus, monthly <span>$4.99 a month</span>
+                    </div>
+                    <div>
+                        Plus, yearly <span>$39.99 a year</span>
+                    </div>
+                </div>
+                <p class="fine">
+                    Prices in US dollars. The App Store and Google Play show the price where you
+                    live.
+                </p>
+            </div>
+            <div class="leaf">
+                <img
+                    class="crop"
+                    src="/shots/crop-paywall.webp"
+                    alt="The Plus screen in the app, with the yearly and monthly plans."
+                    width="1206"
+                    height="1243"
+                    loading="lazy"
+                />
+            </div>
+        </div>
+    </section>
+
+    <section class="wrap block rise" id="questions">
+        <div class="head">
+            <span class="kicker">Questions</span>
+            <h2>Questions and answers</h2>
+        </div>
+        <div class="qa">
+            <div>
+                <h3>Do I need an account?</h3>
+                <p>
+                    No. Oncesaid works on your phone without an account, a sign-in or a connection.
+                </p>
+            </div>
+            <div>
+                <h3>Which phones does it work on?</h3>
+                <p>
+                    iPhone with iOS 26 or later, and Android phones. Speech recognition and search
+                    run on the phone itself.
+                </p>
+            </div>
+            <div>
+                <h3>What happens when the trial ends?</h3>
+                <p>
+                    Recording new entries and asking your journal need Plus. Every entry you've
+                    already recorded stays on your phone, and you can still play it, share it and
+                    export it.
+                </p>
+            </div>
+            <div>
+                <h3>Can I move my journal between phones?</h3>
+                <p>
+                    Your phone's own backup brings it to a new phone of the same kind. Export
+                    everything gives you every recording and transcript as files you keep.
+                </p>
+            </div>
+        </div>
+        <p class="more">
+            More answers are on the <a href="/support/">support page</a>.
+        </p>
+    </section>
+
+    <section class="close wrap rise">
+        <span class="brand stack">
+            <img src="/logo.svg" alt="" width="44" height="44" />
+            <span>Oncesaid</span>
+        </span>
+        <h2>Oncesaid for iPhone and Android</h2>
+        <p>Free for 14 days, with no account needed.</p>
+        <StoreBadges class="center" />
+    </section>
 </Layout>
+
+<style>
+    /* Hero: words on the left; on the right one phone with a result close-up beside it. */
+    .hero {
+        --u: min(290px, calc((100svh - 170px) / 2.2));
+        padding: 30px 0 40px;
+        overflow: clip;
+    }
+    .hero .wrap {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 48px;
+    }
+    .hero h1 {
+        font: 700 clamp(34px, 4.4vw, 56px) / 1.08 var(--text);
+        letter-spacing: -0.03em;
+    }
+    .hero .intro {
+        margin-top: 18px;
+        color: var(--soft);
+        font-size: clamp(17px, 1.45vw, 19px);
+        line-height: 1.6;
+        max-width: 30em;
+    }
+    .hero .act {
+        margin-top: 28px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px 20px;
+    }
+    .hero .note {
+        color: var(--soft);
+        font-size: 15px;
+    }
+    .show {
+        position: relative;
+        display: flex;
+        align-items: center;
+        padding-left: calc(var(--u) * 0.62);
+    }
+    .show .iphone {
+        --w: var(--u);
+    }
+    .show .leaf.bare {
+        position: absolute;
+        left: 0;
+        bottom: calc(var(--u) * 0.32);
+        width: calc(var(--u) * 1.05);
+        z-index: 2;
+    }
+
+    /* Ask, the main feature: two phones and a longer paragraph. */
+    .ask {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 72px;
+        padding-top: 110px;
+    }
+    .ask .phones {
+        display: flex;
+        align-items: flex-start;
+        gap: 22px;
+    }
+    .ask .iphone {
+        --w: 250px;
+    }
+    .ask .iphone + .iphone {
+        margin-top: 60px;
+    }
+
+    /* Cards: a close-up on squared paper, a heading and a paragraph. */
+    .cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+    .card {
+        border: 1.5px solid var(--ink);
+        border-radius: 18px;
+        background: var(--sheet);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+    .card .pic {
+        height: 230px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 22px 28px;
+        border-bottom: 1.5px solid var(--ink);
+        background-image:
+            linear-gradient(var(--grid) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+        background-size: 20px 20px;
+    }
+    .card .pic img {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        border-radius: 10px;
+        box-shadow: var(--shadow-sheet);
+    }
+    /* A tall close-up shows its top half, running off the bottom of the picture. */
+    .card .pic.peek {
+        align-items: flex-start;
+        padding-bottom: 0;
+        overflow: hidden;
+    }
+    .card .pic.peek img {
+        width: 62%;
+        max-height: none;
+    }
+    .card .pic img.flat {
+        box-shadow: none;
+        border-radius: 0;
+    }
+    .card .copy {
+        padding: 24px 26px 28px;
+    }
+    .card .copy p {
+        font-size: 16.5px;
+        margin-top: 10px;
+    }
+
+    /* Privacy: what stays on the phone and what leaves it. */
+    .facts {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border: 1.5px solid var(--ink);
+        border-radius: 18px;
+        background: var(--sheet);
+        overflow: hidden;
+    }
+    .facts > div {
+        padding: 22px 22px 24px;
+        border-left: 1.5px solid rgba(35, 38, 45, 0.16);
+    }
+    .facts > div:first-child {
+        border-left: 0;
+    }
+    .facts b {
+        display: block;
+        font: 600 16px/1.3 var(--text);
+        margin-bottom: 8px;
+    }
+    .facts b i {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--ink);
+        margin-right: 8px;
+        vertical-align: 1px;
+    }
+    .facts .red b i {
+        background: var(--red);
+    }
+    .facts p {
+        color: var(--soft);
+        font-size: 15.5px;
+        line-height: 1.55;
+    }
+    .after-facts {
+        margin-top: 18px;
+        color: var(--soft);
+        font-size: 16px;
+        max-width: 44em;
+    }
+
+    /* Pricing beside the paywall close-up. */
+    .price {
+        display: grid;
+        grid-template-columns: 1fr 0.8fr;
+        gap: 48px;
+        align-items: center;
+        border: 1.5px solid var(--ink);
+        border-radius: 18px;
+        background: var(--sheet);
+        padding: 34px 36px;
+    }
+    .price h2 {
+        font: 700 clamp(26px, 2.5vw, 32px) / 1.2 var(--text);
+        letter-spacing: -0.02em;
+    }
+    .price p {
+        margin-top: 12px;
+        color: var(--soft);
+        line-height: 1.6;
+    }
+    .price .leaf {
+        padding: 10px;
+    }
+    .plans {
+        display: grid;
+        gap: 10px;
+        margin-top: 22px;
+    }
+    .plans div {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 16px;
+        padding: 12px 16px;
+        border: 1.5px solid rgba(35, 38, 45, 0.22);
+        border-radius: 12px;
+        background: #fff;
+        font-weight: 600;
+    }
+    .plans span {
+        color: var(--soft);
+        font-weight: 500;
+    }
+    .price p.fine {
+        font-size: 14.5px;
+        margin-top: 12px;
+    }
+
+    /* Questions: all open, in two columns. */
+    .qa {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 34px 56px;
+        border-top: 1.5px solid var(--ink);
+        padding-top: 34px;
+    }
+    .qa h3 {
+        font: 600 18px/1.4 var(--text);
+    }
+    .qa p {
+        margin-top: 8px;
+        color: var(--soft);
+        line-height: 1.65;
+    }
+    .close :global(.stores.center) {
+        justify-content: center;
+    }
+    .more {
+        margin-top: 34px;
+        color: var(--soft);
+    }
+
+    @media (max-width: 980px) {
+        .facts {
+            grid-template-columns: 1fr 1fr;
+        }
+        .facts > div:nth-child(3) {
+            border-left: 0;
+        }
+        .facts > div:nth-child(n + 3) {
+            border-top: 1.5px solid rgba(35, 38, 45, 0.16);
+        }
+    }
+    @media (max-width: 960px) {
+        .hero .wrap {
+            grid-template-columns: 1fr;
+            gap: 44px;
+        }
+        .show {
+            justify-self: center;
+        }
+        .ask {
+            grid-template-columns: 1fr;
+            gap: 44px;
+        }
+        .ask .phones {
+            justify-content: center;
+        }
+    }
+    @media (max-width: 760px) {
+        .cards,
+        .qa,
+        .price {
+            grid-template-columns: 1fr;
+        }
+        .price {
+            gap: 24px;
+            padding: 26px 22px;
+        }
+        .ask {
+            padding-top: 80px;
+        }
+    }
+    @media (max-width: 640px) {
+        .hero {
+            --u: min(210px, 54vw);
+            padding: 18px 0 24px;
+        }
+        .hero h1 {
+            font-size: 36px;
+        }
+        .show {
+            padding-left: calc(var(--u) * 0.34);
+        }
+        .show .leaf.bare {
+            width: calc(var(--u) * 0.9);
+            left: calc(var(--u) * -0.08);
+        }
+        .ask .iphone {
+            --w: min(170px, 42vw);
+        }
+        .ask .phones {
+            gap: 14px;
+        }
+        .ask .iphone + .iphone {
+            margin-top: 40px;
+        }
+        .card .pic {
+            height: 190px;
+            padding: 18px;
+        }
+        .card .copy {
+            padding: 20px 20px 24px;
+        }
+    }
+    @media (max-width: 560px) {
+        .facts {
+            grid-template-columns: 1fr;
+        }
+        .facts > div {
+            border-left: 0;
+        }
+        .facts > div + div {
+            border-top: 1.5px solid rgba(35, 38, 45, 0.16);
+        }
+    }
+</style>
