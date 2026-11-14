@@ -64,7 +64,12 @@ function prepareLanguage(locale: string, report: (model: Model) => void): void {
 
 function Dots({ page }: { page: number }) {
     return (
-        <View style={styles.dots} accessibilityLabel={`Page ${page + 1} of ${PAGES}`}>
+        <View
+            style={styles.dots}
+            accessible
+            accessibilityRole="text"
+            accessibilityLabel={`Page ${page + 1} of ${PAGES}`}
+        >
             {Array.from({ length: PAGES }, (_, index) => (
                 <View key={index} style={[styles.dot, index === page && styles.dotOn]} />
             ))}
@@ -99,12 +104,13 @@ function Private() {
         <>
             <PageHeader kicker="Where your journal lives" title="On this iPhone" />
             <Text style={styles.lead}>
-                Your recordings and their words are stored on this phone. There&apos;s no account
-                and no server.
+                Your recordings and their words are stored on this phone. There&apos;s no account,
+                and Oncesaid never sends them to a server. Speech is turned into text on the phone
+                too.
             </Text>
             <Text style={styles.lead}>
-                Nothing leaves the phone unless you send a clip of a moment or export your journal.
-                Speech is turned into text on the phone too.
+                They leave the phone only when you send a clip of a moment or export your journal,
+                or as part of your iPhone&apos;s own iCloud backup if it&apos;s turned on.
             </Text>
         </>
     );

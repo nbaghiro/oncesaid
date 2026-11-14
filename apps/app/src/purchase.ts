@@ -2,8 +2,10 @@ import { revenueCatPurchases } from "./purchase-revenuecat.ts";
 import { stubPurchases } from "./purchase-stub.ts";
 
 /**
- * Oncesaid Plus. RevenueCat handles the App Store when `EXPO_PUBLIC_REVENUECAT_IOS_KEY` is set;
- * without a key, a local stub stands in so every screen can be built and tested.
+ * Oncesaid Plus. RevenueCat handles the App Store when `EXPO_PUBLIC_REVENUECAT_IOS_KEY` is set.
+ * Without a key, development builds use a local stub so every screen can be built and tested, and
+ * any other build offers nothing to buy, so Plus can never be granted without the App Store.
+ * `app.config.ts` also refuses a preview or production build that has no key.
  */
 
 export type PlusPlan = {
@@ -23,8 +25,8 @@ export type PlusStatus = {
 };
 
 export type PurchaseLayer = {
-    /** "revenuecat" or "stub", for the dev tools. */
-    kind: "revenuecat" | "stub";
+    /** Which layer is in use, for the dev tools. */
+    kind: "revenuecat" | "stub" | "unavailable";
     configure(): Promise<void>;
     status(): Promise<PlusStatus>;
     plans(): Promise<PlusPlan[]>;
@@ -41,6 +43,32 @@ export const NO_PLUS: PlusStatus = {
     willRenew: false,
 };
 
+const UNAVAILABLE = "Oncesaid Plus isn't available in this build.";
+
+const unavailablePurchases: PurchaseLayer = {
+    kind: "unavailable",
+    async configure() {},
+    async status() {
+        return NO_PLUS;
+    },
+    async plans() {
+        throw new Error(UNAVAILABLE);
+    },
+    async buy() {
+        throw new Error(UNAVAILABLE);
+    },
+    async restore() {
+        throw new Error(UNAVAILABLE);
+    },
+    onChange() {
+        return () => undefined;
+    },
+};
+
 const key = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
 
-export const purchases: PurchaseLayer = key ? revenueCatPurchases(key) : stubPurchases;
+export const purchases: PurchaseLayer = key
+    ? revenueCatPurchases(key)
+    : __DEV__
+      ? stubPurchases
+      : unavailablePurchases;

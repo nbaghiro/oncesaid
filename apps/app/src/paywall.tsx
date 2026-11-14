@@ -17,7 +17,7 @@ const DAY = 86_400_000;
 const INCLUDED = [
     "Record as many entries as you like, up to 30 minutes each.",
     "Ask your journal and hear the answers in your own voice.",
-    "Everything stays on your phone, as it does now.",
+    "Your recordings and their words stay on your phone, as they do now.",
 ];
 
 function perPeriod(plan: PlusPlan): string {

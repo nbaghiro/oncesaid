@@ -1,9 +1,18 @@
 import type { ExpoConfig } from "expo/config";
 import { PAPER } from "./src/paper.ts";
 
-const MICROPHONE = "Oncesaid records your journal entries. The recordings stay on your phone.";
+const MICROPHONE = "Oncesaid records your journal entries and keeps the recordings on your phone.";
 const SPEECH =
     "Oncesaid turns your recordings into text on your phone so you can search what you said.";
+
+// A store build without the RevenueCat key would offer nothing to buy, so it fails here instead.
+const profile = process.env.EAS_BUILD_PROFILE;
+if (
+    (profile === "production" || profile === "preview") &&
+    !process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY
+) {
+    throw new Error(`EXPO_PUBLIC_REVENUECAT_IOS_KEY must be set for the ${profile} build.`);
+}
 
 const config: ExpoConfig = {
     name: "Oncesaid",
@@ -13,6 +22,7 @@ const config: ExpoConfig = {
     // iPhone only for now. Android comes later behind the same module interfaces.
     platforms: ["ios"],
     orientation: "portrait",
+    icon: "./assets/icon.png",
     userInterfaceStyle: "light",
     backgroundColor: PAPER.sheet,
     runtimeVersion: { policy: "fingerprint" },

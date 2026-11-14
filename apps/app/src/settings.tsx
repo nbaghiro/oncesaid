@@ -174,8 +174,8 @@ export function Settings() {
 
             <Section title="Privacy">
                 <Row
-                    label="Everything stays on this phone"
-                    detail="There's no account and no server. Recordings and their words leave the phone only when you send a clip or an export."
+                    label="Your journal is kept on this phone"
+                    detail="There's no account, and Oncesaid never sends your recordings or their words to a server. They leave the phone only when you send a clip or an export, or in your iPhone's own iCloud backup if it's turned on. Purchases go through the App Store and RevenueCat."
                     testID="settings-privacy-note"
                 />
                 <Row
