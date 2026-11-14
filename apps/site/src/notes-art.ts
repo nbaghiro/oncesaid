@@ -75,13 +75,17 @@ function band(b: Band, r: () => number, small: boolean, margins: Margins): strin
     let out = "";
     if (!small) {
         let n = b.i * 7;
-        // Wide windows have room for two lanes of notes in each margin, a near and a far one.
-        const lanes = (b.w - 1180) / 2 >= 128 ? [0, 1] : [0];
+        // Lanes spread evenly across the empty margin: one on narrow windows, up to four on wide.
+        const room = (b.w - 1180) / 2 - 40;
+        const count = Math.max(1, Math.min(4, Math.floor(room / 80) + 1));
+        const lanes = Array.from({ length: count }, (_, k) =>
+            count === 1 ? 0 : (k * Math.max(0, room - 30)) / (count - 1),
+        );
         for (const left of [b.i % 2 === 0, b.i % 2 !== 0]) {
-            for (const lane of lanes) {
+            for (const [lane, at] of lanes.entries()) {
                 const key = `${left ? "left" : "right"}${lane}`;
-                // Up to three notes a lane, anywhere along the band, placed top to bottom.
-                const ys = [r(), r(), r()]
+                // Up to three notes a lane (two when there are many lanes), anywhere along the band, placed top to bottom.
+                const ys = (count >= 3 ? [r(), r()] : [r(), r(), r()])
                     .map((t) => b.y + b.h * (0.05 + 0.9 * t))
                     .sort((a, c) => a - c);
                 for (const y of ys) {
@@ -91,7 +95,7 @@ function band(b: Band, r: () => number, small: boolean, margins: Margins): strin
                     const half = text.length * size * 0.26;
                     const last = margins[key] ?? -Infinity;
                     if (y - half < last + 28 || y + half > b.y + b.h + 60) continue;
-                    const inset = (lane === 0 ? 28 : 86) + r() * 16;
+                    const inset = 30 + at + (r() - 0.5) * 18;
                     const x = left ? inset : b.w - inset;
                     if (!clear(x, y, half, size)) continue;
                     margins[key] = y + half;
