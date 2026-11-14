@@ -35,9 +35,15 @@ never see, so the server stores files it can't read. That keeps the promise the 
 
 A long entry must survive the app being killed, the phone running out of battery or a phone call.
 
-- The recorder writes in segments of about 30 seconds and closes each one as it goes, so at
-  worst the last few seconds are lost. When recording stops, segments are joined into one file;
-  if the app died mid-entry, the next launch finds the segments and finishes the entry from them.
+- The recorder writes in segments of about 30 seconds, as 16-bit PCM in `.caf` files. Core Audio
+  leaves a CAF's data length open until the file is closed, so a segment cut off by a kill or a
+  dead battery still reads up to its last write, and at worst the last moment is lost. (An open
+  AAC `.m4a` has no index until it's closed and can't be read at all, which lost whole segments.)
+  When recording stops, the segments are encoded once into the entry's AAC `.m4a`; if the app
+  died mid-entry, the next launch finds the segments and finishes the entry from them. PCM needs
+  about 5.3 MB a minute while recording, so a recording starts only with 250 MB free.
+- Saving after a stop runs under an iOS background task, so a join that starts with the screen
+  locked, as at the 30 minute cap, isn't suspended partway through.
 - An interruption (a call, Siri, another app taking the audio session) pauses the recording and
   keeps it, and the Record screen offers to continue or finish.
 - Recording continues with the screen locked. On iOS that needs the `audio` background mode; on
@@ -157,7 +163,14 @@ without the price having to cover storage.
 
 ### Privacy and the store labels
 
-- Without backup, the app collects nothing, which fits Apple's "Data Not Collected" label.
+- Without backup, the app never sends recordings or transcripts anywhere. It isn't "Data Not
+  Collected", though: RevenueCat is configured at launch and receives an anonymous app user id and
+  the App Store purchase history, and data a third-party SDK collects counts as the app's. The
+  label for the first release is **Purchases > Purchase History** and **Identifiers > User ID**,
+  both for App Functionality and not used for tracking. Whether they count as linked to the
+  person still needs checking against RevenueCat's own App Privacy guidance before submission.
+- The journal is in Documents and isn't excluded from backup, so the iPhone's own iCloud Backup
+  copies it when that is turned on. The app's privacy copy says so.
 - With backup, the account email is collected and linked to the person. The journal itself is
   encrypted so we can't read it. **(verify:** how Apple's App Privacy guidance treats
   end-to-end encrypted user content; the label may still need "Audio Data" and "User Content"

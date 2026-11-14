@@ -1364,3 +1364,17 @@ accessibility label as a regex; `label:` only names a step. Toggle buttons are t
 now keeps onboarding, the trial start and the locale. Pen lines draw with core `lineHeights`
 (averaged, scaled to the line's loudest stretch, squared), because the loudest-per-stretch peaks
 drew a flat sawtooth. Quotes start at the sentence their match is in when it is close.
+
+Review round 1 fixes. Transactions use `writeTransaction` in `database.ts`, which opens its own
+connection with foreign keys and a 5 second busy timeout, since `withExclusiveTransactionAsync`
+opened one with foreign keys off (cascades never fired) and no timeout (writes on the shared
+connection failed with "database is locked"). Migration 2 removes words, kept text, moments and
+embeddings left behind by deleted entries. `updateEntry` never writes to a tombstone, and ingest
+stops at the next step once its entry is deleted. The recorder emits `stopFailed` when a join fails,
+including after the cap, and its message says what happens next. `finishUnfinished` rejects with
+code `ERR_EMPTY` only when nothing could be read; startup marks only those entries failed and
+leaves the rest to the next launch. Startup reads the unfinished entries before the first screen,
+so a recording started during recovery is never marked failed. `playFrom` starts at the next word
+after a pause instead of snapping back across it. Text carries `maxFontSizeMultiplier` from
+`SCALE` in `paper.ts`; the share card doesn't scale. Metro must run without `CI=1` while flows
+run, because CI mode turns off file watching and the app keeps the old bundle.

@@ -62,3 +62,18 @@ Keyword search (SQLite FTS5) carries most of the ranking weight. The trial is th
 counted from the end of onboarding. Export streams a zip with `fflate` so memory stays flat.
 Words are stored as JSON on each entry, and segments are tracked in a manifest in the entry's
 folder rather than in SQLite, because native code writes them without JavaScript running.
+
+## 2026-11-14: fixes from the first review
+
+- Recording segments are 16-bit PCM in `.caf` instead of AAC `.m4a`, because an open `.m4a` can't
+  be read after a kill and lost up to 30 seconds (all of a short entry). Segments are encoded once
+  to AAC when the entry is joined. The free-space check at the start is now 250 MB.
+- The purchase stub runs only in development builds. Any other build without
+  `EXPO_PUBLIC_REVENUECAT_IOS_KEY` offers nothing to buy, and `app.config.ts` refuses a preview or
+  production build without the key, so Plus can't be granted outside the App Store.
+- The App Store privacy label is Purchase History and User ID (RevenueCat), not "Data Not
+  Collected". Privacy copy says recordings are never sent to a server and names the iPhone's own
+  iCloud Backup.
+- The privacy policy and support pages are in `apps/site`. **Before submission:** register
+  oncesaid.app, set up support@oncesaid.app, deploy the site and put the privacy URL in App Store
+  Connect. Until then the in-app Privacy Policy link doesn't resolve.

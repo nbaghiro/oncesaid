@@ -45,7 +45,7 @@ name: 05-ask
     id: "result-0-play"
     text: "Play this moment"
 - copyTextFrom:
-    id: "result-0"
+    id: "result-0-quote"
 - evalScript: ${output.into = maestro.copiedText.match(/(\d+:\d\d) into the entry/)[1]}
 - tapOn:
     id: "result-0-quote"
