@@ -9,6 +9,7 @@ import { ScrollView, StyleSheet, Text, View, type GestureResponderEvent } from "
 import { momentWhen, partOfDay } from "./entry-dates.ts";
 import { usePeaks } from "./entry-peaks.ts";
 import { IconButton } from "./icon-button.tsx";
+import { journalFile } from "./journal-files.ts";
 import { InkButton } from "./ink-button.tsx";
 import { keepMoment, unkeepMoment, useEntry, useKeptMoment, type Entry } from "./journal.ts";
 import { PageHeader } from "./page-header.tsx";
@@ -37,6 +38,19 @@ function BackButton() {
             onPress={() => (router.canGoBack() ? router.back() : router.replace("/days"))}
         />
     );
+}
+
+/** Says why there are no words, and that the recording plays when its file is there. */
+function noWords(entry: Entry): string {
+    const plays = journalFile(entry.audioPath).exists;
+    if (entry.statusDetail) {
+        return plays
+            ? `${entry.statusDetail} The recording still plays in full.`
+            : entry.statusDetail;
+    }
+    return plays
+        ? "No words were picked up in this one. It still plays in full."
+        : "No words were picked up in this one.";
 }
 
 /** VoiceOver's swipe up or down moves this many seconds. */
@@ -212,9 +226,7 @@ function Passage({
                         testID="moment-no-words"
                         style={styles.noWords}
                     >
-                        {entry.statusDetail
-                            ? `${entry.statusDetail} The recording still plays in full.`
-                            : "No words were picked up in this one. It still plays in full."}
+                        {noWords(entry)}
                     </Text>
                 )}
             </ScrollView>

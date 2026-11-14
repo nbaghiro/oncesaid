@@ -38,7 +38,10 @@ function lineFor(entry: EntrySummary, recording: boolean): { text: string; quiet
         };
     }
     if (entry.status === "transcribing" || entry.status === "indexing") {
-        return { text: entry.line || "Writing out the words.", quiet: !entry.line };
+        return {
+            text: entry.line || entry.statusDetail || "Writing out the words.",
+            quiet: !entry.line,
+        };
     }
     if (entry.status === "failed" && !hasAudio(entry)) {
         return { text: "This recording couldn't be saved.", quiet: true };

@@ -14,7 +14,7 @@ enum TranscribeError {
     static func notInstalled(_ locale: Locale) -> Exception {
         make(
             "ERR_NOT_INSTALLED",
-            "The speech model for \(name(locale)) isn't on this phone yet. Download it and try again."
+            "The speech model for \(name(locale)) isn't on this phone yet."
         )
     }
 
@@ -44,7 +44,7 @@ enum TranscribeError {
     }
 
     static func noAudioFormat() -> Exception {
-        make("ERR_FORMAT", "Transcription couldn't start because no audio format suits the speech model.")
+        make("ERR_FORMAT", "The words couldn't be written out on this phone just now.")
     }
 
     static func failed(_ error: Error) -> Exception {
@@ -56,7 +56,7 @@ enum TranscribeError {
         }
         return make(
             "ERR_TRANSCRIBE",
-            "Transcription stopped before it finished. The recording is kept and can be transcribed again."
+            "Transcription stopped before it finished. The recording is kept."
         )
     }
 

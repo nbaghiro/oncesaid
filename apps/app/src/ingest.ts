@@ -34,6 +34,33 @@ function errorCode(error: unknown): string | undefined {
     return undefined;
 }
 
+/** Transcription errors that trying again can't fix. Anything else is tried on the next launch. */
+const LASTING = new Set(["ERR_UNSUPPORTED", "ERR_UNAVAILABLE", "ERR_NO_FILE", "ERR_UNREADABLE"]);
+
+const TRY_AGAIN = "Oncesaid will try again the next time it opens.";
+
+/** What went wrong with a file transcription, in words for the screen, and whether to retry. */
+function transcribeProblem(error: unknown, entry: Entry): { detail: string; retry: boolean } {
+    const code = errorCode(error);
+    if (code !== undefined && LASTING.has(code)) {
+        return { detail: recordErrorMessage(error), retry: false };
+    }
+    if (code === "ERR_NOT_INSTALLED") {
+        Transcriber.installLocale(entry.locale).catch(() => undefined);
+        return {
+            detail: "The speech model for this language isn't on the phone yet. Once it has downloaded, Oncesaid will write out the words the next time it opens.",
+            retry: true,
+        };
+    }
+    if (code === "ERR_NO_SPACE") {
+        return {
+            detail: `The phone ran out of space while writing out the words. ${TRY_AGAIN}`,
+            retry: true,
+        };
+    }
+    return { detail: `The words aren't written out yet. ${TRY_AGAIN}`, retry: true };
+}
+
 async function wordsFor(
     entry: Entry,
     options: IngestOptions,
@@ -43,7 +70,11 @@ async function wordsFor(
     }
     const file = absolute(entry.audioPath);
     if (!journalFile(entry.audioPath).exists) {
-        return { transcript: null, detail: "The audio file is missing.", retry: false };
+        return {
+            transcript: null,
+            detail: "This recording's audio file isn't on the phone.",
+            retry: false,
+        };
     }
     try {
         const transcript = await Transcriber.transcribeFile({ file, locale: entry.locale });
@@ -58,9 +89,7 @@ async function wordsFor(
                 retry: false,
             };
         }
-        // A missing language model arrives later, so the entry waits and is tried on next launch.
-        const retry = errorCode(error) === "ERR_NOT_INSTALLED";
-        return { transcript: null, detail: recordErrorMessage(error), retry };
+        return { transcript: null, ...transcribeProblem(error, entry) };
     }
     return { transcript: options.fallback ?? null, detail: null, retry: false };
 }
@@ -224,8 +253,11 @@ async function ingestNow(entryId: string, options: IngestOptions): Promise<void>
             await embedMissing(entry.id);
             await updateEntry(entryId, { status: "ready" });
         }
-    } catch (error) {
-        await updateEntry(entryId, { status: "failed", statusDetail: recordErrorMessage(error) });
+    } catch {
+        await updateEntry(entryId, {
+            status: "failed",
+            statusDetail: "Oncesaid couldn't finish saving the words for this one.",
+        });
     } finally {
         journalChanged();
     }
