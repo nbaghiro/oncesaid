@@ -18,7 +18,10 @@ import {
 } from "./journal.ts";
 import { PageHeader } from "./page-header.tsx";
 import { PAGE, PAPER, TYPE } from "./paper.ts";
+import { journalFile } from "./journal-files.ts";
 import { PenLine } from "./pen-line.tsx";
+import { stopIfPlaying } from "./player.ts";
+import { useRecorder } from "./recorder.ts";
 import { Squares } from "./squares.tsx";
 import { useTabBarSpace } from "./tab-bar.tsx";
 
@@ -26,13 +29,28 @@ import { useTabBarSpace } from "./tab-bar.tsx";
 const RECENT = { count: 70, columns: 14 } as const;
 const YEAR = { count: 378, columns: 21 } as const;
 
-function lineFor(entry: EntrySummary): { text: string; quiet: boolean } {
-    if (entry.status === "recording") return { text: "Recording now.", quiet: true };
+function lineFor(entry: EntrySummary, recording: boolean): { text: string; quiet: boolean } {
+    if (entry.status === "recording") {
+        if (recording) return { text: "Recording now.", quiet: true };
+        return {
+            text: entry.statusDetail ?? "Oncesaid will finish saving this the next time it opens.",
+            quiet: true,
+        };
+    }
     if (entry.status === "transcribing" || entry.status === "indexing") {
         return { text: entry.line || "Writing out the words.", quiet: !entry.line };
     }
+    if (entry.status === "failed" && !hasAudio(entry)) {
+        return { text: "This recording couldn't be saved.", quiet: true };
+    }
     if (entry.line) return { text: entry.line, quiet: false };
+    if (entry.statusDetail) return { text: entry.statusDetail, quiet: true };
     return { text: "No words were picked up in this one.", quiet: true };
+}
+
+/** A failed entry can still have its audio, for example when only transcription failed. */
+function hasAudio(entry: EntrySummary): boolean {
+    return entry.duration > 0 && journalFile(entry.audioPath).exists;
 }
 
 function confirmDelete(entry: EntrySummary) {
@@ -45,6 +63,7 @@ function confirmDelete(entry: EntrySummary) {
                 text: "Delete",
                 style: "destructive",
                 onPress: () => {
+                    stopIfPlaying(entry.id);
                     deleteEntry(entry.id).catch(() => {
                         Alert.alert("This entry couldn't be deleted. Please try again.");
                     });
@@ -55,17 +74,31 @@ function confirmDelete(entry: EntrySummary) {
 }
 
 function EntryRow({ entry, index, last }: { entry: EntrySummary; index: number; last: boolean }) {
-    const peaks = usePeaks(entry.status === "recording" ? null : entry.peaksPath) ?? [];
-    const line = lineFor(entry);
+    const recorder = useRecorder();
+    const recording = recorder.phase !== "idle" && recorder.entryId === entry.id;
+    const playable = entry.status !== "recording" && (entry.status !== "failed" || hasAudio(entry));
+    const peaks = usePeaks(playable ? entry.peaksPath : null) ?? [];
+    const line = lineFor(entry, recording);
     const when = entryWhen(entry.createdAt);
+    const length = playable ? entryLength(entry.duration) : "";
     return (
         <Pressable
             testID={`days-entry-${index}`}
             accessibilityRole="button"
-            accessibilityLabel={`${when}, ${entryLengthSpoken(entry.duration)}. ${line.text}`}
-            accessibilityHint="Opens the entry. Touch and hold to delete it."
-            disabled={entry.status === "recording"}
-            onPress={() => router.push({ pathname: "/entry/[id]", params: { id: entry.id } })}
+            accessibilityLabel={
+                playable
+                    ? `${when}, ${entryLengthSpoken(entry.duration)}. ${line.text}`
+                    : `${when}. ${line.text}`
+            }
+            accessibilityHint={
+                playable
+                    ? "Opens the entry. Touch and hold to delete it."
+                    : "Touch and hold to delete it."
+            }
+            disabled={recording}
+            onPress={() => {
+                if (playable) router.push({ pathname: "/entry/[id]", params: { id: entry.id } });
+            }}
             onLongPress={() => confirmDelete(entry)}
             style={({ pressed }) => [
                 styles.entry,
@@ -74,13 +107,13 @@ function EntryRow({ entry, index, last }: { entry: EntrySummary; index: number; 
             ]}
         >
             <View style={styles.meta}>
-                <Text style={styles.label}>{when}</Text>
-                <Text style={styles.label}>{entryLength(entry.duration)}</Text>
+                <Text style={[styles.label, styles.when]}>{when}</Text>
+                {length ? <Text style={[styles.label, styles.length]}>{length}</Text> : null}
             </View>
             <Text style={[styles.line, line.quiet && styles.quiet]} numberOfLines={3}>
                 {line.text}
             </Text>
-            <PenLine peaks={peaks} height={18} points={60} />
+            {playable ? <PenLine peaks={peaks} height={18} points={60} /> : null}
         </Pressable>
     );
 }
@@ -203,7 +236,14 @@ const styles = StyleSheet.create({
     },
     lastEntry: { borderBottomWidth: 0 },
     pressed: { opacity: 0.6 },
-    meta: { flexDirection: "row", justifyContent: "space-between" },
+    meta: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        justifyContent: "space-between",
+        columnGap: 12,
+    },
+    when: { flexShrink: 1 },
+    length: { flexShrink: 0, marginLeft: "auto" },
     label: TYPE.label,
     line: { ...TYPE.said, lineHeight: 24, marginTop: 3, marginBottom: 1 },
     quiet: { color: PAPER.soft },
