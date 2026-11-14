@@ -77,3 +77,17 @@ folder rather than in SQLite, because native code writes them without JavaScript
 - The privacy policy and support pages are in `apps/site`. **Before submission:** register
   oncesaid.app, set up support@oncesaid.app, deploy the site and put the privacy URL in App Store
   Connect. Until then the in-app Privacy Policy link doesn't resolve.
+
+## 2026-11-14: fixes from the second review
+
+- A file transcription that fails for a reason that can pass (the analyzer cut off in the
+  background, no space, the speech model not downloaded yet) leaves the entry in `transcribing`,
+  and the next launch tries again. Only an unsupported language, no on-device speech, or a missing
+  or unreadable audio file ends it without words.
+- The app's privacy manifest is set in `app.config.ts`: the disk space check (E174.1) alongside
+  the existing reasons, and RevenueCat's Purchase History and User ID, not linked and not used for
+  tracking.
+- The journal database runs with `secure_delete` on, the search index uses FTS5 secure delete,
+  and a delete is followed by a WAL checkpoint, so a deleted entry's words don't stay in the file.
+- The shared player keeps the audio session active, so pausing it can't stop a recording that
+  starts right after, and the recorder pauses itself if no audio arrives for 1.5 seconds.
