@@ -146,3 +146,25 @@ away and every turn was about the same height. Research and the options compared
 - The thresholds were tuned on synthetic speech with simulated room noise. Checking them on
   iPhone recordings in a few rooms is on the iPhone checklist.
 - The App Store and marketing screenshots show the old line and need capturing again.
+
+## 2026-11-14: the app icon and the launch are the year in squares
+
+The app's placeholder icon, a red pen line on squared paper, is replaced by the chosen logo, and
+the launch now shows the logo filling in.
+
+- The icon is the logo page's rendering of direction 3: the mark at 0.78 of a 1024 tile, 3.5 unit
+  strokes and corners on a 100 unit square, on a plain paper ground without the grid. iOS gets
+  three variants: light (ink and red on paper), dark (paper squares and red today on ink) and
+  tinted (white squares on black, which iOS turns into one tone, so today isn't picked out).
+  Android gets an adaptive icon on paper with a monochrome layer, ready for when the app ships
+  there. All of them come from `brand/render.mjs`. They're plain PNGs rather than an Icon
+  Composer file, so iOS 26 adds its own glass edge to them.
+- The native splash shows the nine squares empty on paper. `src/launch.tsx` draws the same
+  outlines on top, fills the recorded days in reading order, fills today red, then shrinks the
+  mark slightly and fades it and the sheet once the journal is open. The fill takes about 0.6
+  seconds and the fade 0.28, and the app renders underneath while it runs, so it only adds time
+  when the journal opens faster than the fill. The fade also waits 0.4 seconds after the journal
+  opens, because the onboarding guard brings in the first screen with a push that would otherwise
+  show through. With Reduce Motion on, the mark appears filled and the sheet only fades.
+- There's no dark splash. The app is light only (`userInterfaceStyle: "light"`), so iOS shows the
+  light launch screen in dark mode too, and a dark splash would flash into a paper app.
