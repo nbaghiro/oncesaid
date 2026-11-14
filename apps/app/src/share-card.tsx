@@ -52,7 +52,7 @@ export function ShareCard({ kicker, words, peaks, length, current, played = 1 }:
                     style={[styles.quote, quoteSize(words.length)]}
                     testID="share-quote"
                 />
-                <PenLine peaks={peaks} height={30} played={played} points={44} />
+                <PenLine peaks={peaks} height={30} played={played} />
                 <View style={styles.sig}>
                     <Text allowFontScaling={false} style={styles.sigText}>
                         {length}

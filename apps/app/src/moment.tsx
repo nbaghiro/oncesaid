@@ -105,7 +105,7 @@ function Scrubber({
         >
             <View pointerEvents="none">
                 {width > 0 ? (
-                    <PenLine peaks={peaks} width={width} height={46} points={60} played={played} />
+                    <PenLine peaks={peaks} width={width} height={46} played={played} />
                 ) : null}
             </View>
         </View>

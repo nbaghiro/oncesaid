@@ -136,7 +136,7 @@ export function AskResultCard({
                 onOpen={onOpen}
             />
             <View style={styles.wave}>
-                <PenLine peaks={line} height={14} points={46} played={played ?? 0} />
+                <PenLine peaks={line} height={14} played={played ?? 0} />
             </View>
             <View style={styles.play}>
                 <IconButton

@@ -126,7 +126,7 @@ function EntryRow({ entry, index, last }: { entry: EntrySummary; index: number; 
             >
                 {line.text}
             </Text>
-            {playable ? <PenLine peaks={peaks} height={18} points={60} /> : null}
+            {playable ? <PenLine peaks={peaks} height={18} /> : null}
         </Pressable>
     );
 }

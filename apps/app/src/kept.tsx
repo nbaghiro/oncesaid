@@ -144,7 +144,6 @@ function KeptCard({
                 <PenLine
                     peaks={peaks ? peaksBetween(peaks, kept.start, kept.end) : []}
                     height={14}
-                    points={46}
                 />
             </View>
         </Pressable>

@@ -1,4 +1,5 @@
 import type { RecorderState } from "./recorder.ts";
+import { PREVIEW_VOICE } from "./sample-voice.ts";
 
 /**
  * Fixed Record states for development builds, so every state can be looked at on the simulator,
@@ -9,23 +10,11 @@ const SAID =
     "Long day at the studio. I think I finally know what I want to say to Sam about spring,";
 const FORMING = "which is that I'm not coming back after the show, and that it isn't about the";
 
-/** The design's seeded amplitudes, 50 a second. */
-function samplePeaks(count: number): number[] {
-    let seed = 3;
-    const out: number[] = [];
-    for (let index = 0; index < count; index++) {
-        seed = (seed * 9301 + 49297) % 233280;
-        const envelope = 0.35 + 0.65 * Math.abs(Math.sin(index / 42 + 3));
-        out.push(Math.max(0.08, (seed / 233280) * envelope));
-    }
-    return out;
-}
-
 const BASE: RecorderState = {
     phase: "recording",
     entryId: "preview",
     elapsed: 134,
-    peaks: samplePeaks(400),
+    peaks: PREVIEW_VOICE,
     level: 0.5,
     said: SAID,
     forming: FORMING,

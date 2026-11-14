@@ -12,22 +12,10 @@ import { languageName } from "./language-name.ts";
 import { PageHeader } from "./page-header.tsx";
 import { FONT, PAPER, SCALE, TYPE } from "./paper.ts";
 import { PenLine } from "./pen-line.tsx";
+import { INTRO_VOICE } from "./sample-voice.ts";
 import { finishOnboarding, journalLocale } from "./settings.ts";
 import { Sheet } from "./sheet.tsx";
 
-/** The design's seeded recording, so the first page shows the same pen line every time. */
-function sampleLine(seed: number, count: number): number[] {
-    let s = seed;
-    const out: number[] = [];
-    for (let index = 0; index < count; index++) {
-        s = (s * 9301 + 49297) % 233280;
-        const envelope = 0.35 + 0.65 * Math.abs(Math.sin(index / 5.3 + seed));
-        out.push(Math.max(0.08, (s / 233280) * envelope));
-    }
-    return out;
-}
-
-const SAMPLE = sampleLine(3, 56);
 const PAGES = 3;
 
 type Ask = "undetermined" | "asking" | "granted" | "denied";
@@ -89,7 +77,7 @@ function Intro() {
                     Long day at the studio. I think I finally know what I want to say to Sam about
                     spring.
                 </Text>
-                <PenLine peaks={SAMPLE} height={44} played={1} points={56} />
+                <PenLine peaks={INTRO_VOICE} height={44} played={1} />
             </View>
             <Text maxFontSizeMultiplier={SCALE.text} style={styles.lead}>
                 Later, ask what you said about something, and Oncesaid plays the moment back in your

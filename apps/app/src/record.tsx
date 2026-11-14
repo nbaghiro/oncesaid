@@ -1,4 +1,3 @@
-import { lineHeights } from "@oncesaid/core/peaks";
 import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
@@ -32,10 +31,9 @@ import {
 } from "./recorder.ts";
 import { Sheet } from "./sheet.tsx";
 
-const POINTS = 56;
-/** Each point of the live line covers 8 peaks (0.16 s); the line fills to here, then scrolls. */
-const PEAKS_PER_POINT = 8;
-const FILLED_POINTS = 46;
+/** The live line spans 9 seconds of peaks; it fills to 7.4 seconds, then scrolls. */
+const LINE_PEAKS = 450;
+const FILLED_PEAKS = 370;
 const MICROPHONE_ERROR = "Oncesaid needs the microphone";
 
 const PAUSED: Record<InterruptionReason, string> = {
@@ -62,10 +60,9 @@ function today(): string {
 
 /** The newest peaks drawn in red from the left, with faint paper ahead of them. */
 function liveLine(peaks: readonly number[]): { values: number[]; played: number } {
-    const filled = Math.min(FILLED_POINTS, Math.floor(peaks.length / PEAKS_PER_POINT));
-    const said = filled > 0 ? lineHeights(peaks.slice(-filled * PEAKS_PER_POINT), filled) : [];
-    const values = [...said, ...new Array<number>(POINTS - said.length).fill(0)];
-    return { values, played: filled > 1 ? (filled - 1) / (POINTS - 1) : 0 };
+    const said = peaks.slice(-FILLED_PEAKS);
+    const values = [...said, ...new Array<number>(LINE_PEAKS - said.length).fill(0)];
+    return { values, played: said.length / LINE_PEAKS };
 }
 
 function DashedRing() {
@@ -248,7 +245,7 @@ export function Record() {
                 )}
             </ScrollView>
             <View style={styles.line}>
-                <PenLine peaks={line.values} played={line.played} height={52} points={POINTS} />
+                <PenLine peaks={line.values} played={line.played} height={52} />
             </View>
             <RecordButton state={state} locked={locked} onPress={press} />
             {state.phase === "paused" && state.interruption ? (
