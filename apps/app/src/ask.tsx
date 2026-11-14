@@ -89,7 +89,8 @@ export function Ask() {
             pause();
             return;
         }
-        const inside = on && playback.time >= result.start && playback.time < result.end - 0.05;
+        const from = Math.min(result.playFrom, result.start);
+        const inside = on && playback.time >= from && playback.time < result.end - 0.05;
         const started = inside
             ? resume()
             : play({
@@ -211,7 +212,8 @@ export function Ask() {
                     {results.map((result, index) => {
                         const on =
                             playback.key === result.momentId && playback.entryId === result.entryId;
-                        const span = Math.max(0.1, result.end - result.start);
+                        const from = Math.min(result.playFrom, result.start);
+                        const span = Math.max(0.1, result.end - from);
                         return (
                             <AskResultCard
                                 key={result.momentId}
@@ -220,10 +222,7 @@ export function Ask() {
                                 playing={on && playback.playing}
                                 played={
                                     on
-                                        ? Math.min(
-                                              1,
-                                              Math.max(0, (playback.time - result.start) / span),
-                                          )
+                                        ? Math.min(1, Math.max(0, (playback.time - from) / span))
                                         : null
                                 }
                                 onPlay={() => {
