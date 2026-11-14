@@ -9,11 +9,18 @@ Oncesaid for both iPhone and Android.
 | Path        | What it is                                                                          |
 | ----------- | ----------------------------------------------------------------------------------- |
 | `/`         | The landing page: hero, Ask, the four cards, privacy, pricing, questions, the close |
+| `/fan/`     | The Fan design of the home page, to compare with `/` (below)                        |
 | `/get/`     | Where every store link goes until the listings exist (below)                        |
 | `/support/` | Questions, contact, getting the app, restore, cancel, refunds, deleting your data   |
 | `/privacy/` | The privacy policy, effective 14 November 2026                                      |
 | `/terms/`   | The terms of use, including Apple's and Google Play's terms                         |
 | 404         | `404.html`, kept out of search results                                              |
+
+`/fan/` is the Fan design (`clean-a.html` in the marketing explorer) built out as a full home page:
+the five phones in an arc, then a phone beside each feature, then the same privacy, pricing,
+questions and close as `/`, which both pages take from the `home-*.astro` files. It has
+`noindex`, points its canonical at `/` and isn't in the sitemap. Switching to it means moving it
+to `index.astro` and deleting the old one.
 
 `sitemap.xml` comes from `src/pages/sitemap.xml.ts`, and `robots.txt`, the icons, `og.png`, the
 fonts and the screenshots are in `public/`.
