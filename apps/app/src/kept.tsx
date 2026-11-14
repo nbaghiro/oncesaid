@@ -92,11 +92,10 @@ function KeptCard({
         ? `${shortDay(entry.createdAt)} · ${clock(kept.start)} into the entry`
         : clock(kept.start);
     return (
+        // Not one accessible element, so VoiceOver reaches the quote and the play button.
         <Pressable
             testID={`kept-${index}`}
-            accessibilityRole="button"
-            accessibilityLabel={`Open the moment from ${when}`}
-            accessibilityHint="Long-press to remove it from kept moments."
+            accessible={false}
             onPress={() => openMoment(kept)}
             onLongPress={() => confirmRemove(kept)}
             style={({ pressed }) => [styles.card, pressed && styles.pressed]}
@@ -111,8 +110,25 @@ function KeptCard({
                     onPress={() => openMoment(kept)}
                 />
             </View>
-            <Text style={[styles.when, { marginRight: PLAY + PLAY_GAP }]}>{when}</Text>
-            <QuoteAround text={kept.text} beside={1} />
+            <Text
+                style={[styles.when, { marginRight: PLAY + PLAY_GAP }]}
+                accessibilityElementsHidden
+            >
+                {when}
+            </Text>
+            <View
+                accessible
+                accessibilityRole="button"
+                accessibilityLabel={`${when}. ${kept.text}`}
+                accessibilityHint="Opens the moment. Touch and hold to remove it from kept moments."
+                accessibilityActions={[{ name: "longpress", label: "Remove from kept moments" }]}
+                onAccessibilityTap={() => openMoment(kept)}
+                onAccessibilityAction={(event) => {
+                    if (event.nativeEvent.actionName === "longpress") confirmRemove(kept);
+                }}
+            >
+                <QuoteAround text={kept.text} beside={1} />
+            </View>
             <View style={styles.wave}>
                 <PenLine
                     peaks={peaks ? peaksBetween(peaks, kept.start, kept.end) : []}

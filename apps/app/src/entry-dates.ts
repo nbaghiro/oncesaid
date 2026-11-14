@@ -22,6 +22,24 @@ export function momentWhen(time: number): string {
     return `${day.replace(/,/g, "")} · ${clockOfDay(date)}`;
 }
 
+/** "Friday evening", a short name for an entry that has no title of its own. */
+export function partOfDay(time: number): string {
+    const date = new Date(time);
+    const weekday = new Intl.DateTimeFormat(undefined, { weekday: "long" }).format(date);
+    const hour = date.getHours();
+    const part =
+        hour < 5
+            ? "night"
+            : hour < 12
+              ? "morning"
+              : hour < 17
+                ? "afternoon"
+                : hour < 22
+                  ? "evening"
+                  : "night";
+    return `${weekday} ${part}`;
+}
+
 function clockOfDay(date: Date): string {
     return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" })
         .format(date)

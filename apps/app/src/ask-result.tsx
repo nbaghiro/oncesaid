@@ -33,7 +33,17 @@ function marksOf(words: readonly AskWord[]): number[] {
  * The quote, with its first line kept clear of the play button so the text wraps round it. The
  * first line is found by laying the whole quote out at the narrower width once.
  */
-function Quote({ words, testID }: { words: readonly AskWord[]; testID: string }) {
+function Quote({
+    words,
+    testID,
+    when,
+    onOpen,
+}: {
+    words: readonly AskWord[];
+    testID: string;
+    when: string;
+    onOpen: () => void;
+}) {
     const [width, setWidth] = useState(0);
     const [split, setSplit] = useState<{ width: number; count: number } | null>(null);
     const count = split !== null && split.width === width ? split.count : null;
@@ -44,7 +54,10 @@ function Quote({ words, testID }: { words: readonly AskWord[]; testID: string })
         <View
             onLayout={(event) => setWidth(Math.floor(event.nativeEvent.layout.width))}
             accessible
-            accessibilityLabel={text}
+            accessibilityRole="button"
+            accessibilityLabel={`${when}. ${text}`}
+            accessibilityHint="Opens the moment."
+            onAccessibilityTap={onOpen}
             testID={testID}
         >
             {width > 0 && count === null ? (
@@ -100,15 +113,23 @@ export function AskResultCard({
     const into = clock(result.playFrom);
     const when = index === 0 ? `${date} · ${into} into the entry` : `${date} · ${into}`;
     return (
+        // VoiceOver can't reach inside an accessible element, so the card itself isn't one: the
+        // quote opens the moment and the play button stays its own element.
         <Pressable
             testID={`result-${index}`}
-            accessibilityRole="button"
-            accessibilityLabel={`Open the moment from ${date}, ${into} into the entry`}
+            accessible={false}
             onPress={onOpen}
             style={({ pressed }) => [styles.card, pressed && styles.pressed]}
         >
-            <Text style={styles.when}>{when}</Text>
-            <Quote words={result.quote} testID={`result-${index}-quote`} />
+            <Text style={styles.when} accessibilityElementsHidden>
+                {when}
+            </Text>
+            <Quote
+                words={result.quote}
+                testID={`result-${index}-quote`}
+                when={`${date}, ${into} into the entry`}
+                onOpen={onOpen}
+            />
             <View style={styles.wave}>
                 <PenLine peaks={line} height={14} points={46} played={played ?? 0} />
             </View>

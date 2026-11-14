@@ -6,7 +6,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, type GestureResponderEvent } from "react-native";
 
-import { momentWhen } from "./entry-dates.ts";
+import { momentWhen, partOfDay } from "./entry-dates.ts";
 import { usePeaks } from "./entry-peaks.ts";
 import { IconButton } from "./icon-button.tsx";
 import { InkButton } from "./ink-button.tsx";
@@ -39,19 +39,28 @@ function BackButton() {
     );
 }
 
+/** VoiceOver's swipe up or down moves this many seconds. */
+const STEP = 5;
+
 /** The pen line of the whole entry, played part in red, that a finger can drag through. */
 function Scrubber({
     peaks,
-    played,
+    time,
+    duration,
     onSeek,
 }: {
     peaks: readonly number[];
-    played: number;
+    time: number;
+    duration: number;
     onSeek: (fraction: number) => void;
 }) {
     const [width, setWidth] = useState(0);
+    const played = duration > 0 ? time / duration : 0;
     const at = (event: GestureResponderEvent) => {
         if (width > 0) onSeek(Math.min(1, Math.max(0, event.nativeEvent.locationX / width)));
+    };
+    const step = (seconds: number) => {
+        if (duration > 0) onSeek(Math.min(1, Math.max(0, (time + seconds) / duration)));
     };
     return (
         <View
@@ -59,6 +68,12 @@ function Scrubber({
             accessible
             accessibilityRole="adjustable"
             accessibilityLabel="Position in the entry"
+            accessibilityValue={{ text: `${clock(time)} of ${clock(duration)}` }}
+            accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+            onAccessibilityAction={(event) => {
+                if (event.nativeEvent.actionName === "increment") step(STEP);
+                if (event.nativeEvent.actionName === "decrement") step(-STEP);
+            }}
             onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
             style={styles.scrubber}
             onStartShouldSetResponder={() => true}
@@ -152,7 +167,9 @@ function Passage({
         write.catch(() => undefined);
     }
 
-    const title = entry.title || firstLine(words, 44) || "No words were picked up";
+    // Untitled, a passage from the start would repeat the opening line right under it.
+    const title =
+        entry.title || (passage.first > 0 && firstLine(words, 44)) || partOfDay(entry.createdAt);
     const playing = mine && playback.playing;
     return (
         <>
@@ -191,13 +208,16 @@ function Passage({
                     />
                 ) : (
                     <Text testID="moment-no-words" style={styles.noWords}>
-                        No words were picked up in this one. It still plays in full.
+                        {entry.statusDetail
+                            ? `${entry.statusDetail} The recording still plays in full.`
+                            : "No words were picked up in this one. It still plays in full."}
                     </Text>
                 )}
             </ScrollView>
             <Scrubber
                 peaks={peaks}
-                played={duration > 0 ? time / duration : 0}
+                time={time}
+                duration={duration}
                 onSeek={(fraction) => {
                     seek(source, fraction * duration).catch(() => undefined);
                 }}
