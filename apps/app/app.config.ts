@@ -14,6 +14,20 @@ if (
     throw new Error(`EXPO_PUBLIC_REVENUECAT_IOS_KEY must be set for the ${profile} build.`);
 }
 
+function accessed(type: string, reason: string) {
+    return { NSPrivacyAccessedAPIType: type, NSPrivacyAccessedAPITypeReasons: [reason] };
+}
+
+/** RevenueCat's purchase records, the only data that leaves the phone. Never used to track. */
+function collected(type: string) {
+    return {
+        NSPrivacyCollectedDataType: type,
+        NSPrivacyCollectedDataTypeLinked: false,
+        NSPrivacyCollectedDataTypeTracking: false,
+        NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeAppFunctionality"],
+    };
+}
+
 const config: ExpoConfig = {
     name: "Oncesaid",
     slug: "oncesaid",
@@ -36,6 +50,20 @@ const config: ExpoConfig = {
             NSSpeechRecognitionUsageDescription: SPEECH,
             // Recording carries on with the screen locked.
             UIBackgroundModes: ["audio"],
+        },
+        privacyManifests: {
+            NSPrivacyAccessedAPITypes: [
+                accessed("NSPrivacyAccessedAPICategoryUserDefaults", "CA92.1"),
+                accessed("NSPrivacyAccessedAPICategoryFileTimestamp", "C617.1"),
+                accessed("NSPrivacyAccessedAPICategorySystemBootTime", "35F9.1"),
+                // The record and clip modules check for free space before writing.
+                accessed("NSPrivacyAccessedAPICategoryDiskSpace", "E174.1"),
+            ],
+            NSPrivacyCollectedDataTypes: [
+                collected("NSPrivacyCollectedDataTypePurchaseHistory"),
+                collected("NSPrivacyCollectedDataTypeUserID"),
+            ],
+            NSPrivacyTracking: false,
         },
     },
     android: {
