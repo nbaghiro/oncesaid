@@ -123,3 +123,26 @@ Store Connect products and real prices (the $4.99 and $39.99 prices are placehol
 oncesaid.app and oncesaidapp.com, setting up support@oncesaid.app and deploying the site so the
 Privacy Policy link resolves; the trademark search in classes 9 and 42; store screenshots; and a
 paid Apple developer team for TestFlight.
+
+## 2026-11-14: the pen line follows the voice
+
+Every pen line looked like an even zigzag because of how it was drawn, not because of the sample
+data. The recorder's peaks are on a dB scale from -50 dBFS, where speech fills the top of the
+range, and the line averaged those values over a fixed 56 to 60 points, so pauses were averaged
+away and every turn was about the same height. Research and the options compared are in
+`.docs/voice-line-research.md` and `.scratchpad/voice-lines.html`.
+
+- The pen line stays one ink stroke, now with a turn every 2.5 points worked out from its width.
+  Each turn is the average loudness of its stretch in linear amplitude, so syllables dip and
+  words form clusters. A gate just above the room's own floor draws pauses as a straight line,
+  and the scale is 1.8 times the average voiced stretch, as Telegram does, so one loud word can't
+  flatten an entry. Mirrored bars and a filled envelope were considered: bars would give Oncesaid
+  the face of every other voice app, and the envelope is a blob at 14 points.
+- The recorder and `peaks.bin` don't change. The byte scale converts back to amplitude exactly,
+  so existing entries draw the new way without migrating.
+- The sample journal's peaks were already real `say` speech and are kept. The onboarding sample
+  and the Record preview used seeded random values; they now use real `say` speech stored in
+  `apps/app/src/sample-voice.ts`.
+- The thresholds were tuned on synthetic speech with simulated room noise. Checking them on
+  iPhone recordings in a few rooms is on the iPhone checklist.
+- The App Store and marketing screenshots show the old line and need capturing again.

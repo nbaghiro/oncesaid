@@ -142,6 +142,19 @@ The saved transcript is close enough to the paragraph that Ask finds its key nou
 roughly how many words were wrong, so later changes can be compared against it. This is a
 measurement of Apple's on-device model in that room, not a pass or fail on its own.
 
+### The pen line on real voices
+
+1. Record three short entries: one in a quiet room, one with a fan or the TV on low, and one
+   spoken softly with long pauses.
+2. Look at each in Days, in an Ask result and while it plays in Moment.
+
+Should: words show as clusters of turns, the dips between syllables are visible, and pauses draw
+as a straight line along the centre. In the noisy room the pauses may ripple slightly but stay
+well below the words. A soft entry still fills most of the line's height. If pauses don't go flat
+or soft speech disappears, note the room and keep the entry's audio from Export everything, so its
+peaks can be made with `afconvert` and `apps/app/fixtures/make-peaks.mjs` and the gate in `lineHeights` tuned
+against them.
+
 ## Search, sharing and export
 
 ### Search on a week of real entries

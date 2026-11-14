@@ -30,7 +30,7 @@ Not built, on purpose: Android, cloud backup and sync, analytics and crash repor
 | `packages/core`     | Plain TypeScript with Vitest tests: words, moments, search, ranking, peaks, access, export. |
 | `brand/`            | Icon and wordmark sources.                                                                  |
 | `.docs/`            | Architecture, decisions, the v1 plan, recording and storage, the iPhone checklist.          |
-| `.scratchpad/`      | Design explorers: `directions.html` (the design is direction A) and `names.html`.           |
+| `.scratchpad/`      | Design explorers: `directions.html` (direction A), `names.html` and `voice-lines.html`.     |
 
 There's no API. Cloud backup will add `apps/api` on the same stack as LingerCam (Hono on Render,
 Neon Postgres, Cloudflare R2), as described in `recording-and-storage.md`.
@@ -49,7 +49,7 @@ Neon Postgres, Cloudflare R2), as described in `recording-and-storage.md`.
   `purchase-revenuecat.ts`, `purchase-stub.ts`, `purchase-problem.ts`, `access.ts`.
 - **Paper kit:** `paper.ts` (tokens, fonts, text scaling), `sheet.tsx`, `grid-lines.tsx`,
   `page-header.tsx`, `tabs.tsx`, `tab-bar.tsx`, `icons.tsx`, `icon-button.tsx`, `ink-button.tsx`,
-  `pen-line.tsx`, `squares.tsx`, `said-text.tsx`, `search-streak.tsx`.
+  `pen-line.tsx` with `sample-voice.ts`, `squares.tsx`, `said-text.tsx`, `search-streak.tsx`.
 - **App shell:** `root.tsx` (the stack, onboarding guard), `player.ts` (shared playback with the
   current word), `legal-links.ts`, `language-name.ts`.
 - **Development builds only:** `dev-tools.tsx`, `module-checks.tsx`, `record-preview.ts`,
@@ -119,7 +119,8 @@ vector index (40 percent), keeps the best of overlapping moments, and plays each
 - `vectors.ts`: cosine, the journal's mean, centring, and Float32 to bytes and back.
 - `ranking.ts`: combining keyword and meaning hits into at most 20 results.
 - `playback.ts`: where a result starts playing and the range of a shared clip.
-- `peaks.ts`: decoding `peaks.bin`, resampling and the pen line's SVG path.
+- `peaks.ts`: decoding `peaks.bin`, the pen line's heights from the voice's envelope (see
+  `.docs/voice-line-research.md`) and its SVG path.
 - `year.ts`: day keys and the squares grid.
 - `access.ts`: the 14-day trial and what the person can do.
 - `archive.ts`: `journal.json` for Export everything and the audio file names.
