@@ -16,11 +16,26 @@ export type Startup = {
     error: string | null;
 };
 
+/** Code the recorder gives when nothing in an entry could be read, so it won't be tried again. */
+function nothingSaved(error: unknown): boolean {
+    return (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        (error as { code: unknown }).code === "ERR_EMPTY"
+    );
+}
+
 /**
  * Finishes recordings the app was killed during, then resumes every entry the ingest pipeline
  * hadn't finished, oldest first, then fills in missing embeddings. Runs after the first screen.
+ *
+ * `pending` is read before the first screen, while nothing can be recording, so an entry the
+ * person starts during recovery is never mistaken for one that was cut off.
  */
-export async function recoverJournal(): Promise<void> {
+export async function recoverJournal(pending: string[]): Promise<void> {
+    const queue = [...pending];
+    const waiting = new Set<string>();
     const unfinished = await Recorder.findUnfinished(entriesPath()).catch(() => []);
     for (const folder of unfinished) {
         try {
@@ -34,34 +49,44 @@ export async function recoverJournal(): Promise<void> {
                     status: "transcribing",
                     duration: recording.duration,
                 });
+                queue.push(recording.entryId);
             } else {
                 await updateEntry(recording.entryId, {
                     duration: recording.duration,
                     status: "transcribing",
+                    statusDetail: null,
                 });
             }
-        } catch {
-            if (await getEntry(folder.entryId)) {
+        } catch (error) {
+            if ((await getEntry(folder.entryId)) === null) continue;
+            if (nothingSaved(error)) {
                 await updateEntry(folder.entryId, {
                     status: "failed",
-                    statusDetail: "Nothing in this recording could be read.",
+                    statusDetail: "This recording couldn't be saved.",
+                });
+            } else {
+                waiting.add(folder.entryId);
+                await updateEntry(folder.entryId, {
+                    statusDetail: "Oncesaid will finish saving this the next time it opens.",
                 });
             }
         }
     }
-    for (const entry of await unfinishedEntries()) {
-        await ingest(entry.id);
+    for (const id of new Set(queue)) {
+        if (!waiting.has(id)) await ingest(id);
     }
     await reindex();
 }
 
-let opened: Promise<void> | null = null;
+let opened: Promise<string[]> | null = null;
 
-function open(): Promise<void> {
+/** Opens the journal and returns the entries ingest hadn't finished when the app last stopped. */
+function open(): Promise<string[]> {
     if (opened === null) {
         opened = (async () => {
             await database();
             await loadSettings();
+            return (await unfinishedEntries()).map((entry) => entry.id);
         })();
     }
     return opened;
@@ -74,10 +99,10 @@ export function useStartup(): Startup {
 
     useEffect(() => {
         open()
-            .then(() => {
+            .then((pending) => {
                 setReady(true);
                 startPurchases().catch(() => undefined);
-                recoverJournal().catch(() => undefined);
+                recoverJournal(pending).catch(() => undefined);
             })
             .catch((reason: unknown) => {
                 setError(reason instanceof Error ? reason.message : String(reason));

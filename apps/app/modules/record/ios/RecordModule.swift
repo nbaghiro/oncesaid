@@ -14,7 +14,10 @@ public class RecordModule: Module {
     public func definition() -> ModuleDefinition {
         Name("OncesaidRecord")
 
-        Events("level", "elapsed", "state", "interrupted", "segmentWritten", "limit", "route", "stopped")
+        Events(
+            "level", "elapsed", "state", "interrupted", "segmentWritten", "limit", "route", "stopped",
+            "stopFailed"
+        )
 
         OnCreate {
             self.recorder.emit = { [weak self] name, body in
@@ -98,9 +101,12 @@ public class RecordModule: Module {
         }
     }
 
+    /// `ERR_EMPTY` means nothing in the entry could be read, so it won't be tried again.
     private static func exception(_ error: Error) -> Exception {
-        let message = (error as? RecordFailure)?.message
+        let failure = error as? RecordFailure
+        let message = failure?.message
             ?? "Something went wrong with the recording. Please try again."
-        return Exception(name: "RecordError", description: message, code: "ERR_RECORD")
+        let code = failure == RecordFailure.nothingSaved ? "ERR_EMPTY" : "ERR_RECORD"
+        return Exception(name: "RecordError", description: message, code: code)
     }
 }

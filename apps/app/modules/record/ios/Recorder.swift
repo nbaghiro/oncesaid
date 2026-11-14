@@ -18,8 +18,8 @@ final class Recorder: @unchecked Sendable {
 
     typealias Emit = (String, [String: Any]) -> Void
 
-    /// Room for a full 30 minute entry (about 15 MB) twice over while it is joined.
-    static let minimumFreeBytes: Int64 = 50_000_000
+    /// Room for a full 30 minute entry's PCM segments (about 160 MB) and its joined AAC.
+    static let minimumFreeBytes: Int64 = 250_000_000
     private static let tickSeconds = 0.1
 
     var emit: Emit = { _, _ in }
@@ -75,7 +75,7 @@ final class Recorder: @unchecked Sendable {
             }
             let folder = EntryFolder(path: request.directory)
             guard folder.readManifest() == nil else { throw RecordFailure.exists }
-            guard Self.freeBytes(near: folder.directory) >= Self.minimumFreeBytes else {
+            guard EntryFolder.freeBytes(near: folder.directory) >= Self.minimumFreeBytes else {
                 throw RecordFailure.lowSpace
             }
 
@@ -117,6 +117,10 @@ final class Recorder: @unchecked Sendable {
     func resume() throws {
         try queue.sync {
             guard state == .paused, let take else { throw RecordFailure.notPaused }
+            let needed = Self.minimumFreeBytes - Int64(take.seconds * 88_200)
+            guard EntryFolder.freeBytes(near: take.folder.directory) >= max(needed, 20_000_000) else {
+                throw RecordFailure.lowSpace
+            }
             try activateSession()
             try startEngine()
             take.setState("recording")
@@ -200,15 +204,19 @@ final class Recorder: @unchecked Sendable {
         {
             return Self.recording(folder: folder, manifest: manifest, duration: manifest.seconds, endedBy: "recovered")
         }
+        let background = BackgroundTime("Finishing an entry")
+        defer { background.end() }
         do {
             let duration = try await folder.finish()
             return Self.recording(folder: folder, manifest: manifest, duration: duration, endedBy: "recovered")
         } catch {
             // Only a folder with nothing readable is given up on; anything else is tried again
             // on the next launch.
-            guard (error as? RecordFailure) == RecordFailure.empty else { throw RecordFailure.notSaved }
+            let failure = error as? RecordFailure
+            if failure == RecordFailure.lowSpace { throw RecordFailure.lowSpace }
+            guard failure == RecordFailure.empty else { throw RecordFailure.notSaved }
             folder.markFailed()
-            throw RecordFailure("Nothing from this recording could be saved.")
+            throw RecordFailure.nothingSaved
         }
     }
 
@@ -218,6 +226,7 @@ final class Recorder: @unchecked Sendable {
     @discardableResult
     private func beginStop(endedBy: String) -> Task<[String: Any], Error> {
         let take = self.take!
+        let background = BackgroundTime("Saving an entry")
         stopEngine()
         stopTimer()
         if let closed = try? take.closeSegment() {
@@ -232,6 +241,7 @@ final class Recorder: @unchecked Sendable {
         }
 
         let task = Task { [self] () throws -> [String: Any] in
+            defer { background.end() }
             do {
                 let duration = try await take.folder.finish()
                 let manifest = take.folder.readManifest()
@@ -240,13 +250,18 @@ final class Recorder: @unchecked Sendable {
                 queue.sync { finishStop(recording, rememberForStop: endedBy == "limit") }
                 return recording
             } catch {
+                let failure = (error as? RecordFailure) == RecordFailure.lowSpace
+                    ? RecordFailure.lowSpaceToFinish : RecordFailure.notSaved
                 queue.sync {
                     self.take = nil
                     stopTask = nil
                     setState(.idle)
                     deactivateSession()
+                    // JavaScript doesn't call stop() when the cap ends the entry, so it learns
+                    // of the failure here.
+                    emit("stopFailed", ["entryId": take.entryId, "message": failure.message])
                 }
-                throw RecordFailure.notSaved
+                throw failure
             }
         }
         stopTask = task
@@ -524,14 +539,5 @@ final class Recorder: @unchecked Sendable {
         if ticks % 2 == 0 {
             emit("elapsed", ["seconds": take.seconds])
         }
-    }
-
-    private static func freeBytes(near directory: URL) -> Int64 {
-        var url = directory
-        while !FileManager.default.fileExists(atPath: url.path), url.pathComponents.count > 1 {
-            url = url.deletingLastPathComponent()
-        }
-        let values = try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
-        return values?.volumeAvailableCapacityForImportantUsage ?? Int64.max
     }
 }

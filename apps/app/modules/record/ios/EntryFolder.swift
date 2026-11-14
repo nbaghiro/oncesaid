@@ -41,7 +41,7 @@ struct EntryFolder {
     private var joiningURL: URL { directory.appendingPathComponent("audio.joining.m4a") }
 
     static func segmentName(_ index: Int) -> String {
-        String(format: "segments/%04d.m4a", index)
+        String(format: "segments/%04d.caf", index)
     }
 
     func segmentURL(_ index: Int) -> URL {
@@ -78,10 +78,11 @@ struct EntryFolder {
     }
 
     /// Every segment file present, in order, including one that was open when the app stopped.
+    /// Earlier builds wrote `.m4a` segments, which are still joined.
     func segmentFilesOnDisk() -> [URL] {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: segmentsURL.path)) ?? []
         return names
-            .filter { $0.hasSuffix(".m4a") }
+            .filter { $0.hasSuffix(".caf") || $0.hasSuffix(".m4a") }
             .sorted()
             .map { segmentsURL.appendingPathComponent($0) }
     }
@@ -91,6 +92,9 @@ struct EntryFolder {
     func finish() async throws -> Double {
         let segments = segmentFilesOnDisk()
         try? FileManager.default.removeItem(at: joiningURL)
+        guard Self.freeBytes(near: directory) >= Self.joinBytes(seconds: readManifest()?.seconds ?? 0) else {
+            throw RecordFailure.lowSpace
+        }
         let duration = try await SegmentJoiner.join(segments, into: joiningURL)
 
         let fileManager = FileManager.default
@@ -107,6 +111,20 @@ struct EntryFolder {
         try writeManifest(manifest)
         try? fileManager.removeItem(at: segmentsURL)
         return duration
+    }
+
+    /// Room the joined AAC needs (64 kbit/s) with a margin, beside the segments it's made from.
+    static func joinBytes(seconds: Double) -> Int64 {
+        Int64(seconds * 8_000) + 10_000_000
+    }
+
+    static func freeBytes(near directory: URL) -> Int64 {
+        var url = directory
+        while !FileManager.default.fileExists(atPath: url.path), url.pathComponents.count > 1 {
+            url = url.deletingLastPathComponent()
+        }
+        let values = try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        return values?.volumeAvailableCapacityForImportantUsage ?? Int64.max
     }
 
     func markFailed() {

@@ -39,6 +39,22 @@ export function journalFile(relative: string): File {
     return new File(Paths.document, relative);
 }
 
+/** Seconds of audio the recorder wrote to the entry's manifest, or 0 when it can't be read. */
+export async function manifestSeconds(id: string): Promise<number> {
+    const manifest = new File(Paths.document, `${entryFolder(id)}/manifest.json`);
+    if (!manifest.exists) return 0;
+    try {
+        const parsed: unknown = JSON.parse(await manifest.text());
+        const seconds =
+            typeof parsed === "object" && parsed !== null && "seconds" in parsed
+                ? parsed.seconds
+                : 0;
+        return typeof seconds === "number" && Number.isFinite(seconds) ? seconds : 0;
+    } catch {
+        return 0;
+    }
+}
+
 export function entryDirectory(id: string): Directory {
     return new Directory(Paths.document, entryFolder(id));
 }

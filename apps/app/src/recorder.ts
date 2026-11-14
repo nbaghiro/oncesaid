@@ -109,6 +109,10 @@ function listen(): void {
     Recorder.addListener("stopped", (recording) => {
         finish(recording).catch(() => set({ ...IDLE, error: "This entry couldn't be saved." }));
     });
+    Recorder.addListener("stopFailed", (event) => {
+        if (state.entryId !== event.entryId) return;
+        failStop(event.message).catch(() => undefined);
+    });
     Transcriber.addListener("volatile", (event) => {
         volatile = event.text;
         refreshText();
@@ -119,17 +123,20 @@ function listen(): void {
     });
 }
 
-/** Runs once for each stopped recording, however it stopped. */
+/**
+ * Runs once for each stopped recording, however it stopped. The duration is written before the
+ * live transcript is awaited, so a kill while that finishes still leaves the right length.
+ */
 async function finish(recording: Recording): Promise<void> {
+    await updateEntry(recording.entryId, {
+        duration: recording.duration,
+        status: "transcribing",
+    });
     let transcript: Transcript | null = null;
     if (live) {
         live = false;
         transcript = await Transcriber.finishLive().catch(() => null);
     }
-    await updateEntry(recording.entryId, {
-        duration: recording.duration,
-        status: "transcribing",
-    });
     set({
         ...IDLE,
         reachedLimit: recording.endedBy === "limit",
@@ -155,12 +162,34 @@ async function prepareLocale(locale: string): Promise<boolean> {
     }
 }
 
+/** The entry couldn't be joined. Its segments are kept for the next launch to finish. */
+async function failStop(message: string): Promise<void> {
+    if (state.phase === "idle") return;
+    set({ ...IDLE, error: message });
+    if (live) {
+        live = false;
+        await Transcriber.cancelLive().catch(() => undefined);
+    }
+}
+
 export async function startRecording(): Promise<StartResult> {
     listen();
     if (state.phase !== "idle") return "busy";
     if (!currentAccess().canRecord) return "paywall";
     set({ ...IDLE, phase: "starting" });
+    try {
+        return await begin();
+    } catch {
+        const inserted = state.entryId;
+        if (live) await Transcriber.cancelLive().catch(() => undefined);
+        live = false;
+        set({ ...IDLE, error: "Recording couldn't start just now. Please try again." });
+        if (inserted) await discardEntry(inserted).catch(() => undefined);
+        return "failed";
+    }
+}
 
+async function begin(): Promise<StartResult> {
     let permission = await Recorder.getPermission();
     if (permission === "undetermined") permission = await Recorder.requestPermission();
     if (permission !== "granted") {
@@ -176,6 +205,7 @@ export async function startRecording(): Promise<StartResult> {
     const entryId = newId();
     const startedAt = Date.now();
     await insertEntry({ id: entryId, createdAt: startedAt, locale, status: "recording" });
+    set({ entryId });
     finals = [];
     volatile = "";
     live = false;
@@ -198,8 +228,8 @@ export async function startRecording(): Promise<StartResult> {
     } catch (error) {
         if (live) await Transcriber.cancelLive().catch(() => undefined);
         live = false;
-        await discardEntry(entryId);
         set({ ...IDLE, error: recordErrorMessage(error) });
+        await discardEntry(entryId).catch(() => undefined);
         return "failed";
     }
     set({ phase: "recording", entryId });
@@ -213,12 +243,8 @@ export async function stopRecording(): Promise<void> {
     try {
         await Recorder.stop();
     } catch (error) {
-        if (live) await Transcriber.cancelLive().catch(() => undefined);
-        live = false;
-        set({
-            ...IDLE,
-            error: `${recordErrorMessage(error)} It will be finished the next time Oncesaid opens.`,
-        });
+        // The native message already says the entry is kept and finished on the next launch.
+        await failStop(recordErrorMessage(error));
     }
 }
 
@@ -227,10 +253,15 @@ export async function resumeRecording(): Promise<void> {
     if (state.phase !== "paused") return;
     try {
         await Recorder.resume();
-        set({ phase: "recording", interruption: null });
+        set({ phase: "recording", interruption: null, error: null });
     } catch (error) {
         set({ error: recordErrorMessage(error) });
     }
+}
+
+/** The entry being recorded right now, which recovery must leave alone. */
+export function activeEntryId(): string | null {
+    return state.phase === "idle" ? null : state.entryId;
 }
 
 export function dismissRecorderMessage(): void {

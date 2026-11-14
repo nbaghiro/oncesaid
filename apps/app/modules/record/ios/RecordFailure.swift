@@ -26,6 +26,10 @@ struct RecordFailure: LocalizedError, Equatable {
     )
     static let empty = RecordFailure("No audio was saved in this entry.")
     static let exists = RecordFailure("This entry already has a recording.")
+    static let nothingSaved = RecordFailure("Nothing from this recording could be saved.")
+    static let lowSpaceToFinish = RecordFailure(
+        "Your iPhone is nearly out of space, so this entry couldn't be saved yet. It's kept, and Oncesaid will finish it once there's more room."
+    )
     static let notSaved = RecordFailure(
         "This entry couldn't be saved just now. It's kept, and Oncesaid will finish it next time it opens."
     )

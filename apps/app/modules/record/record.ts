@@ -75,6 +75,11 @@ export type RecordEvents = {
     route: (event: { input: string }) => void;
     /** After every stop, including the one the cap makes. */
     stopped: (event: Recording) => void;
+    /**
+     * Joining failed after a stop, including one the cap made. The segments are kept, and
+     * `findUnfinished` reports the entry on the next launch. `message` can be shown as it is.
+     */
+    stopFailed: (event: { entryId: string; message: string }) => void;
 };
 
 declare class RecordNative extends NativeModule<RecordEvents> {
@@ -100,7 +105,8 @@ declare class RecordNative extends NativeModule<RecordEvents> {
     /**
      * Joins an unfinished entry's segments into `audio.m4a` and sizes its peaks to match. Safe to
      * call again on a folder that already finished. When nothing in the folder can be read it
-     * rejects and marks the manifest `failed`, so the folder isn't reported again.
+     * rejects with code `ERR_EMPTY` and marks the manifest `failed`, so the folder isn't
+     * reported again. Any other rejection is worth trying on the next launch.
      */
     finishUnfinished(directory: string): Promise<Recording>;
 }

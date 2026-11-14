@@ -2,6 +2,10 @@ import AVFoundation
 
 /// The entry being recorded: writes audio into 30 second segments, keeps the manifest current
 /// after each closed segment, and feeds the peaks. Used only on the recorder's queue.
+///
+/// Segments are 16-bit PCM in `.caf`. Core Audio writes a CAF's data chunk with an open length
+/// until the file is closed, so a segment cut off by a kill or a dead battery still reads up to
+/// its last write. An open AAC `.m4a` has no index until it's closed and can't be read at all.
 final class Take {
     static let segmentSeconds = 30.0
     static let sampleRate = 44_100.0
@@ -70,7 +74,7 @@ final class Take {
         if file == nil {
             file = try AVAudioFile(
                 forWriting: folder.segmentURL(manifest.segments.count),
-                settings: Self.aacSettings(sampleRate: format.sampleRate),
+                settings: Self.segmentSettings(sampleRate: format.sampleRate),
                 commonFormat: .pcmFormatFloat32,
                 interleaved: false
             )
@@ -83,7 +87,7 @@ final class Take {
         return segmentFrames >= segmentLimit ? try closeSegment() : nil
     }
 
-    /// Releasing the `AVAudioFile` finishes the `.m4a`, so a closed segment always plays.
+    /// Releasing the `AVAudioFile` writes the segment's final length.
     func closeSegment() throws -> ClosedSegment? {
         guard file != nil else { return nil }
         file = nil
@@ -120,6 +124,18 @@ final class Take {
         file = nil
         peaks.close()
         try? FileManager.default.removeItem(at: folder.directory)
+    }
+
+    static func segmentSettings(sampleRate: Double) -> [String: Any] {
+        [
+            AVFormatIDKey: kAudioFormatLinearPCM,
+            AVSampleRateKey: sampleRate,
+            AVNumberOfChannelsKey: 1,
+            AVLinearPCMBitDepthKey: 16,
+            AVLinearPCMIsFloatKey: false,
+            AVLinearPCMIsBigEndianKey: false,
+            AVLinearPCMIsNonInterleaved: false,
+        ]
     }
 
     static func aacSettings(sampleRate: Double) -> [String: Any] {

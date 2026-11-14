@@ -176,8 +176,9 @@ export function Record() {
     }
 
     let note: string | null = null;
-    if (state.interruption) note = PAUSED[state.interruption.reason];
-    else if (state.error) note = state.error;
+    // An error from Continue goes ahead of the pause note, which would otherwise hide it.
+    if (state.error) note = state.error;
+    else if (state.interruption) note = PAUSED[state.interruption.reason];
     else if (state.nearLimit && going) {
         note = "Five minutes left in this entry. It stops and saves at 30 minutes.";
     } else if (state.reachedLimit && state.phase === "idle") {

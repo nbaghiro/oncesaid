@@ -1,11 +1,11 @@
 import AVFoundation
 
-/// Joins closed `.m4a` segments into one `.m4a`.
+/// Joins the segments into one AAC `.m4a`.
 ///
-/// Several segments are decoded in order and encoded once more as one AAC stream. A passthrough
-/// join keeps each segment's encoder priming behind an edit list: AVPlayer honours it, but
-/// `AVAudioFile` doesn't, and reads about 67 ms of silence at every join, so word times from
-/// a file transcription would drift by seconds over a long entry. A single segment is copied.
+/// The segments are decoded in order and encoded once as one AAC stream. Segments are PCM, and
+/// joining one stream avoids the per-segment encoder priming an AAC passthrough join would keep
+/// behind edit lists: AVPlayer honours those, but `AVAudioFile` doesn't, so word times from a
+/// file transcription would drift over a long entry. Older `.m4a` segments go the same way.
 enum SegmentJoiner {
     /// The joined file must match the segments it was made from to within this many seconds.
     static let tolerance = 0.1
@@ -20,8 +20,8 @@ enum SegmentJoiner {
         AVLinearPCMIsNonInterleaved: false,
     ]
 
-    /// Segments that can't be read (the one open when the app was killed has no index yet) are
-    /// skipped. Returns the joined duration in seconds.
+    /// Segments that can't be read (an old `.m4a` segment open when the app was killed has no
+    /// index) are skipped. Returns the joined duration in seconds.
     static func join(_ segments: [URL], into output: URL) async throws -> Double {
         var readable: [(url: URL, asset: AVURLAsset, track: AVAssetTrack, duration: CMTime)] = []
         for url in segments {
@@ -34,35 +34,31 @@ enum SegmentJoiner {
 
         let fileManager = FileManager.default
         try? fileManager.removeItem(at: output)
-        if readable.count == 1 {
-            try fileManager.copyItem(at: readable[0].url, to: output)
-        } else {
-            let composition = AVMutableComposition()
-            guard
-                let track = composition.addMutableTrack(
-                    withMediaType: .audio,
-                    preferredTrackID: kCMPersistentTrackID_Invalid
-                )
-            else {
-                throw RecordFailure("This entry couldn't be put together.")
-            }
-            var cursor = CMTime.zero
-            for segment in readable {
-                try track.insertTimeRange(
-                    CMTimeRange(start: .zero, duration: segment.duration),
-                    of: segment.track,
-                    at: cursor
-                )
-                cursor = CMTimeAdd(cursor, segment.duration)
-            }
-            // The composition refers to the segment assets without retaining them.
-            defer { withExtendedLifetime(readable) {} }
-            do {
-                try await encode(composition, track: track, to: output)
-            } catch {
-                try? fileManager.removeItem(at: output)
-                throw error
-            }
+        let composition = AVMutableComposition()
+        guard
+            let track = composition.addMutableTrack(
+                withMediaType: .audio,
+                preferredTrackID: kCMPersistentTrackID_Invalid
+            )
+        else {
+            throw RecordFailure("This entry couldn't be put together.")
+        }
+        var cursor = CMTime.zero
+        for segment in readable {
+            try track.insertTimeRange(
+                CMTimeRange(start: .zero, duration: segment.duration),
+                of: segment.track,
+                at: cursor
+            )
+            cursor = CMTimeAdd(cursor, segment.duration)
+        }
+        // The composition refers to the segment assets without retaining them.
+        defer { withExtendedLifetime(readable) {} }
+        do {
+            try await encode(composition, track: track, to: output)
+        } catch {
+            try? fileManager.removeItem(at: output)
+            throw error
         }
 
         let joined = try await AVURLAsset(url: output).load(.duration).seconds
