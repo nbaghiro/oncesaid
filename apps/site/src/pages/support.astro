@@ -1,0 +1,197 @@
+---
+import Layout from "../layout.astro";
+import { SUPPORT_EMAIL } from "../links.ts";
+import StoreBadges from "../store-badges.astro";
+
+const mail = `mailto:${SUPPORT_EMAIL}`;
+---
+
+<Layout
+    title="Support"
+    description="Help with Oncesaid on iPhone and Android: getting the app, recording, Ask, subscriptions, restoring purchases, cancelling and deleting your data."
+>
+    <div class="prose-page">
+        <div class="wrap">
+            <article class="prose">
+                <h1>Support</h1>
+                <p>
+                    For anything not answered here, email <a href={mail}>{SUPPORT_EMAIL}</a>. It
+                    helps to say which phone and system version you use. Your journal stays on your
+                    phone, so we can't see your entries, and you never need to send them to get
+                    help.
+                </p>
+
+                <h2 id="get-the-app">Get the app</h2>
+                <p>
+                    Oncesaid is for iPhone with iOS 26 or later, from the App Store, and for Android
+                    phones, from Google Play. It's free for 14 days, with no account and no payment
+                    details needed.
+                </p>
+                <StoreBadges />
+
+                <h2 id="recording">Recording</h2>
+                <h3>How do I record an entry?</h3>
+                <p>
+                    Oncesaid opens on the Record screen. Tap the record button to start and tap it
+                    again to finish. The entry saves itself, with its words, and appears in Days.
+                </p>
+                <h3>How long can an entry be?</h3>
+                <p>
+                    Up to 30 minutes. At 25 minutes a note under the timer says five minutes are
+                    left, and at 30 minutes the entry stops and saves by itself. Tap record again to
+                    start another.
+                </p>
+                <h3>Does it keep recording with the screen locked?</h3>
+                <p>Yes. Recording carries on while the phone is locked.</p>
+                <h3>What happens if a call comes in?</h3>
+                <p>
+                    The recording pauses and keeps everything so far. When you're back, Record
+                    offers Continue, which carries on in the same entry, or Finish, which saves it
+                    as it is. The same happens when a voice assistant or another app needs the
+                    microphone.
+                </p>
+                <h3>What if the app closes while I'm recording?</h3>
+                <p>
+                    Oncesaid saves as it records. If it's closed or the phone turns off, the next
+                    time you open it the entry is in Days with what you'd said, at most missing the
+                    last second or so.
+                </p>
+                <h3>Recording won't start</h3>
+                <p>
+                    Check that Oncesaid can use the microphone, in your phone's Settings under
+                    Oncesaid. Recording also needs at least 250 MB of free space, and the app tells
+                    you if there's less.
+                </p>
+
+                <h2 id="words-and-ask">Words and Ask</h2>
+                <h3>Which languages does it understand?</h3>
+                <p>
+                    Oncesaid transcribes in your phone's language, using speech recognition that
+                    runs on the phone. Settings in Oncesaid shows the language it uses. The first
+                    time, the phone may need a connection to download the speech model for that
+                    language. If on-device recognition isn't available for your language, entries
+                    still record and play, but have no words to search.
+                </p>
+                <h3>An entry has no words</h3>
+                <p>
+                    On iPhone, check that speech recognition is allowed for Oncesaid in Settings. An
+                    entry is also left without words if no speech was picked up. Entries that
+                    couldn't be transcribed for a passing reason, such as low space, are tried again
+                    the next time you open the app.
+                </p>
+                <h3>How does Ask find a moment?</h3>
+                <p>
+                    Type a question or a few words. Oncesaid looks for the words you typed and for
+                    passages close in meaning, all on the phone, and lists the best matches with the
+                    matching words marked. Tap one to hear it from about three seconds before the
+                    match. Searching for a word or a name you said usually works best.
+                </p>
+
+                <h2 id="moments-and-sharing">Moments and sharing</h2>
+                <h3>How do I keep a moment?</h3>
+                <p>
+                    While a moment is open, tap Keep. Kept moments are listed under Kept. To remove
+                    one, touch and hold it there. The entry it came from stays in Days.
+                </p>
+                <h3>How do I send a moment?</h3>
+                <p>
+                    Open the moment and tap Share. Send clip makes a video of up to 30 seconds with
+                    the words as captions, and Send audio only makes an audio file. Either one opens
+                    the share sheet, and only that clip leaves your phone.
+                </p>
+
+                <h2 id="your-journal">Your journal</h2>
+                <h3>Where is my journal stored?</h3>
+                <p>
+                    On your phone, in Oncesaid's own storage. There's no account and no copy on our
+                    side. If iCloud Backup is on, iOS includes the journal in the iPhone's backup.
+                    On Android, the backup to your Google account can include it, depending on your
+                    phone's settings.
+                </p>
+                <h3>How do I move to a new phone?</h3>
+                <p>
+                    On iPhone, set up the new phone from an iCloud backup or a computer backup of
+                    the old one, or move your data directly with Quick Start. On Android, restore
+                    from your Google account's backup or copy your data when you set up the new
+                    phone. Then open Oncesaid and tap Restore purchases if you have Plus. The
+                    journal can't be moved between an iPhone and an Android phone, but Export
+                    everything keeps every recording and transcript as files.
+                </p>
+                <h3>How do I keep my own copy?</h3>
+                <p>
+                    In Settings, tap Export everything. Oncesaid makes a zip with every entry's
+                    audio, named by date and time, and a journal.json file with the transcripts,
+                    word times and kept moments. Save it to your files or send it where you like.
+                    Exporting works with or without Plus.
+                </p>
+
+                <h2 id="delete-your-data">Delete your data</h2>
+                <p>
+                    To delete an entry, touch and hold it in Days and choose Delete. Its recording,
+                    its words and its search data are removed. To delete everything, delete the
+                    Oncesaid app from your phone. Clips you sent, exports you saved and older phone
+                    backups aren't affected, so delete those where they're kept.
+                </p>
+                <p>
+                    We don't hold your journal, so there's nothing for us to delete on our side. To
+                    ask us to delete your purchase records or your waitlist email address, email
+                    <a href={mail}>{SUPPORT_EMAIL}</a>. For purchase records, include the order ID
+                    from the App Store or Google Play receipt email. The{" "}
+                    <a href="/privacy/">Privacy Policy</a> has the details.
+                </p>
+
+                <h2 id="subscriptions">Subscriptions</h2>
+                <h3>What does Oncesaid Plus include?</h3>
+                <p>
+                    Recording new entries and Ask, after the 14-day free trial. It's $4.99 a month
+                    or $39.99 a year in the United States, and the App Store or Google Play shows
+                    the price where you live. It's billed by the store you subscribe through.
+                    Without Plus, every entry stays playable, shareable and exportable.
+                </p>
+                <h3 id="restore-purchases">How do I restore my purchase?</h3>
+                <p>
+                    Make sure the phone is signed in with the account you subscribed with: your
+                    Apple Account in the App Store on iPhone, or your Google account in Google Play
+                    on Android. In Oncesaid, open Settings and tap Restore purchases, or tap Restore
+                    purchases on the Plus screen. If Plus isn't found, check the subscription is
+                    still active in that store. A subscription from one store can't be restored on
+                    the other.
+                </p>
+                <h3 id="cancel-a-subscription">How do I cancel?</h3>
+                <p>
+                    <strong>On iPhone:</strong> in Oncesaid, open Settings and tap Manage
+                    subscription. Or open the Settings app, tap your name, then Subscriptions, then
+                    Oncesaid. Cancel at least 24 hours before the current period ends to stop the
+                    next renewal.
+                </p>
+                <p>
+                    <strong>On Android:</strong> open the Google Play app, tap your profile picture,
+                    then Payments and subscriptions, then Subscriptions, then Oncesaid, and tap
+                    Cancel subscription. Cancel before the renewal date to stop the next renewal.
+                </p>
+                <p>
+                    Plus stays active until the end of the period you've paid for. Deleting the app
+                    doesn't cancel the subscription.
+                </p>
+                <h3>How do I get a refund?</h3>
+                <p>
+                    The store you subscribed through handles payments and refunds. For the App
+                    Store, ask Apple at{" "}
+                    <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>. For
+                    Google Play, follow Google's{" "}
+                    <a href="https://support.google.com/googleplay/answer/2479637">
+                        refund steps in the Google Play Help Center
+                    </a>
+                    .
+                </p>
+
+                <h2 id="contact">Contact</h2>
+                <p>
+                    Email <a href={mail}>{SUPPORT_EMAIL}</a>. Oncesaid is made by GalleoApp, Inc.,
+                    in Vancouver, British Columbia, Canada. The <a href="/terms/">Terms of Use</a>
+                    and <a href="/privacy/">Privacy Policy</a> are on this site.
+                </p>
+            </article>
+        </div>
+    </div>
+</Layout>
