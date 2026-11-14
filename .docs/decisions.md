@@ -148,3 +148,10 @@ months) and waitlist addresses, the 30-day reply to privacy requests, what Reven
 Android, and Android's backup and model downloads, since the Android app isn't built yet. The
 app's Terms of Use link still opens Apple's standard licence; it can point to
 oncesaid.app/terms/, which includes Apple's required terms.
+
+## 2026-11-14: the home page is the Fan design
+
+The site's home page is now the Fan design (`clean-a.html` in the marketing explorer) with more
+words: the five phones in an arc under the headline, then a phone beside each feature, then
+privacy, pricing, questions and the close. It replaces the Cards design. The Notes background art
+stays, with a few more notes in the margins.
