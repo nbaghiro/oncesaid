@@ -27,14 +27,20 @@ journal.json
   Every entry with its date, length, language and transcript. "words" lists each word with
   the second it starts and ends in the entry's audio. "kept" lists the moments you kept.
 
-Deleted entries aren't included.
+Deleted entries aren't included, and neither are entries still being recorded or saved, or
+entries whose audio couldn't be saved.
 `;
 
 export type ExportProgress = { written: number; total: number };
 
 export async function writeExport(onProgress?: (progress: ExportProgress) => void): Promise<File> {
     const now = Date.now();
-    const entries = (await listAllEntries()).filter((entry) => entry.deletedAt === null);
+    // The manifest lists exactly the entries whose audio goes into the zip.
+    const audio = (await listAllEntries())
+        .filter((entry) => entry.deletedAt === null && entry.status !== "recording")
+        .map((entry) => ({ entry, file: journalFile(entry.audioPath) }))
+        .filter((item) => item.file.exists);
+    const entries = audio.map((item) => item.entry);
     const kept = await listAllKept();
     const manifest = exportManifest({
         exportedAt: now,
@@ -43,9 +49,6 @@ export async function writeExport(onProgress?: (progress: ExportProgress) => voi
         kept,
     });
     const journal = strToU8(JSON.stringify(manifest, null, 2));
-    const audio = entries
-        .map((entry) => ({ entry, file: journalFile(entry.audioPath) }))
-        .filter((item) => item.file.exists);
     const total = audio.reduce((sum, item) => sum + (item.file.size ?? 0), 0) + journal.length;
 
     const output = new File(exportsDirectory(), `oncesaid-export-${dayKey(now)}.zip`);
