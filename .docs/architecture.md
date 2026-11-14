@@ -26,10 +26,10 @@ Not built, on purpose: Android, cloud backup and sync, analytics and crash repor
 | `apps/app/modules`  | Local native modules in Swift, iOS only: `record`, `transcribe`, `embed`, `clip`.           |
 | `apps/app/flows`    | Maestro flows, run in order with `pnpm --filter app flows`.                                 |
 | `apps/app/fixtures` | The sample journal for development builds: `say` audio, peaks and stored transcripts.       |
-| `apps/site`         | The Astro website: landing, privacy and support pages.                                      |
+| `apps/site`         | The Astro website: landing, get, support, privacy, terms. See `website.md`.                 |
 | `packages/core`     | Plain TypeScript with Vitest tests: words, moments, search, ranking, peaks, access, export. |
 | `brand/`            | Icon and wordmark sources.                                                                  |
-| `.docs/`            | Architecture, decisions, the v1 plan, recording and storage, the iPhone checklist.          |
+| `.docs/`            | Architecture, decisions, the v1 plan, recording and storage, the iPhone checklist, website. |
 | `.scratchpad/`      | Design explorers: `directions.html` (the design is direction A) and `names.html`.           |
 
 There's no API. Cloud backup will add `apps/api` on the same stack as LingerCam (Hono on Render,
@@ -154,4 +154,4 @@ The simulator is "Oncesaid iPhone 17 Pro" (iPhone 17 Pro, iOS 26.5).
 - **Shape:** hard ink outlines, 14 pt corners, round ink buttons, a solid offset shadow on the
   share card. No blur and no gradients.
 - **Motion:** the pen line draws as you speak; a search runs as a red streak along a grid line.
-- Tokens live in `apps/app/src/paper.ts` and the site's `layout.astro`.
+- Tokens live in `apps/app/src/paper.ts` and the site's `src/site.css`.

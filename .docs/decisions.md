@@ -123,3 +123,28 @@ Store Connect products and real prices (the $4.99 and $39.99 prices are placehol
 oncesaid.app and oncesaidapp.com, setting up support@oncesaid.app and deploying the site so the
 Privacy Policy link resolves; the trademark search in classes 9 and 42; store screenshots; and a
 paid Apple developer team for TestFlight.
+
+## 2026-11-14: the site
+
+oncesaid.app is the Cards design (`balanced-c.html` in the marketing explorer) with the Notes
+background only, built in `apps/site` as a static Astro site with self-hosted fonts and no
+framework. It has the landing page, support, privacy, terms, a 404 and `/get/`, and the details
+are in `website.md`.
+
+The site presents Oncesaid for both iPhone and Android: every download link is an App Store badge
+beside a Google Play badge, and the copy and legal pages cover both stores, with RevenueCat for
+both. The screenshots stay iPhone.
+
+Every store badge links to its listing once `PUBLIC_APP_STORE_URL` or `PUBLIC_PLAY_STORE_URL` is
+set, and to our own `/get/` page until then. `/get/` is a waitlist for whichever store isn't live
+yet, posting to an endpoint outside this repo (`PUBLIC_WAITLIST_URL`), and it sends a phone to its
+own store once that listing exists. That endpoint is the one thing needed before deploying.
+
+Facts in the legal pages to confirm: the company's address (the pages say Delaware corporation
+based in Vancouver, British Columbia, with no street address, while LingerCam's pages give a
+Severn, Ontario address), British Columbia as the governing law (LingerCam's choice is still
+open), the prices ($4.99 and $39.99 are the placeholder prices), retention for support emails (12
+months) and waitlist addresses, the 30-day reply to privacy requests, what RevenueCat receives on
+Android, and Android's backup and model downloads, since the Android app isn't built yet. The
+app's Terms of Use link still opens Apple's standard licence; it can point to
+oncesaid.app/terms/, which includes Apple's required terms.
