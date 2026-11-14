@@ -7,13 +7,17 @@ interface Props {
     description?: string;
     /** Keeps a page such as the 404 out of search results. */
     noindex?: boolean;
+    /** A page that stands in for another, such as a design to compare with the home page. */
+    canonical?: string;
+    /** The page the header's section links point into. */
+    sections?: string;
     /** Extra tags for the head, such as the redirect on /get/. */
     refresh?: string;
     /** Set by Astro for Markdown pages. */
     frontmatter?: { title: string; description: string; effective?: string };
 }
 
-const { frontmatter, noindex, refresh } = Astro.props;
+const { frontmatter, noindex, refresh, sections = "/" } = Astro.props;
 const pageTitle = Astro.props.title ?? frontmatter?.title;
 const title = pageTitle
     ? `${pageTitle} · Oncesaid`
@@ -22,7 +26,7 @@ const description =
     Astro.props.description ??
     frontmatter?.description ??
     "A voice journal for iPhone and Android. Record in one tap, then ask a question and hear the moment in your own voice.";
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL(Astro.props.canonical ?? Astro.url.pathname, Astro.site);
 const ogImage = new URL("/og.png", Astro.site);
 const year = new Date().getFullYear();
 ---
@@ -35,11 +39,8 @@ const year = new Date().getFullYear();
         <title>{title}</title>
         <meta name="description" content={description} />
         <meta name="theme-color" content="#fbfaf6" />
-        {noindex ? (
-            <meta name="robots" content="noindex" />
-        ) : (
-            <link rel="canonical" href={canonical} />
-        )}
+        {noindex ? <meta name="robots" content="noindex" /> : null}
+        {!noindex || Astro.props.canonical ? <link rel="canonical" href={canonical} /> : null}
         {refresh ? <meta http-equiv="refresh" content={`0; url=${refresh}`} /> : null}
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -87,10 +88,10 @@ const year = new Date().getFullYear();
                 </a>
                 <div class="end">
                     <nav aria-label="Sections">
-                        <a href="/#how">How it works</a>
-                        <a href="/#privacy">Privacy</a>
-                        <a href="/#pricing">Pricing</a>
-                        <a href="/#questions">Questions</a>
+                        <a href={`${sections}#how`}>How it works</a>
+                        <a href={`${sections}#privacy`}>Privacy</a>
+                        <a href={`${sections}#pricing`}>Pricing</a>
+                        <a href={`${sections}#questions`}>Questions</a>
                     </nav>
                     <a class="pill" href="/get/">
                         Get Oncesaid

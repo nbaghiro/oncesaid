@@ -1,5 +1,9 @@
 ---
 import Layout from "../layout.astro";
+import HomeClose from "../home-close.astro";
+import HomePricing from "../home-pricing.astro";
+import HomePrivacy from "../home-privacy.astro";
+import HomeQuestions from "../home-questions.astro";
 import StoreBadges from "../store-badges.astro";
 ---
 
@@ -166,136 +170,13 @@ import StoreBadges from "../store-badges.astro";
         </div>
     </section>
 
-    <section class="wrap block rise" id="privacy">
-        <div class="head">
-            <span class="kicker">Privacy</span>
-            <h2>On your phone, with no account.</h2>
-            <p>
-                Recording, transcription and search all run on your phone. There's no sign-in, and
-                nothing waits on a connection.
-            </p>
-        </div>
-        <div class="facts">
-            <div>
-                <b>
-                    <i></i>On your phone
-                </b>
-                <p>Recordings, transcripts, the search index and your questions.</p>
-            </div>
-            <div class="red">
-                <b>
-                    <i></i>Leaves your phone
-                </b>
-                <p>A clip of one moment, only when you send it.</p>
-            </div>
-            <div>
-                <b>
-                    <i></i>Purchases
-                </b>
-                <p>Subscriptions go through the App Store or Google Play, and RevenueCat.</p>
-            </div>
-            <div>
-                <b>
-                    <i></i>Export
-                </b>
-                <p>
-                    Save all your audio and every transcript to your files, whether or not you
-                    subscribe.
-                </p>
-            </div>
-        </div>
-        <p class="after-facts">
-            If your phone backs up to iCloud or to your Google account, the backup can include the
-            journal, as it does for other apps. <a href="/privacy/">Read the privacy policy</a>
-        </p>
-    </section>
+    <HomePrivacy />
 
-    <section class="wrap block rise" id="pricing">
-        <div class="price">
-            <div>
-                <span class="kicker">Pricing</span>
-                <h2>Free for 14 days, then Plus.</h2>
-                <p>
-                    The trial includes everything and needs no payment details. After it, recording
-                    new entries and asking your journal need Plus, billed through the App Store or
-                    Google Play. Every entry you've recorded stays playable and exportable either
-                    way.
-                </p>
-                <div class="plans">
-                    <div>
-                        Plus, monthly <span>$4.99 a month</span>
-                    </div>
-                    <div>
-                        Plus, yearly <span>$39.99 a year</span>
-                    </div>
-                </div>
-                <p class="fine">
-                    Prices in US dollars. The App Store and Google Play show the price where you
-                    live.
-                </p>
-            </div>
-            <div class="leaf">
-                <img
-                    class="crop"
-                    src="/shots/crop-paywall.webp"
-                    alt="The Plus screen in the app, with the yearly and monthly plans."
-                    width="1206"
-                    height="1243"
-                    loading="lazy"
-                />
-            </div>
-        </div>
-    </section>
+    <HomePricing />
 
-    <section class="wrap block rise" id="questions">
-        <div class="head">
-            <span class="kicker">Questions</span>
-            <h2>Questions and answers</h2>
-        </div>
-        <div class="qa">
-            <div>
-                <h3>Do I need an account?</h3>
-                <p>
-                    No. Oncesaid works on your phone without an account, a sign-in or a connection.
-                </p>
-            </div>
-            <div>
-                <h3>Which phones does it work on?</h3>
-                <p>
-                    iPhone with iOS 26 or later, and Android phones. Speech recognition and search
-                    run on the phone itself.
-                </p>
-            </div>
-            <div>
-                <h3>What happens when the trial ends?</h3>
-                <p>
-                    Recording new entries and asking your journal need Plus. Every entry you've
-                    already recorded stays on your phone, and you can still play it, share it and
-                    export it.
-                </p>
-            </div>
-            <div>
-                <h3>Can I move my journal between phones?</h3>
-                <p>
-                    Your phone's own backup brings it to a new phone of the same kind. Export
-                    everything gives you every recording and transcript as files you keep.
-                </p>
-            </div>
-        </div>
-        <p class="more">
-            More answers are on the <a href="/support/">support page</a>.
-        </p>
-    </section>
+    <HomeQuestions />
 
-    <section class="close wrap rise">
-        <span class="brand stack">
-            <img src="/logo.svg" alt="" width="44" height="44" />
-            <span>Oncesaid</span>
-        </span>
-        <h2>Oncesaid for iPhone and Android</h2>
-        <p>Free for 14 days, with no account needed.</p>
-        <StoreBadges class="center" />
-    </section>
+    <HomeClose />
 </Layout>
 
 <style>
@@ -426,134 +307,6 @@ import StoreBadges from "../store-badges.astro";
         margin-top: 10px;
     }
 
-    /* Privacy: what stays on the phone and what leaves it. */
-    .facts {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        border: 1.5px solid var(--ink);
-        border-radius: 18px;
-        background: var(--sheet);
-        overflow: hidden;
-    }
-    .facts > div {
-        padding: 22px 22px 24px;
-        border-left: 1.5px solid rgba(35, 38, 45, 0.16);
-    }
-    .facts > div:first-child {
-        border-left: 0;
-    }
-    .facts b {
-        display: block;
-        font: 600 16px/1.3 var(--text);
-        margin-bottom: 8px;
-    }
-    .facts b i {
-        display: inline-block;
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: var(--ink);
-        margin-right: 8px;
-        vertical-align: 1px;
-    }
-    .facts .red b i {
-        background: var(--red);
-    }
-    .facts p {
-        color: var(--soft);
-        font-size: 15.5px;
-        line-height: 1.55;
-    }
-    .after-facts {
-        margin-top: 18px;
-        color: var(--soft);
-        font-size: 16px;
-        max-width: 44em;
-    }
-
-    /* Pricing beside the paywall close-up. */
-    .price {
-        display: grid;
-        grid-template-columns: 1fr 0.8fr;
-        gap: 48px;
-        align-items: center;
-        border: 1.5px solid var(--ink);
-        border-radius: 18px;
-        background: var(--sheet);
-        padding: 34px 36px;
-    }
-    .price h2 {
-        font: 700 clamp(26px, 2.5vw, 32px) / 1.2 var(--text);
-        letter-spacing: -0.02em;
-    }
-    .price p {
-        margin-top: 12px;
-        color: var(--soft);
-        line-height: 1.6;
-    }
-    .price .leaf {
-        padding: 10px;
-    }
-    .plans {
-        display: grid;
-        gap: 10px;
-        margin-top: 22px;
-    }
-    .plans div {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        gap: 16px;
-        padding: 12px 16px;
-        border: 1.5px solid rgba(35, 38, 45, 0.22);
-        border-radius: 12px;
-        background: #fff;
-        font-weight: 600;
-    }
-    .plans span {
-        color: var(--soft);
-        font-weight: 500;
-    }
-    .price p.fine {
-        font-size: 14.5px;
-        margin-top: 12px;
-    }
-
-    /* Questions: all open, in two columns. */
-    .qa {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 34px 56px;
-        border-top: 1.5px solid var(--ink);
-        padding-top: 34px;
-    }
-    .qa h3 {
-        font: 600 18px/1.4 var(--text);
-    }
-    .qa p {
-        margin-top: 8px;
-        color: var(--soft);
-        line-height: 1.65;
-    }
-    .close :global(.stores.center) {
-        justify-content: center;
-    }
-    .more {
-        margin-top: 34px;
-        color: var(--soft);
-    }
-
-    @media (max-width: 980px) {
-        .facts {
-            grid-template-columns: 1fr 1fr;
-        }
-        .facts > div:nth-child(3) {
-            border-left: 0;
-        }
-        .facts > div:nth-child(n + 3) {
-            border-top: 1.5px solid rgba(35, 38, 45, 0.16);
-        }
-    }
     @media (max-width: 960px) {
         .hero .wrap {
             grid-template-columns: 1fr;
@@ -571,14 +324,8 @@ import StoreBadges from "../store-badges.astro";
         }
     }
     @media (max-width: 760px) {
-        .cards,
-        .qa,
-        .price {
+        .cards {
             grid-template-columns: 1fr;
-        }
-        .price {
-            gap: 24px;
-            padding: 26px 22px;
         }
         .ask {
             padding-top: 80px;
@@ -614,17 +361,6 @@ import StoreBadges from "../store-badges.astro";
         }
         .card .copy {
             padding: 20px 20px 24px;
-        }
-    }
-    @media (max-width: 560px) {
-        .facts {
-            grid-template-columns: 1fr;
-        }
-        .facts > div {
-            border-left: 0;
-        }
-        .facts > div + div {
-            border-top: 1.5px solid rgba(35, 38, 45, 0.16);
         }
     }
 </style>
