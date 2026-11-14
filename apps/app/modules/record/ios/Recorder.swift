@@ -21,6 +21,8 @@ final class Recorder: @unchecked Sendable {
     /// Room for a full 30 minute entry's PCM segments (about 160 MB) and its joined AAC.
     static let minimumFreeBytes: Int64 = 250_000_000
     private static let tickSeconds = 0.1
+    /// With no audio for this long while recording, the input was taken away without notice.
+    private static let stallSeconds = 1.5
 
     var emit: Emit = { _, _ in }
 
@@ -35,6 +37,7 @@ final class Recorder: @unchecked Sendable {
     private var lastStopped: [String: Any]?
     private var timer: DispatchSourceTimer?
     private var ticks = 0
+    private var lastAudioAt: TimeInterval = 0
     private var observers: [NSObjectProtocol] = []
 
     init() {
@@ -328,6 +331,7 @@ final class Recorder: @unchecked Sendable {
             input.removeTap(onBus: 0)
             throw RecordFailure.micInUse
         }
+        lastAudioAt = ProcessInfo.processInfo.systemUptime
     }
 
     private func stopEngine() {
@@ -363,6 +367,7 @@ final class Recorder: @unchecked Sendable {
     /// Runs on `queue` for every converted buffer.
     private func process(_ buffer: AVAudioPCMBuffer) {
         guard state == .recording, let take else { return }
+        lastAudioAt = ProcessInfo.processInfo.systemUptime
         let remaining = take.remainingFrames
         guard remaining > 0 else { return }
         if AVAudioFramePosition(buffer.frameLength) > remaining {
@@ -530,6 +535,11 @@ final class Recorder: @unchecked Sendable {
     /// record button, and the elapsed time every other tick.
     private func tick() {
         guard state == .recording, let take else { return }
+        let stalled = ProcessInfo.processInfo.systemUptime - lastAudioAt > Self.stallSeconds
+        if !engine.isRunning || stalled {
+            hold(reason: "otherAudio", canResume: true)
+            return
+        }
         let peaks = take.drainPeaks()
         let loudest = peaks.max() ?? 0
         let rate: Float = loudest > take.smoothedLevel ? 0.6 : 0.15
