@@ -88,18 +88,53 @@ const MIGRATIONS: string[] = [
         updated_at INTEGER NOT NULL
     );
     `,
+    // Deleted entries and kept moments once kept their words, and moments deleted inside a
+    // transaction kept their embeddings because that connection had foreign keys off.
+    `
+    DELETE FROM moments WHERE entry_id IN (SELECT id FROM entries WHERE deleted_at IS NOT NULL);
+    DELETE FROM embeddings WHERE moment_id NOT IN (SELECT id FROM moments);
+    UPDATE entries SET words = '[]', transcript = '' WHERE deleted_at IS NOT NULL;
+    UPDATE kept_moments SET text = '' WHERE deleted_at IS NOT NULL;
+    `,
 ];
 
+/** Set on every connection: these pragmas are per connection, and SQLite's defaults are off. */
+const CONNECTION_PRAGMAS = "PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;";
+
 async function migrate(db: SQLiteDatabase): Promise<void> {
-    await db.execAsync("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+    await db.execAsync(`PRAGMA journal_mode = WAL; ${CONNECTION_PRAGMAS}`);
     const row = await db.getFirstAsync<{ user_version: number }>("PRAGMA user_version");
     const version = row?.user_version ?? 0;
     for (let index = version; index < MIGRATIONS.length; index++) {
         const migration = MIGRATIONS[index] ?? "";
-        await db.withExclusiveTransactionAsync(async (txn) => {
+        await writeTransaction(async (txn) => {
             await txn.execAsync(migration);
             await txn.execAsync(`PRAGMA user_version = ${index + 1}`);
         });
+    }
+}
+
+/**
+ * Runs `task` in a transaction on its own connection, so nothing else on the shared connection
+ * slips into it. Unlike `withExclusiveTransactionAsync`, the connection gets foreign keys (so
+ * cascades fire) and a busy timeout (so writes on the shared connection wait, not fail).
+ */
+export async function writeTransaction(
+    task: (txn: SQLiteDatabase) => Promise<void>,
+): Promise<void> {
+    const txn = await openDatabaseAsync("journal.db", { useNewConnection: true }, documentsPath());
+    try {
+        await txn.execAsync(CONNECTION_PRAGMAS);
+        await txn.execAsync("BEGIN IMMEDIATE");
+        try {
+            await task(txn);
+            await txn.execAsync("COMMIT");
+        } catch (error) {
+            await txn.execAsync("ROLLBACK").catch(() => undefined);
+            throw error;
+        }
+    } finally {
+        await txn.closeAsync();
     }
 }
 

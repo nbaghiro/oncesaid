@@ -3,7 +3,7 @@ import type { Word } from "@oncesaid/core/words";
 import { dayKey } from "@oncesaid/core/year";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { database } from "./database.ts";
+import { database, writeTransaction } from "./database.ts";
 import { newId } from "./ids.ts";
 import { audioPath, deleteEntryFiles, peaksPath } from "./journal-files.ts";
 
@@ -192,6 +192,7 @@ const PATCH_COLUMNS: Record<keyof EntryPatch, string> = {
     transcript: "transcript",
 };
 
+/** Writes to a live entry. A deleted entry is left as its tombstone, so late writes can't refill it. */
 export async function updateEntry(id: string, patch: EntryPatch): Promise<void> {
     const keys = (Object.keys(patch) as (keyof EntryPatch)[]).filter(
         (key) => patch[key] !== undefined,
@@ -204,7 +205,7 @@ export async function updateEntry(id: string, patch: EntryPatch): Promise<void> 
     const db = await database();
     await db.runAsync(
         `UPDATE entries SET ${keys.map((key) => `${PATCH_COLUMNS[key]} = ?`).join(", ")},
-         updated_at = ? WHERE id = ?`,
+         updated_at = ? WHERE id = ? AND deleted_at IS NULL`,
         ...values,
         Date.now(),
         id,
@@ -257,13 +258,17 @@ export async function unfinishedEntries(): Promise<EntrySummary[]> {
 }
 
 /**
- * Deletes an entry: its audio and derived search rows go, and the row stays as a tombstone with
- * `deleted_at` so a later sync knows it was deleted. Kept moments of it are deleted the same way.
+ * Deletes an entry: its audio, words and derived search rows go, and the row stays as a
+ * tombstone with `deleted_at` so a later sync knows it was deleted. Kept moments of it are
+ * tombstoned the same way, without their quoted text.
  */
 export async function deleteEntry(id: string): Promise<void> {
-    const db = await database();
     const now = Date.now();
-    await db.withExclusiveTransactionAsync(async (txn) => {
+    await writeTransaction(async (txn) => {
+        await txn.runAsync(
+            "DELETE FROM embeddings WHERE moment_id IN (SELECT id FROM moments WHERE entry_id = ?)",
+            id,
+        );
         await txn.runAsync("DELETE FROM moments WHERE entry_id = ?", id);
         await txn.runAsync(
             `UPDATE entries SET deleted_at = ?, updated_at = ?, words = '[]', transcript = ''
@@ -273,7 +278,8 @@ export async function deleteEntry(id: string): Promise<void> {
             id,
         );
         await txn.runAsync(
-            "UPDATE kept_moments SET deleted_at = ?, updated_at = ? WHERE entry_id = ? AND deleted_at IS NULL",
+            `UPDATE kept_moments SET deleted_at = coalesce(deleted_at, ?), updated_at = ?, text = ''
+             WHERE entry_id = ?`,
             now,
             now,
             id,
@@ -293,8 +299,7 @@ export async function discardEntry(id: string): Promise<void> {
 
 /** Every entry, kept moment, search row and file. Settings are cleared by the caller. */
 export async function clearJournal(): Promise<void> {
-    const db = await database();
-    await db.withExclusiveTransactionAsync(async (txn) => {
+    await writeTransaction(async (txn) => {
         await txn.execAsync(
             "DELETE FROM kept_moments; DELETE FROM embeddings; DELETE FROM moments; DELETE FROM entries;",
         );
@@ -356,11 +361,12 @@ export async function keepMoment(moment: {
     return kept;
 }
 
+/** Tombstones a kept moment and drops its quoted text. */
 export async function unkeepMoment(id: string): Promise<void> {
     const db = await database();
     const now = Date.now();
     await db.runAsync(
-        "UPDATE kept_moments SET deleted_at = ?, updated_at = ? WHERE id = ?",
+        "UPDATE kept_moments SET deleted_at = ?, updated_at = ?, text = '' WHERE id = ?",
         now,
         now,
         id,

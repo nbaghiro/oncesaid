@@ -22,6 +22,7 @@ import {
 import { deleteAllEntryFiles } from "./journal-files.ts";
 import { ModuleChecks, saveReport } from "./module-checks.tsx";
 import { FONT, PAPER } from "./paper.ts";
+import { stopIfPlaying } from "./player.ts";
 import { purchases } from "./purchase.ts";
 import { resetStubPurchases } from "./purchase-stub.ts";
 import { clearSettings, setSetting, useSetting, type DevAccess } from "./settings.ts";
@@ -124,6 +125,7 @@ async function runAction(
         case "reindex":
             return { embedded: await reindex() };
         case "delete":
+            stopIfPlaying(params.id ?? "");
             await deleteEntry(params.id ?? "");
             return { deleted: params.id, entries: await entriesReport() };
         case "keep": {

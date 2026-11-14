@@ -3,13 +3,13 @@ import { toBytes } from "@oncesaid/core/vectors";
 import { joinWords, type Word } from "@oncesaid/core/words";
 
 import { Embedder } from "../modules/embed/embed.ts";
-import { recordErrorMessage } from "../modules/record/record.ts";
+import { Recorder, recordErrorMessage } from "../modules/record/record.ts";
 import { Transcriber, type Transcript } from "../modules/transcribe/transcribe.ts";
 import { embedderFor, invalidateAskIndex } from "./ask-index.ts";
-import { database } from "./database.ts";
+import { database, writeTransaction } from "./database.ts";
 import { newId } from "./ids.ts";
 import { getEntry, journalChanged, updateEntry, type Entry } from "./journal.ts";
-import { absolute, journalFile } from "./journal-files.ts";
+import { absolute, journalFile, manifestSeconds } from "./journal-files.ts";
 
 /**
  * Turns a finished recording into searchable moments: words, then moments and their search rows,
@@ -82,14 +82,28 @@ async function transcribe(entry: Entry, options: IngestOptions): Promise<Entry |
         status: words.length > 0 ? "indexing" : "ready",
         statusDetail: detail,
     });
-    return getEntry(entry.id);
+    return liveEntry(entry.id);
+}
+
+/** The entry, or null once it has been deleted, so an ingest stops at the next step. */
+async function liveEntry(id: string): Promise<Entry | null> {
+    const entry = await getEntry(id);
+    return entry === null || entry.deletedAt !== null ? null : entry;
 }
 
 async function index(entry: Entry): Promise<void> {
     const found = moments(entry.words);
-    const db = await database();
     const now = Date.now();
-    await db.withExclusiveTransactionAsync(async (txn) => {
+    await writeTransaction(async (txn) => {
+        const live = await txn.getFirstAsync(
+            "SELECT 1 FROM entries WHERE id = ? AND deleted_at IS NULL",
+            entry.id,
+        );
+        if (live === null) return;
+        await txn.runAsync(
+            "DELETE FROM embeddings WHERE moment_id IN (SELECT id FROM moments WHERE entry_id = ?)",
+            entry.id,
+        );
         await txn.runAsync("DELETE FROM moments WHERE entry_id = ?", entry.id);
         for (const [position, moment] of found.entries()) {
             await txn.runAsync(
@@ -145,20 +159,23 @@ export async function embedMissing(entryId?: string): Promise<number> {
                 batch.map((item) => item.text),
                 locale,
             );
-            await db.withExclusiveTransactionAsync(async (txn) => {
+            await writeTransaction(async (txn) => {
                 for (const [offset, item] of batch.entries()) {
                     const vector = result.vectors.subarray(
                         offset * result.dimension,
                         (offset + 1) * result.dimension,
                     );
+                    // The moment may have gone while the batch was embedding.
                     await txn.runAsync(
-                        `INSERT INTO embeddings (moment_id, model, dimension, vector) VALUES (?, ?, ?, ?)
+                        `INSERT INTO embeddings (moment_id, model, dimension, vector)
+                         SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM moments WHERE id = ?)
                          ON CONFLICT (moment_id) DO UPDATE SET model = excluded.model,
                          dimension = excluded.dimension, vector = excluded.vector`,
                         item.id,
                         result.model,
                         result.dimension,
                         toBytes(vector),
+                        item.id,
                     );
                 }
             });
@@ -179,20 +196,23 @@ function enqueue<T>(job: () => Promise<T>): Promise<T> {
 }
 
 async function ingestNow(entryId: string, options: IngestOptions): Promise<void> {
-    let entry = await getEntry(entryId);
-    if (entry === null || entry.deletedAt !== null) return;
+    let entry = await liveEntry(entryId);
+    if (entry === null) return;
     try {
         if (entry.status === "recording") {
+            if (Recorder.getStatus().entryId === entryId) return;
             const exists = journalFile(entry.audioPath).exists;
             if (!exists) {
                 await updateEntry(entryId, {
                     status: "failed",
-                    statusDetail: "The recording couldn't be finished.",
+                    statusDetail: "This recording couldn't be saved.",
                 });
                 return;
             }
-            await updateEntry(entryId, { status: "transcribing" });
-            entry = { ...entry, status: "transcribing" };
+            // The app can stop after the audio is joined but before the length is written.
+            const duration = entry.duration > 0 ? entry.duration : await manifestSeconds(entryId);
+            await updateEntry(entryId, { status: "transcribing", duration });
+            entry = { ...entry, status: "transcribing", duration };
         }
         if (entry.status === "transcribing") {
             entry = await transcribe(entry, options);
@@ -200,6 +220,7 @@ async function ingestNow(entryId: string, options: IngestOptions): Promise<void>
         }
         if (entry.status === "indexing") {
             await index(entry);
+            if ((await liveEntry(entryId)) === null) return;
             await embedMissing(entry.id);
             await updateEntry(entryId, { status: "ready" });
         }
@@ -220,8 +241,7 @@ export function ingest(entryId: string, options: IngestOptions = {}): Promise<vo
  */
 export function retranscribe(entryId: string): Promise<void> {
     return enqueue(async () => {
-        const entry = await getEntry(entryId);
-        if (entry === null || entry.deletedAt !== null) return;
+        if ((await liveEntry(entryId)) === null) return;
         await updateEntry(entryId, { status: "transcribing", statusDetail: null });
         await ingestNow(entryId, {});
     });

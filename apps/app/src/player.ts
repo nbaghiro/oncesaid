@@ -147,6 +147,13 @@ export async function seek(
     await audio.seekTo(time);
 }
 
+/** Stops and forgets the player when it holds this entry, before the entry's audio is deleted. */
+export function stopIfPlaying(entryId: string): void {
+    if (state.entryId !== entryId) return;
+    player?.pause();
+    set(IDLE);
+}
+
 export function playbackState(): Playback {
     return state;
 }
