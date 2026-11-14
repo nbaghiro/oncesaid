@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Voice lines</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap"
+        />
+        <style>
+            :root {
+                --paper: #fbfaf6;
+                --grid: #dbe3ea;
+                --ink: #23262d;
+                --soft: #5d6370;
+                --faint: #9aa1ad;
+                --signal: #c43d22;
+                --wash: #fbe3dc;
+                --hand: "Kalam", cursive;
+                --text: "Schibsted Grotesk", system-ui, sans-serif;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--paper);
+                background-image:
+                    linear-gradient(var(--grid) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+                background-size: 20px 20px;
+                color: var(--ink);
+                font: 400 14px/1.45 var(--text);
+                padding: 28px 16px 60px;
+            }
+            header {
+                max-width: 1280px;
+                margin: 0 auto 18px;
+            }
+            h1 {
+                font: 700 34px/1.1 var(--hand);
+                margin: 0 0 6px;
+            }
+            header p {
+                color: var(--soft);
+                max-width: 760px;
+                margin: 4px 0;
+            }
+            .switch {
+                display: flex;
+                gap: 8px;
+                margin-top: 12px;
+                flex-wrap: wrap;
+            }
+            .switch button {
+                font: 600 13px var(--text);
+                border: 1.5px solid var(--ink);
+                border-radius: 999px;
+                background: var(--paper);
+                padding: 6px 14px;
+                cursor: pointer;
+            }
+            .switch button[aria-pressed="true"] {
+                background: var(--ink);
+                color: var(--paper);
+            }
+            main {
+                max-width: 1280px;
+                margin: 0 auto;
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(392px, 1fr));
+                gap: 20px;
+            }
+            .option {
+                background: var(--paper);
+                border: 1.5px solid var(--ink);
+                border-radius: 14px;
+                padding: 16px 18px 18px;
+            }
+            .option.pick {
+                box-shadow: 5px 5px 0 var(--ink);
+            }
+            .option h2 {
+                font: 700 15px var(--text);
+                margin: 0;
+                display: flex;
+                gap: 8px;
+                align-items: baseline;
+            }
+            .tag {
+                font: 600 11px var(--text);
+                color: var(--signal);
+                border: 1.5px solid var(--signal);
+                border-radius: 999px;
+                padding: 1px 8px;
+            }
+            .option > p {
+                color: var(--soft);
+                margin: 4px 0 12px;
+                font-size: 13px;
+            }
+            .label {
+                font: 500 11px var(--text);
+                color: var(--faint);
+                margin: 12px 0 3px;
+                display: flex;
+                justify-content: space-between;
+            }
+            .said {
+                font: 400 15px/1.35 var(--hand);
+                margin: 0 0 4px;
+            }
+            .card {
+                border: 1.5px solid var(--ink);
+                border-radius: 14px;
+                padding: 8px 10px 10px;
+                width: 352px;
+            }
+            .share {
+                border: 1.5px solid var(--ink);
+                border-radius: 14px;
+                padding: 12px 18px 10px;
+                width: 348px;
+                box-shadow: 5px 5px 0 var(--ink);
+                background: var(--paper);
+            }
+            .share .said {
+                font-weight: 700;
+                font-size: 16px;
+            }
+            .sig {
+                display: flex;
+                justify-content: space-between;
+                font: 500 11px var(--text);
+                color: var(--soft);
+                margin-top: 4px;
+            }
+            svg {
+                display: block;
+                overflow: visible;
+            }
+            mark {
+                background: var(--wash);
+                box-shadow: inset 0 -2px 0 var(--signal);
+                color: inherit;
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>Voice lines</h1>
+            <p>
+                Each card draws the same peaks at the sizes the app uses: a Days row (356 by 18), a
+                long entry in a Days row, an Ask card (332 by 14), a playing moment (356 by 46) and
+                the share card (312 by 30). The peaks come from <code>say</code> audio, metered
+                exactly as the recorder does: the loudest sample in each 20 ms, from -50 dBFS to 0
+                dBFS onto one byte.
+            </p>
+            <p>
+                "Room" adds steady noise at about -52 dBFS and lowers the voice by 4 dB, which is
+                closer to a phone in a quiet room than the digital silence of synthetic speech.
+            </p>
+            <div class="switch" id="source">
+                <button data-source="clean" aria-pressed="true">Clean say audio</button>
+                <button data-source="room" aria-pressed="false">Room noise</button>
+            </div>
+        </header>
+        <main id="options"></main>
+        <script src="voice-lines/samples.js"></script>
+        <script>
+            const INK = "#23262d";
+            const FAINT = "#9aa1ad";
+            const RED = "#c43d22";
+
+            // Stored bytes are 0..1 on a dB scale from -50 to 0 dBFS. Back to linear amplitude.
+            const linear = (v) => (v > 0 ? 10 ** (2.5 * (v - 1)) : 0);
+
+            // The app today: mean per stretch on the dB scale, scaled by the loudest, squared.
+            function todayHeights(peaks, count) {
+                const means = [];
+                for (let i = 0; i < count; i++) {
+                    const from = Math.floor((i * peaks.length) / count);
+                    const to = Math.max(from + 1, Math.floor(((i + 1) * peaks.length) / count));
+                    let sum = 0;
+                    let n = 0;
+                    for (let p = from; p < to && p < peaks.length; p++) {
+                        sum += peaks[p];
+                        n++;
+                    }
+                    means.push(n ? sum / n : 0);
+                }
+                const top = Math.max(0.5, ...means);
+                return means.map((m) => (m > 0 ? Math.max(0.06, Math.min(1, m / top) ** 2) : 0));
+            }
+
+            // Proposed: each stretch's average loudness in linear amplitude, a gate just above
+            // the room's own floor so pauses go flat, scaled to a robust reference (1.8 times the
+            // mean of the voiced stretches, as Telegram does) so one loud word can't flatten the
+            // rest. Linear, so the dips between syllables stay deep.
+            function voiceHeights(peaks, count) {
+                if (count <= 0) return [];
+                if (peaks.length === 0) return new Array(count).fill(0);
+                const lin = peaks.map(linear);
+                const sorted = lin.filter((v) => v > 0).sort((a, b) => a - b);
+                if (sorted.length === 0) return new Array(count).fill(0);
+                const q = (at) =>
+                    sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * at))];
+                const gate = Math.max(10 ** (-44 / 20), Math.min(q(0.1) * 2.5, q(0.9) * 0.05));
+                const level = [];
+                for (let i = 0; i < count; i++) {
+                    const from = Math.floor((i * lin.length) / count);
+                    const to = Math.max(from + 1, Math.floor(((i + 1) * lin.length) / count));
+                    let sum = 0;
+                    let n = 0;
+                    for (let p = from; p < to && p < lin.length; p++) {
+                        sum += lin[p];
+                        n++;
+                    }
+                    level.push(n ? sum / n : 0);
+                }
+                const voiced = level.filter((v) => v > gate);
+                if (voiced.length === 0) return new Array(count).fill(0);
+                const mean = voiced.reduce((a, b) => a + b, 0) / voiced.length;
+                const ref = Math.max(gate * 4, Math.min(Math.max(...voiced), mean * 1.8));
+                return level.map((v) =>
+                    v <= gate ? 0 : Math.max(0.1, Math.min(1, (v - gate) / (ref - gate))),
+                );
+            }
+
+            function pointsFor(width, spacing) {
+                return Math.max(2, Math.round(width / spacing) + 1);
+            }
+
+            // A zigzag through the heights, above and below the centre line.
+            function zigzag(h, width, height) {
+                const mid = height / 2;
+                const reach = Math.max(0, mid - 1.5);
+                const step = width / (h.length - 1);
+                return h
+                    .map((v, i) => {
+                        const y = mid + (i % 2 ? 1 : -1) * v * reach;
+                        return `${i ? "L" : "M"}${(i * step).toFixed(1)} ${y.toFixed(1)}`;
+                    })
+                    .join(" ");
+            }
+
+            // The same zigzag with rounded turns: a quadratic through each midpoint.
+            function smoothZigzag(h, width, height) {
+                const mid = height / 2;
+                const reach = Math.max(0, mid - 1.5);
+                const step = width / (h.length - 1);
+                const pts = h.map((v, i) => [i * step, mid + (i % 2 ? 1 : -1) * v * reach]);
+                let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+                for (let i = 1; i < pts.length - 1; i++) {
+                    const mx = (pts[i][0] + pts[i + 1][0]) / 2;
+                    const my = (pts[i][1] + pts[i + 1][1]) / 2;
+                    d += ` Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+                }
+                const last = pts[pts.length - 1];
+                return d + ` L${last[0].toFixed(1)} ${last[1].toFixed(1)}`;
+            }
+
+            // Turn spacing follows loudness: tight turns in a word, wide ones as it fades, and a
+            // straight run through a pause. Works on a fine envelope sampled every pixel.
+            function densityLine(h, width, height) {
+                const mid = height / 2;
+                const reach = Math.max(0, mid - 1.5);
+                const at = (x) =>
+                    h[Math.min(h.length - 1, Math.round((x / width) * (h.length - 1)))];
+                let x = 0;
+                let side = -1;
+                let d = `M0 ${mid}`;
+                let flat = true;
+                while (x < width) {
+                    const v = at(x);
+                    if (v === 0) {
+                        x = Math.min(width, x + 1);
+                        if (!flat) d += ` L${x.toFixed(1)} ${mid}`;
+                        flat = true;
+                        continue;
+                    }
+                    if (flat) d += ` L${x.toFixed(1)} ${mid}`;
+                    flat = false;
+                    x = Math.min(width, x + 2 + 4 * (1 - v));
+                    d += ` L${x.toFixed(1)} ${(mid + side * at(x) * reach).toFixed(1)}`;
+                    side = -side;
+                }
+                return d + ` L${width} ${mid}`;
+            }
+
+            const svgns = "http://www.w3.org/2000/svg";
+            function svg(width, height) {
+                const el = document.createElementNS(svgns, "svg");
+                el.setAttribute("width", width);
+                el.setAttribute("height", height);
+                el.setAttribute("viewBox", `0 0 ${width} ${height}`);
+                return el;
+            }
+            function path(el, d, stroke, w, extra = {}) {
+                const p = document.createElementNS(svgns, "path");
+                p.setAttribute("d", d);
+                p.setAttribute("fill", extra.fill ?? "none");
+                p.setAttribute("stroke", stroke);
+                p.setAttribute("stroke-width", w);
+                p.setAttribute("stroke-linejoin", "round");
+                p.setAttribute("stroke-linecap", "round");
+                if (extra.clip) p.setAttribute("clip-path", `url(#${extra.clip})`);
+                el.appendChild(p);
+            }
+            let clipId = 0;
+            function clipRect(el, x, width, height) {
+                const id = `c${clipId++}`;
+                const c = document.createElementNS(svgns, "clipPath");
+                c.setAttribute("id", id);
+                const r = document.createElementNS(svgns, "rect");
+                r.setAttribute("x", x);
+                r.setAttribute("y", -4);
+                r.setAttribute("width", Math.max(0, width));
+                r.setAttribute("height", height + 8);
+                c.appendChild(r);
+                el.appendChild(c);
+                return id;
+            }
+
+            // Draws a path-based style with the played part in red, split at the exact x.
+            function penStyle(build, spacing, heights) {
+                return (peaks, width, height, played, base) => {
+                    const h = heights(peaks, pointsFor(width, spacing));
+                    const d = build(h, width, height);
+                    const el = svg(width, height);
+                    const cut = width * played;
+                    if (played < 1) {
+                        path(el, d, base, 1.4, { clip: clipRect(el, cut, width - cut, height) });
+                    }
+                    if (played > 0) {
+                        path(el, d, RED, 1.6, { clip: clipRect(el, 0, cut, height) });
+                    }
+                    return el;
+                };
+            }
+
+            function barsStyle(peaks, width, height, played, base) {
+                const bar = 2;
+                const gap = 2;
+                const count = Math.floor((width + gap) / (bar + gap));
+                const h = voiceHeights(peaks, count);
+                const el = svg(width, height);
+                const mid = height / 2;
+                h.forEach((v, i) => {
+                    const x = i * (bar + gap) + bar / 2;
+                    const half = Math.max(0, v * (mid - 1) - bar / 2);
+                    const color = x <= width * played ? RED : base;
+                    path(el, `M${x} ${mid - half} L${x} ${mid + half}`, color, bar);
+                });
+                return el;
+            }
+
+            function envelopeStyle(peaks, width, height, played, base) {
+                const count = pointsFor(width, 2);
+                const h = voiceHeights(peaks, count);
+                const mid = height / 2;
+                const reach = mid - 1;
+                const step = width / (count - 1);
+                const top = h.map(
+                    (v, i) => `${(i * step).toFixed(1)} ${(mid - v * reach).toFixed(1)}`,
+                );
+                const bottom = h
+                    .map((v, i) => `${(i * step).toFixed(1)} ${(mid + v * reach).toFixed(1)}`)
+                    .reverse();
+                const d = `M${top.join(" L")} L${bottom.join(" L")} Z`;
+                const el = svg(width, height);
+                const cut = width * played;
+                if (played < 1) {
+                    path(el, d, base, 1, {
+                        fill: base === INK ? "#23262d22" : "#9aa1ad33",
+                        clip: clipRect(el, cut, width - cut, height),
+                    });
+                }
+                if (played > 0) {
+                    path(el, d, RED, 1, { fill: "#c43d2233", clip: clipRect(el, 0, cut, height) });
+                }
+                return el;
+            }
+
+            const OPTIONS = [
+                {
+                    name: "Today",
+                    note: "Mean per stretch on the dB scale, 56 to 60 points, every point alternating. Speech sits near the top of a -50 dB scale, so every stretch looks alike.",
+                    draw: penStyle(zigzag, 6, todayHeights),
+                },
+                {
+                    name: "A. Pen line on the real envelope",
+                    pick: true,
+                    note: "The same single pen stroke, with a turn every 2.5 points set by the width. Each turn is its stretch's average loudness in linear amplitude, gated just above the room's floor, so a pause is a straight run along the centre, syllables dip and words form clusters.",
+                    draw: penStyle(zigzag, 2.5, voiceHeights),
+                },
+                {
+                    name: "B. Pen scribble",
+                    note: "A turn every 1.6 points, so the stroke fills the envelope like shading with a pen. Reads as a waveform from a distance, busier up close.",
+                    draw: penStyle(zigzag, 1.6, voiceHeights),
+                },
+                {
+                    name: "C. Rounded pen line",
+                    note: "Option A with rounded turns. Softer and more handwritten, but small syllables blur into a ripple.",
+                    draw: penStyle(smoothZigzag, 3.5, voiceHeights),
+                },
+                {
+                    name: "D. Pen line with loudness-led spacing",
+                    note: "Turns are tight inside a loud syllable and spread out as it fades, and pauses are straight. The rhythm shows, the heights matter less.",
+                    draw: penStyle(densityLine, 1, voiceHeights),
+                },
+                {
+                    name: "E. Mirrored bars in ink",
+                    note: "Voice Memos and Telegram: 2 point bars with 2 point gaps and round caps, a dot in pauses. Clear, and the most familiar, but it's the face every voice app has.",
+                    draw: barsStyle,
+                },
+                {
+                    name: "F. Filled envelope",
+                    note: "A mirrored outline with a light ink fill, like Descript or a podcast editor. Strong at 46 points, a blob at 14.",
+                    draw: envelopeStyle,
+                },
+            ];
+
+            let source = "clean";
+            const byName = (name) => SAMPLES.find((s) => s.name === name);
+            const values = (sample) => sample[source].map((b) => b / 255);
+            const between = (peaks, start, end) =>
+                peaks.slice(Math.floor(start * 50), Math.ceil(end * 50));
+            const seconds = (sample) => Math.round(values(sample).length / 50);
+
+            function render() {
+                const main = document.getElementById("options");
+                main.textContent = "";
+                const garden = byName("garden");
+                const lake = byName("lake");
+                const sister = byName("sister");
+                const studio = byName("studio");
+                const long = SAMPLES.flatMap((s) => values(s));
+                for (const option of OPTIONS) {
+                    const box = document.createElement("section");
+                    box.className = option.pick ? "option pick" : "option";
+                    box.innerHTML = `<h2>${option.name}${option.pick ? '<span class="tag">Recommended</span>' : ""}</h2><p>${option.note}</p>`;
+                    const add = (html, el) => {
+                        const wrap = document.createElement("div");
+                        wrap.innerHTML = html;
+                        wrap.appendChild(el);
+                        return wrap;
+                    };
+                    box.appendChild(
+                        add(
+                            `<div class="label"><span>Days row</span><span>${seconds(garden)} sec</span></div><p class="said">Mum called about the garden again.</p>`,
+                            option.draw(values(garden), 356, 18, 0, FAINT),
+                        ),
+                    );
+                    box.appendChild(
+                        add(
+                            `<div class="label"><span>Days row, a long entry</span><span>${Math.round(long.length / 50)} sec</span></div>`,
+                            option.draw(long, 356, 18, 0, FAINT),
+                        ),
+                    );
+                    const card = document.createElement("div");
+                    card.className = "card";
+                    card.innerHTML =
+                        '<div class="label" style="margin-top:0"><span>Thu Nov 5 · 0:03 into the entry</span></div><p class="said">Cold, but the light on the <mark>water</mark> was ridiculous.</p>';
+                    card.appendChild(option.draw(between(values(lake), 3, 11), 330, 14, 0, FAINT));
+                    box.appendChild(add('<div class="label"><span>Ask card</span></div>', card));
+                    box.appendChild(
+                        add(
+                            '<div class="label"><span>Playing moment, 45 percent played</span></div>',
+                            option.draw(values(sister), 356, 46, 0.45, FAINT),
+                        ),
+                    );
+                    const share = document.createElement("div");
+                    share.className = "share";
+                    share.innerHTML =
+                        '<div class="label" style="margin-top:0"><span>October 22</span></div><p class="said">“I’m tired, but the new logo finally looks right.”</p>';
+                    share.appendChild(
+                        option.draw(between(values(studio), 5, 12), 312, 30, 1, FAINT),
+                    );
+                    share.insertAdjacentHTML(
+                        "beforeend",
+                        '<div class="sig"><span>0:07 clip with captions</span><span>Oncesaid</span></div>',
+                    );
+                    box.appendChild(add('<div class="label"><span>Share card</span></div>', share));
+                    main.appendChild(box);
+                }
+            }
+
+            document.getElementById("source").addEventListener("click", (event) => {
+                const button = event.target.closest("button");
+                if (!button) return;
+                source = button.dataset.source;
+                for (const b of document.querySelectorAll("#source button")) {
+                    b.setAttribute("aria-pressed", String(b === button));
+                }
+                render();
+            });
+            render();
+        </script>
+    </body>
+</html>
