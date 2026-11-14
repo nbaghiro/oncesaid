@@ -15,6 +15,9 @@ type InkButtonProps = {
     style?: StyleProp<ViewStyle>;
 };
 
+/** A ghost pill is drawn about 31 pt tall; this brings its touch area to 44 pt. */
+const GHOST_SLOP = { top: 7, bottom: 7, left: 4, right: 4 } as const;
+
 export function InkButton({
     label,
     testID,
@@ -34,6 +37,7 @@ export function InkButton({
             accessibilityState={{ disabled }}
             disabled={disabled}
             onPress={onPress}
+            {...(solid ? {} : { hitSlop: GHOST_SLOP })}
             style={({ pressed }) => [
                 solid ? styles.solid : styles.ghost,
                 pressed && styles.pressed,
