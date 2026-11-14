@@ -84,11 +84,15 @@ function band(b: Band, r: () => number, small: boolean, margins: Margins): strin
         for (const left of [b.i % 2 === 0, b.i % 2 !== 0]) {
             for (const [lane, at] of lanes.entries()) {
                 const key = `${left ? "left" : "right"}${lane}`;
-                // Up to three notes a lane (two when there are many lanes), anywhere along the band, placed top to bottom.
-                const ys = (count >= 3 ? [r(), r()] : [r(), r(), r()])
-                    .map((t) => b.y + b.h * (0.05 + 0.9 * t))
-                    .sort((a, c) => a - c);
+                // The same number of notes in every lane on both sides, so the margins balance:
+                // try a few heights along the band, top to bottom, until the lane has its share.
+                const want = count >= 3 ? 2 - (lane % 2) : 2;
+                const ys = Array.from({ length: 10 }, () => b.y + b.h * (0.04 + 0.92 * r())).sort(
+                    (a, c) => a - c,
+                );
+                let placed = 0;
                 for (const y of ys) {
+                    if (placed >= want) break;
                     const text = NOTES[n++ % NOTES.length] ?? "";
                     const size = 19 + r() * 10;
                     // Written up the margin, a note is about half its font size wide per letter.
@@ -99,6 +103,7 @@ function band(b: Band, r: () => number, small: boolean, margins: Margins): strin
                     const x = left ? inset : b.w - inset;
                     if (!clear(x, y, half, size)) continue;
                     margins[key] = y + half;
+                    placed += 1;
                     const turn = left ? -90 + (r() - 0.5) * 5 : 90 + (r() - 0.5) * 5;
                     const ink = 0.12 + r() * 0.06;
                     out += `<text x="${fixed(x)}" y="${fixed(y)}" text-anchor="middle" font-family="Kalam, cursive" font-size="${fixed(size)}" fill="${INK}" fill-opacity="${ink.toFixed(3)}" transform="rotate(${fixed(turn)} ${fixed(x)} ${fixed(y)})">${text}</text>`;
