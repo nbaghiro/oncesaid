@@ -1,0 +1,18 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.54000000000000004, "start": 0, "text": "Later," },
+        { "end": 0.78000000000000003, "start": 0.54000000000000004, "text": "A" },
+        { "end": 1.02, "start": 0.78000000000000003, "text": "to" },
+        { "end": 1.2, "start": 1.02, "text": "read" },
+        { "end": 1.3200000000000001, "start": 1.2, "text": "me" },
+        { "end": 1.5, "start": 1.3200000000000001, "text": "a" },
+        { "end": 1.6200000000000001, "start": 1.5, "text": "whole" },
+        { "end": 2.04, "start": 1.6200000000000001, "text": "chapter" },
+        { "end": 2.2799999999999998, "start": 2.04, "text": "tonight" },
+        { "end": 2.5800000000000001, "start": 2.2799999999999998, "text": "without" },
+        { "end": 2.8799999999999999, "start": 2.5800000000000001, "text": "any" },
+        { "end": 3.383, "start": 2.8799999999999999, "text": "help." }
+    ]
+}

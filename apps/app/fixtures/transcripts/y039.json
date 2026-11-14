@@ -1,0 +1,17 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.35999999999999999, "start": 0, "text": "Easter" },
+        { "end": 1.02, "start": 0.35999999999999999, "text": "weekend," },
+        { "end": 1.5, "start": 1.02, "text": "Ada" },
+        { "end": 1.74, "start": 1.5, "text": "found" },
+        { "end": 1.98, "start": 1.74, "text": "every" },
+        { "end": 2.2200000000000002, "start": 1.98, "text": "chocolate" },
+        { "end": 2.6400000000000001, "start": 2.2200000000000002, "text": "egg" },
+        { "end": 2.8799999999999999, "start": 2.6400000000000001, "text": "in" },
+        { "end": 3.0600000000000001, "start": 2.8799999999999999, "text": "under" },
+        { "end": 3.2999999999999998, "start": 3.0600000000000001, "text": "10" },
+        { "end": 3.758, "start": 3.2999999999999998, "text": "minutes." }
+    ]
+}

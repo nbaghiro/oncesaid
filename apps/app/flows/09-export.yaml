@@ -17,7 +17,7 @@ name: 09-export
     id: "settings-export"
 - assertVisible:
     id: "export-screen"
-- assertVisible: "One zip file with the audio of all 16 entries.*"
+- assertVisible: "One zip file with the audio of all 137 entries.*"
 - takeScreenshot: export
 - tapOn:
     id: "export-start"

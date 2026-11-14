@@ -1,7 +1,7 @@
-import type { DayCell } from "@oncesaid/core/year";
-import { Pressable, StyleSheet, View } from "react-native";
+import type { DayCell, DayLevel } from "@oncesaid/core/year";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { PAPER } from "./paper.ts";
+import { PAPER, SCALE, TYPE } from "./paper.ts";
 
 type SquaresProps = {
     cells: readonly DayCell[];
@@ -11,7 +11,16 @@ type SquaresProps = {
     testID?: string;
 };
 
-/** Days as squares: filled ink for a day with an entry, today in red. */
+/** The ink at each level, as alpha on `PAPER.ink`: one entry is a light wash, four is full ink. */
+const FILL: Record<DayLevel, string | undefined> = {
+    0: undefined,
+    1: `${PAPER.ink}40`,
+    2: `${PAPER.ink}80`,
+    3: `${PAPER.ink}bf`,
+    4: PAPER.ink,
+};
+
+/** Days as squares, darker the more entries a day has, today in red. */
 export function Squares({
     cells,
     columns = 14,
@@ -42,7 +51,7 @@ export function Squares({
                                 key={cell.date}
                                 style={[
                                     styles.cell,
-                                    cell.hasEntry && styles.on,
+                                    { backgroundColor: FILL[cell.level] },
                                     cell.today && styles.today,
                                 ]}
                             />
@@ -51,6 +60,33 @@ export function Squares({
                 </View>
             ))}
         </Pressable>
+    );
+}
+
+const LEVELS: readonly DayLevel[] = [0, 1, 2, 3, 4];
+
+/** "Fewer" to "More" under the year, so the shades read as a count. */
+export function SquaresKey() {
+    return (
+        <View
+            style={styles.key}
+            accessible
+            accessibilityLabel="Darker squares are days with more entries."
+            testID="days-squares-key"
+        >
+            <Text maxFontSizeMultiplier={SCALE.label} style={TYPE.label}>
+                Fewer
+            </Text>
+            {LEVELS.map((level) => (
+                <View
+                    key={level}
+                    style={[styles.cell, styles.keyCell, { backgroundColor: FILL[level] }]}
+                />
+            ))}
+            <Text maxFontSizeMultiplier={SCALE.label} style={TYPE.label}>
+                More
+            </Text>
+        </View>
     );
 }
 
@@ -65,6 +101,13 @@ const styles = StyleSheet.create({
         borderRadius: 2,
     },
     empty: { flex: 1, aspectRatio: 1 },
-    on: { backgroundColor: PAPER.ink },
     today: { backgroundColor: PAPER.signal, borderColor: PAPER.signal },
+    key: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "flex-end",
+        gap: 4,
+        marginTop: 8,
+    },
+    keyCell: { flex: 0, width: 11, height: 11 },
 });

@@ -1,0 +1,15 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.41999999999999998, "start": 0, "text": "Late" },
+        { "end": 0.71999999999999997, "start": 0.41999999999999998, "text": "now," },
+        { "end": 1.02, "start": 0.71999999999999997, "text": "I" },
+        { "end": 1.2, "start": 1.02, "text": "should" },
+        { "end": 1.4399999999999999, "start": 1.2, "text": "stop" },
+        { "end": 1.98, "start": 1.4399999999999999, "text": "drinking" },
+        { "end": 2.1600000000000001, "start": 1.98, "text": "coffee" },
+        { "end": 2.52, "start": 2.1600000000000001, "text": "after" },
+        { "end": 3.1269999999999998, "start": 2.52, "text": "four." }
+    ]
+}

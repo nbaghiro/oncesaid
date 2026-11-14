@@ -1,0 +1,17 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.59999999999999998, "start": 0, "text": "Evening," },
+        { "end": 0.90000000000000002, "start": 0.59999999999999998, "text": "Sam" },
+        { "end": 1.2, "start": 0.90000000000000002, "text": "and" },
+        { "end": 1.3200000000000001, "start": 1.2, "text": "I" },
+        { "end": 1.74, "start": 1.3200000000000001, "text": "planned" },
+        { "end": 1.8600000000000001, "start": 1.74, "text": "the" },
+        { "end": 1.98, "start": 1.8600000000000001, "text": "whole" },
+        { "end": 2.2200000000000002, "start": 1.98, "text": "summer" },
+        { "end": 2.52, "start": 2.2200000000000002, "text": "on" },
+        { "end": 2.7000000000000002, "start": 2.52, "text": "one" },
+        { "end": 3.3170000000000002, "start": 2.7000000000000002, "text": "napkin." }
+    ]
+}

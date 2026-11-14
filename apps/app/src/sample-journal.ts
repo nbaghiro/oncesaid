@@ -1,7 +1,7 @@
 import { Asset } from "expo-asset";
 import { File } from "expo-file-system";
 
-import type { Transcript } from "../modules/transcribe/transcribe.ts";
+import { SAMPLE_FILES } from "../fixtures/sample-files.ts";
 import sample from "../fixtures/sample-journal.json";
 import { newId } from "./ids.ts";
 import { ingest } from "./ingest.ts";
@@ -13,90 +13,6 @@ import { entryDirectory } from "./journal-files.ts";
  * fixtures out. Copies each fixture's audio and peaks into a new entry and runs ingest, which tries
  * real transcription first and falls back to the stored transcript (`transcriber: "fixture"`).
  */
-
-type Fixture = {
-    audio: number;
-    peaks: number;
-    transcript: Omit<Transcript, "model"> & { model: string };
-};
-
-const FILES: Record<string, Fixture> = {
-    garden: {
-        audio: require("../fixtures/audio/garden.m4a"),
-        peaks: require("../fixtures/peaks/garden.bin"),
-        transcript: require("../fixtures/transcripts/garden.json"),
-    },
-    lake: {
-        audio: require("../fixtures/audio/lake.m4a"),
-        peaks: require("../fixtures/peaks/lake.bin"),
-        transcript: require("../fixtures/transcripts/lake.json"),
-    },
-    pancakes: {
-        audio: require("../fixtures/audio/pancakes.m4a"),
-        peaks: require("../fixtures/peaks/pancakes.bin"),
-        transcript: require("../fixtures/transcripts/pancakes.json"),
-    },
-    studio: {
-        audio: require("../fixtures/audio/studio.m4a"),
-        peaks: require("../fixtures/peaks/studio.bin"),
-        transcript: require("../fixtures/transcripts/studio.json"),
-    },
-    running: {
-        audio: require("../fixtures/audio/running.m4a"),
-        peaks: require("../fixtures/peaks/running.bin"),
-        transcript: require("../fixtures/transcripts/running.json"),
-    },
-    sister: {
-        audio: require("../fixtures/audio/sister.m4a"),
-        peaks: require("../fixtures/peaks/sister.bin"),
-        transcript: require("../fixtures/transcripts/sister.json"),
-    },
-    sleep: {
-        audio: require("../fixtures/audio/sleep.m4a"),
-        peaks: require("../fixtures/peaks/sleep.bin"),
-        transcript: require("../fixtures/transcripts/sleep.json"),
-    },
-    beans: {
-        audio: require("../fixtures/audio/beans.m4a"),
-        peaks: require("../fixtures/peaks/beans.bin"),
-        transcript: require("../fixtures/transcripts/beans.json"),
-    },
-    tomatoes: {
-        audio: require("../fixtures/audio/tomatoes.m4a"),
-        peaks: require("../fixtures/peaks/tomatoes.bin"),
-        transcript: require("../fixtures/transcripts/tomatoes.json"),
-    },
-    lisbon: {
-        audio: require("../fixtures/audio/lisbon.m4a"),
-        peaks: require("../fixtures/peaks/lisbon.bin"),
-        transcript: require("../fixtures/transcripts/lisbon.json"),
-    },
-    market: {
-        audio: require("../fixtures/audio/market.m4a"),
-        peaks: require("../fixtures/peaks/market.bin"),
-        transcript: require("../fixtures/transcripts/market.json"),
-    },
-    trail: {
-        audio: require("../fixtures/audio/trail.m4a"),
-        peaks: require("../fixtures/peaks/trail.bin"),
-        transcript: require("../fixtures/transcripts/trail.json"),
-    },
-    trains: {
-        audio: require("../fixtures/audio/trains.m4a"),
-        peaks: require("../fixtures/peaks/trains.bin"),
-        transcript: require("../fixtures/transcripts/trains.json"),
-    },
-    pitch: {
-        audio: require("../fixtures/audio/pitch.m4a"),
-        peaks: require("../fixtures/peaks/pitch.bin"),
-        transcript: require("../fixtures/transcripts/pitch.json"),
-    },
-    blackberries: {
-        audio: require("../fixtures/audio/blackberries.m4a"),
-        peaks: require("../fixtures/peaks/blackberries.bin"),
-        transcript: require("../fixtures/transcripts/blackberries.json"),
-    },
-};
 
 const DAY = 86_400_000;
 
@@ -120,7 +36,7 @@ export type SampleReport = { entryIds: string[] };
 export async function loadSampleJournal(onEntry?: (name: string) => void): Promise<SampleReport> {
     const entryIds: string[] = [];
     for (const item of sample.entries) {
-        const fixture = FILES[item.name];
+        const fixture = SAMPLE_FILES[item.name];
         if (fixture === undefined) continue;
         const createdAt = recordedAt(item.daysAgo, item.time);
         const id = newId(createdAt);

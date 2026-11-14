@@ -1,0 +1,18 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.47999999999999998, "start": 0, "text": "Rainy" },
+        { "end": 1.02, "start": 0.47999999999999998, "text": "weekend," },
+        { "end": 1.26, "start": 1.02, "text": "we" },
+        { "end": 1.5, "start": 1.26, "text": "built" },
+        { "end": 1.6799999999999999, "start": 1.5, "text": "a" },
+        { "end": 2.1000000000000001, "start": 1.6799999999999999, "text": "blanket" },
+        { "end": 2.2799999999999998, "start": 2.1000000000000001, "text": "fort" },
+        { "end": 2.5800000000000001, "start": 2.2799999999999998, "text": "and" },
+        { "end": 2.8799999999999999, "start": 2.5800000000000001, "text": "ate" },
+        { "end": 3, "start": 2.8799999999999999, "text": "dinner" },
+        { "end": 3.2999999999999998, "start": 3, "text": "inside" },
+        { "end": 3.6760000000000002, "start": 3.2999999999999998, "text": "it." }
+    ]
+}

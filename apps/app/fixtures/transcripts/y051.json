@@ -1,0 +1,17 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.23999999999999999, "start": 0, "text": "Hot" },
+        { "end": 0.71999999999999997, "start": 0.23999999999999999, "text": "day." },
+        { "end": 1.02, "start": 0.78000000000000003, "text": "We" },
+        { "end": 1.26, "start": 1.02, "text": "ate" },
+        { "end": 1.5, "start": 1.26, "text": "ice" },
+        { "end": 1.6799999999999999, "start": 1.5, "text": "cream" },
+        { "end": 1.9199999999999999, "start": 1.6799999999999999, "text": "for" },
+        { "end": 2.04, "start": 1.9199999999999999, "text": "dinner" },
+        { "end": 2.3399999999999999, "start": 2.04, "text": "and" },
+        { "end": 2.52, "start": 2.3399999999999999, "text": "nobody" },
+        { "end": 3.3279999999999998, "start": 2.52, "text": "complained." }
+    ]
+}

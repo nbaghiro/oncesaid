@@ -1,6 +1,6 @@
 import { firstLine } from "@oncesaid/core/transcript";
 import type { Word } from "@oncesaid/core/words";
-import { dayKey } from "@oncesaid/core/year";
+import { countByDay } from "@oncesaid/core/year";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { checkpoint, database, writeTransaction } from "./database.ts";
@@ -318,13 +318,16 @@ export async function entryStats(): Promise<{ count: number; firstAt: number | n
     return { count: row?.count ?? 0, firstAt: row?.first_at ?? null };
 }
 
-/** The local days ("2026-11-13") that have at least one entry. */
-export async function entryDays(timeZone?: string): Promise<Set<string>> {
+/** How many live entries each local day ("2026-11-13") has. */
+export async function entryCounts(timeZone?: string): Promise<Map<string, number>> {
     const db = await database();
     const rows = await db.getAllAsync<{ created_at: number }>(
         "SELECT created_at FROM entries WHERE deleted_at IS NULL",
     );
-    return new Set(rows.map((row) => dayKey(row.created_at, timeZone)));
+    return countByDay(
+        rows.map((row) => row.created_at),
+        timeZone,
+    );
 }
 
 export async function keepMoment(moment: {
@@ -456,8 +459,8 @@ export function useKeptMoment(
     );
 }
 
-export function useEntryDays(): Set<string> | undefined {
-    return useQuery(() => entryDays(), "days");
+export function useEntryCounts(): Map<string, number> | undefined {
+    return useQuery(() => entryCounts(), "days");
 }
 
 export function useEntryStats(): { count: number; firstAt: number | null } | undefined {

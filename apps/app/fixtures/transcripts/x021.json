@@ -1,0 +1,16 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.47999999999999998, "start": 0, "text": "couldn't" },
+        { "end": 0.71999999999999997, "start": 0.47999999999999998, "text": "resist" },
+        { "end": 1.02, "start": 0.71999999999999997, "text": "recording" },
+        { "end": 1.6200000000000001, "start": 1.02, "text": "this," },
+        { "end": 2.04, "start": 1.6200000000000001, "text": "Sam" },
+        { "end": 2.52, "start": 2.04, "text": "sang" },
+        { "end": 2.7000000000000002, "start": 2.52, "text": "the" },
+        { "end": 2.8199999999999998, "start": 2.7000000000000002, "text": "whole" },
+        { "end": 3.0600000000000001, "start": 2.8199999999999998, "text": "drive" },
+        { "end": 3.5619999999999998, "start": 3.0600000000000001, "text": "home." }
+    ]
+}

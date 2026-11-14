@@ -1,0 +1,12 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.35999999999999999, "start": 0, "text": "Short" },
+        { "end": 0.95999999999999996, "start": 0.35999999999999999, "text": "entry," },
+        { "end": 1.26, "start": 0.95999999999999996, "text": "long" },
+        { "end": 1.6799999999999999, "start": 1.26, "text": "day," },
+        { "end": 1.98, "start": 1.6799999999999999, "text": "early" },
+        { "end": 2.4359999999999999, "start": 1.98, "text": "night." }
+    ]
+}

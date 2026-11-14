@@ -1,17 +1,25 @@
 # Runs one development action by link and waits for its report. Pass LINK (the query string)
-# and EXPECT (text the report must contain).
+# and EXPECT (text the report must contain). The report's heading shows when the action ends; the
+# report itself can run below the fold, so it's scrolled to only after that.
 appId: app.oncesaid
 ---
 - openLink: "oncesaid:///dev?${LINK}"
 - extendedWaitUntil:
-    visible:
+    visible: "Last report"
+    timeout: 300000
+- scrollUntilVisible:
+    element:
       id: "dev-report"
-    timeout: 60000
+    visibilityPercentage: 10
 - copyTextFrom:
     id: "dev-report"
 - assertTrue:
     condition: ${maestro.copiedText.indexOf(EXPECT) >= 0}
     label: "The ${LINK} report contains ${EXPECT}"
+- scrollUntilVisible:
+    element:
+      id: "dev-close"
+    direction: UP
 - tapOn:
     id: "dev-close"
 - waitForAnimationToEnd

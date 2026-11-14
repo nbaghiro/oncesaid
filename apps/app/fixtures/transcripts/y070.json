@@ -1,0 +1,21 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.54000000000000004, "start": 0, "text": "Arrived" },
+        { "end": 0.66000000000000003, "start": 0.54000000000000004, "text": "at" },
+        { "end": 0.71999999999999997, "start": 0.66000000000000003, "text": "the" },
+        { "end": 1.2, "start": 0.71999999999999997, "text": "coast," },
+        { "end": 1.5600000000000001, "start": 1.2, "text": "the" },
+        { "end": 1.74, "start": 1.5600000000000001, "text": "town" },
+        { "end": 1.98, "start": 1.74, "text": "is" },
+        { "end": 2.2799999999999998, "start": 1.98, "text": "tiny" },
+        { "end": 2.46, "start": 2.2799999999999998, "text": "and" },
+        { "end": 2.5800000000000001, "start": 2.46, "text": "the" },
+        { "end": 3, "start": 2.5800000000000001, "text": "bakery" },
+        { "end": 3.4199999999999999, "start": 3, "text": "sells" },
+        { "end": 3.54, "start": 3.4199999999999999, "text": "out" },
+        { "end": 3.8999999999999999, "start": 3.54, "text": "by" },
+        { "end": 4.1879999999999997, "start": 3.8999999999999999, "text": "nine." }
+    ]
+}

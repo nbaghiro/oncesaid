@@ -1,0 +1,14 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.47999999999999998, "start": 0, "text": "Forgot" },
+        { "end": 1.02, "start": 0.47999999999999998, "text": "earlier," },
+        { "end": 1.3200000000000001, "start": 1.02, "text": "the" },
+        { "end": 1.5600000000000001, "start": 1.3200000000000001, "text": "studio" },
+        { "end": 2.1600000000000001, "start": 1.5600000000000001, "text": "heating" },
+        { "end": 2.3999999999999999, "start": 2.1600000000000001, "text": "is" },
+        { "end": 2.52, "start": 2.3999999999999999, "text": "finally" },
+        { "end": 3.2989999999999999, "start": 2.52, "text": "fixed." }
+    ]
+}

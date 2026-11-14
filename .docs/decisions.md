@@ -146,3 +146,19 @@ away and every turn was about the same height. Research and the options compared
 - The thresholds were tuned on synthetic speech with simulated room noise. Checking them on
   iPhone recordings in a few rooms is on the iPhone checklist.
 - The App Store and marketing screenshots show the old line and need capturing again.
+
+## 2026-11-14: the squares show how much was recorded
+
+The squares on Days said only whether a day had an entry. They now say how many, the way a GitHub
+contribution graph does, so a busy week reads differently from a quiet one.
+
+- An empty day keeps its ink outline. One entry is a light wash of the ink, then two, three, and
+  four or more step up to full ink. It's the one ink at four strengths, so no new colour comes in,
+  and today stays red.
+- Counting is by the phone's local day, in `packages/core` (`countByDay`, `dayLevel`), with tests
+  for each level and for entries either side of midnight.
+- The year view has a small "Fewer ... More" key under it. The ten-week view leaves it out to stay
+  quiet; tapping the squares opens the year with the key.
+- The development sample journal now covers January to yesterday, 136 entries with some days of
+  two to four, so the squares and the store screenshots show every shade. Its audio is about 6 MB,
+  in development builds only.

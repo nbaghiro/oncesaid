@@ -28,7 +28,7 @@ name: 03-record
 - takeScreenshot: record
 - tapOn:
     id: "tab-days"
-- assertVisible: "16 entries since .*"
+- assertVisible: "137 entries since .*"
 - assertVisible:
     id: "days-entry-0"
     text: ".*, [0-9]+ seconds\\..*"

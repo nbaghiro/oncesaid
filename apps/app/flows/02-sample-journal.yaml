@@ -30,4 +30,4 @@ name: 02-sample-journal
     visible:
       id: "days-entry-0"
     timeout: 15000
-- assertVisible: "15 entries since .*"
+- assertVisible: "136 entries since .*"

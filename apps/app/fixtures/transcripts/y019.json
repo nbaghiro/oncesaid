@@ -1,0 +1,16 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.47999999999999998, "start": 0, "text": "Tired" },
+        { "end": 0.90000000000000002, "start": 0.47999999999999998, "text": "today," },
+        { "end": 1.26, "start": 0.90000000000000002, "text": "too" },
+        { "end": 1.5, "start": 1.26, "text": "many" },
+        { "end": 1.74, "start": 1.5, "text": "meetings" },
+        { "end": 2.1000000000000001, "start": 1.74, "text": "and" },
+        { "end": 2.2799999999999998, "start": 2.1000000000000001, "text": "not" },
+        { "end": 2.46, "start": 2.2799999999999998, "text": "enough" },
+        { "end": 2.7599999999999998, "start": 2.46, "text": "real" },
+        { "end": 3.262, "start": 2.7599999999999998, "text": "work." }
+    ]
+}

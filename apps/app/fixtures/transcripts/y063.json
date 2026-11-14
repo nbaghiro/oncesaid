@@ -1,0 +1,18 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.47999999999999998, "start": 0, "text": "Finished" },
+        { "end": 0.59999999999999998, "start": 0.47999999999999998, "text": "the" },
+        { "end": 1.02, "start": 0.59999999999999998, "text": "lighthouse" },
+        { "end": 1.5, "start": 1.02, "text": "book," },
+        { "end": 1.8, "start": 1.5, "text": "the" },
+        { "end": 2.1000000000000001, "start": 1.8, "text": "ending" },
+        { "end": 2.2799999999999998, "start": 2.1000000000000001, "text": "was" },
+        { "end": 2.46, "start": 2.2799999999999998, "text": "perfect" },
+        { "end": 2.7599999999999998, "start": 2.46, "text": "and" },
+        { "end": 3, "start": 2.7599999999999998, "text": "a" },
+        { "end": 3.1200000000000001, "start": 3, "text": "bit" },
+        { "end": 3.5310000000000001, "start": 3.1200000000000001, "text": "sad." }
+    ]
+}

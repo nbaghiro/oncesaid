@@ -1,0 +1,18 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.66000000000000003, "start": 0, "text": "Thunderstorm" },
+        { "end": 0.90000000000000002, "start": 0.66000000000000003, "text": "in" },
+        { "end": 1.02, "start": 0.90000000000000002, "text": "the" },
+        { "end": 1.26, "start": 1.02, "text": "night," },
+        { "end": 1.8, "start": 1.26, "text": "Ada" },
+        { "end": 2.1600000000000001, "start": 1.8, "text": "climbed" },
+        { "end": 2.3399999999999999, "start": 2.1600000000000001, "text": "into" },
+        { "end": 2.46, "start": 2.3399999999999999, "text": "our" },
+        { "end": 2.6400000000000001, "start": 2.46, "text": "bed" },
+        { "end": 2.8799999999999999, "start": 2.6400000000000001, "text": "and" },
+        { "end": 3.1800000000000002, "start": 2.8799999999999999, "text": "stayed" },
+        { "end": 3.484, "start": 3.1800000000000002, "text": "there." }
+    ]
+}

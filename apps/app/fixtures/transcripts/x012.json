@@ -1,0 +1,16 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.41999999999999998, "start": 0, "text": "Later" },
+        { "end": 0.78000000000000003, "start": 0.41999999999999998, "text": "still," },
+        { "end": 1.26, "start": 0.78000000000000003, "text": "Ada" },
+        { "end": 1.5, "start": 1.26, "text": "asked" },
+        { "end": 1.8, "start": 1.5, "text": "why" },
+        { "end": 1.98, "start": 1.8, "text": "the" },
+        { "end": 2.1000000000000001, "start": 1.98, "text": "moon" },
+        { "end": 2.5800000000000001, "start": 2.1000000000000001, "text": "follows" },
+        { "end": 2.7599999999999998, "start": 2.5800000000000001, "text": "the" },
+        { "end": 3, "start": 2.7599999999999998, "text": "car." }
+    ]
+}

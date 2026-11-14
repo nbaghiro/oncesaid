@@ -22,3 +22,4 @@ xcrun swiftc -parse-as-library -target "$(uname -m)-apple-macos26.0" \
     "$here/../modules/transcribe/ios/TranscriptWords.swift" "$here/transcribe-fixtures.swift" \
     -o "$work/transcribe"
 "$work/transcribe" "$here/audio" "$here/transcripts"
+node "$here/make-sample-files.mjs"

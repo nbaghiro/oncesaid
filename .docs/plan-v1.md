@@ -566,7 +566,7 @@ Screen notes:
   another." After an interruption: "Recording paused for a call." with Continue and Finish.
   Without Plus, the button opens the paywall. Days and Ask stay usable.
 - **Days.** Kicker "38 entries since September" (count and first month), title "Days", the
-  squares grid (14 columns, the most recent 70 days, filled ink for a day with an entry, today in
+  squares grid (14 columns, the most recent 70 days, shaded by how many entries a day has, today in
   red; tapping it expands to the whole year), then entries: date and time and length in labels,
   the first line in Kalam, and the pen line from the entry's peaks. Days header has round icon
   buttons for Kept and Settings. Long-press an entry to delete it (with a confirm).
@@ -713,7 +713,9 @@ else. The zip is deleted after the sheet closes.
   `fixtures/transcripts/<name>.json` (the expected words with times). That's how the stored
   transcripts are made; nobody types timings by hand.
 - `fixtures/sample-journal.json` lists each entry's file, transcript and how many days ago it was
-  recorded, spread over the last few months so the squares fill in.
+  recorded, spread from January to the day before today, some days with two to four entries, so
+  the squares fill in with every shade. `make-sample-files.mjs` writes `fixtures/sample-files.ts`
+  from it, the static requires Metro needs to bundle each entry's files.
 
 `make-fixtures.sh` also writes each entry's peaks in the `peaks.bin` format to
 `fixtures/peaks/<name>.bin` (from the AIFF `say` produces, before conversion). `src/sample-journal.ts`
@@ -723,7 +725,8 @@ simulator. If that fails (the simulator can't install the model, or returns noth
 stored transcript and marks the entry's `transcriber` as `"fixture"` so the dev tools show which
 path ran. Whether SpeechAnalyzer works on the iOS 26.5 simulator is **(verify)**.
 
-Fixture files are required only from `src/sample-journal.ts`, which is imported only behind
+Fixture files are required only from `fixtures/sample-files.ts`, which only `src/sample-journal.ts`
+imports, and that is imported only behind
 `if (__DEV__)` in the dev tools. The fixtures builder confirms with `npx expo export --platform
 ios` (production) that no fixture `.m4a` is in the output, and changes the approach if one is.
 
@@ -1182,7 +1185,7 @@ Built on `build/v1-days`: the Days screen (`src/days.tsx`), with two new files b
   the status bar so entries don't scroll under the clock. `Sheet`'s scroll mode does let content
   run under the status bar; that's worth fixing in the kit.
 - The squares show 70 days at 14 a row; tapped, 378 days at 21 a row (about a year), and tapped
-  again, back. Today is red, a day with a live entry is filled ink.
+  again, back. Today is red; a day's square gets darker with each live entry, up to full ink at four.
 - Rows: date and time left, length right, the first line in Kalam (soft for "Recording now.",
   "Writing out the words." and "No words were picked up in this one."), and the pen line from
   `peaks.bin` at 60 points and 18 pt. A row is disabled while it's recording. Tapping opens
@@ -1359,7 +1362,7 @@ over the top-right buttons.
 QA round 1. The end-to-end checks are Maestro flows in `apps/app/flows/`, run in order with
 `pnpm --filter app flows` against Metro on 8163 and the "Oncesaid iPhone 17 Pro" simulator. They
 start from a fresh install, so the trial and the purchase stub begin clean, and `02-sample-journal`
-resets the journal, so later flows expect its 15 entries plus the one `03-record` makes. Screenshots
+resets the journal, so later flows expect its 136 entries plus the one `03-record` makes. Screenshots
 land flat in `.scratchpad/qa/latest/` (ignored by git). In Maestro, `text:` matches the whole text or
 accessibility label as a regex; `label:` only names a step. Toggle buttons are tapped with
 `retryTapIfNoChange: false`, because a retried tap undoes the first one. The dev `run=clear` action

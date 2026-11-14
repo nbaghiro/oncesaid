@@ -1,0 +1,18 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.41999999999999998, "start": 0, "text": "Dinner" },
+        { "end": 0.59999999999999998, "start": 0.41999999999999998, "text": "with" },
+        { "end": 0.71999999999999997, "start": 0.59999999999999998, "text": "old" },
+        { "end": 0.90000000000000002, "start": 0.71999999999999997, "text": "friends" },
+        { "end": 1.2, "start": 0.90000000000000002, "text": "from" },
+        { "end": 2.1000000000000001, "start": 1.2, "text": "university," },
+        { "end": 2.46, "start": 2.1000000000000001, "text": "nobody" },
+        { "end": 2.8799999999999999, "start": 2.46, "text": "has" },
+        { "end": 3.0600000000000001, "start": 2.8799999999999999, "text": "changed" },
+        { "end": 3.48, "start": 3.0600000000000001, "text": "and" },
+        { "end": 3.8999999999999999, "start": 3.48, "text": "everybody" },
+        { "end": 4.3799999999999999, "start": 3.8999999999999999, "text": "has." }
+    ]
+}

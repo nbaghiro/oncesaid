@@ -1,0 +1,17 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.47999999999999998, "start": 0, "text": "Before" },
+        { "end": 0.59999999999999998, "start": 0.47999999999999998, "text": "I" },
+        { "end": 1.0800000000000001, "start": 0.59999999999999998, "text": "forget," },
+        { "end": 1.4399999999999999, "start": 1.0800000000000001, "text": "dad" },
+        { "end": 1.74, "start": 1.4399999999999999, "text": "wants" },
+        { "end": 1.98, "start": 1.74, "text": "the" },
+        { "end": 2.1600000000000001, "start": 1.98, "text": "recipe" },
+        { "end": 2.52, "start": 2.1600000000000001, "text": "for" },
+        { "end": 2.6400000000000001, "start": 2.52, "text": "the" },
+        { "end": 3.0600000000000001, "start": 2.6400000000000001, "text": "lentil" },
+        { "end": 3.476, "start": 3.0600000000000001, "text": "soup." }
+    ]
+}

@@ -1,0 +1,17 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.29999999999999999, "start": 0, "text": "Big" },
+        { "end": 0.59999999999999998, "start": 0.29999999999999999, "text": "pitch" },
+        { "end": 0.83999999999999997, "start": 0.59999999999999998, "text": "next" },
+        { "end": 1.2, "start": 0.83999999999999997, "text": "week." },
+        { "end": 1.74, "start": 1.26, "text": "I'm" },
+        { "end": 2.2200000000000002, "start": 1.74, "text": "nervous," },
+        { "end": 2.46, "start": 2.2200000000000002, "text": "but" },
+        { "end": 2.6400000000000001, "start": 2.46, "text": "the" },
+        { "end": 2.8199999999999998, "start": 2.6400000000000001, "text": "work" },
+        { "end": 3, "start": 2.8199999999999998, "text": "is" },
+        { "end": 3.3359999999999999, "start": 3, "text": "good." }
+    ]
+}

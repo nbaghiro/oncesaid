@@ -12,7 +12,7 @@ import { InkButton } from "./ink-button.tsx";
 import {
     deleteEntry,
     useEntries,
-    useEntryDays,
+    useEntryCounts,
     useEntryStats,
     type EntrySummary,
 } from "./journal.ts";
@@ -22,7 +22,7 @@ import { journalFile } from "./journal-files.ts";
 import { PenLine } from "./pen-line.tsx";
 import { stopIfPlaying } from "./player.ts";
 import { useRecorder } from "./recorder.ts";
-import { Squares } from "./squares.tsx";
+import { Squares, SquaresKey } from "./squares.tsx";
 import { useTabBarSpace } from "./tab-bar.tsx";
 
 /** Ten weeks of squares; tapped, the grid shows about a year at three weeks a row. */
@@ -132,7 +132,7 @@ function EntryRow({ entry, index, last }: { entry: EntrySummary; index: number; 
 }
 
 function YearSquares({ wide, onToggle }: { wide: boolean; onToggle: () => void }) {
-    const days = useEntryDays();
+    const counts = useEntryCounts();
     const [today, setToday] = useState(() => dayKey(Date.now()));
     useFocusEffect(
         useCallback(() => {
@@ -140,7 +140,7 @@ function YearSquares({ wide, onToggle }: { wide: boolean; onToggle: () => void }
         }, []),
     );
     const shape = wide ? YEAR : RECENT;
-    const cells = recentDays(days ?? new Set(), today, shape.count);
+    const cells = recentDays(counts ?? new Map(), today, shape.count);
     return (
         <View style={styles.squares}>
             <Squares
@@ -154,6 +154,7 @@ function YearSquares({ wide, onToggle }: { wide: boolean; onToggle: () => void }
                         : "Days with entries over the last ten weeks. Show the whole year."
                 }
             />
+            {wide ? <SquaresKey /> : null}
         </View>
     );
 }

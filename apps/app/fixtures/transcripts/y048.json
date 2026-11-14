@@ -1,0 +1,17 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.23999999999999999, "start": 0, "text": "Sam" },
+        { "end": 0.66000000000000003, "start": 0.23999999999999999, "text": "started" },
+        { "end": 0.90000000000000002, "start": 0.66000000000000003, "text": "the" },
+        { "end": 1.02, "start": 0.90000000000000002, "text": "new" },
+        { "end": 1.4399999999999999, "start": 1.02, "text": "job." },
+        { "end": 1.8, "start": 1.5, "text": "He" },
+        { "end": 2.04, "start": 1.8, "text": "came" },
+        { "end": 2.2200000000000002, "start": 2.04, "text": "home" },
+        { "end": 2.8799999999999999, "start": 2.2200000000000002, "text": "exhausted" },
+        { "end": 3.0600000000000001, "start": 2.8799999999999999, "text": "and" },
+        { "end": 3.5209999999999999, "start": 3.0600000000000001, "text": "happy." }
+    ]
+}

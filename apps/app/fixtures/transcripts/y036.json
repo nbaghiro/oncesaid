@@ -1,0 +1,17 @@
+{
+    "locale": "en-US",
+    "model": "apple.speechtranscriber\/en-US",
+    "words": [
+        { "end": 0.23999999999999999, "start": 0, "text": "8" },
+        { "end": 0.90000000000000002, "start": 0.23999999999999999, "text": "kilometers" },
+        { "end": 1.4399999999999999, "start": 0.90000000000000002, "text": "today." },
+        { "end": 1.74, "start": 1.5, "text": "No" },
+        { "end": 2.3999999999999999, "start": 1.74, "text": "stopping." },
+        { "end": 2.7599999999999998, "start": 2.46, "text": "The" },
+        { "end": 2.9399999999999999, "start": 2.7599999999999998, "text": "race" },
+        { "end": 3.4199999999999999, "start": 2.9399999999999999, "text": "doesn't" },
+        { "end": 3.54, "start": 3.4199999999999999, "text": "feel" },
+        { "end": 4.2000000000000002, "start": 3.54, "text": "impossible" },
+        { "end": 4.7400000000000002, "start": 4.2000000000000002, "text": "anymore." }
+    ]
+}

@@ -121,7 +121,7 @@ vector index (40 percent), keeps the best of overlapping moments, and plays each
 - `playback.ts`: where a result starts playing and the range of a shared clip.
 - `peaks.ts`: decoding `peaks.bin`, the pen line's heights from the voice's envelope (see
   `.docs/voice-line-research.md`) and its SVG path.
-- `year.ts`: day keys and the squares grid.
+- `year.ts`: day keys, entries per day and their shade, and the squares grid.
 - `access.ts`: the 14-day trial and what the person can do.
 - `archive.ts`: `journal.json` for Export everything and the audio file names.
 - `limits.ts`: the 30 minute cap and the 25 minute note.

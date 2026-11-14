@@ -397,7 +397,8 @@ export function DevTools() {
 
                 {report ? (
                     <Section title="Last report">
-                        <Text style={styles.report} testID="dev-report">
+                        {/* Capped so the report fits on screen, where flows can read it. */}
+                        <Text style={styles.report} numberOfLines={30} testID="dev-report">
                             {report}
                         </Text>
                     </Section>
