@@ -21,7 +21,9 @@ commit as the code, so the next builder reads the truth.
 
 ## What exists now
 
-The setup step left a skeleton that builds and launches on the simulator:
+v1 is built: every screen, module and flow below is in place on `build/v1`, and
+`.docs/architecture.md` has the current map. The rest of this section records what the setup step
+left for the builders:
 
 - Every dependency v1 needs, pinned for Expo SDK 58 (listed under "Dependencies").
 - Four local Expo modules in `apps/app/modules/` (`record`, `transcribe`, `embed`, `clip`). Each
@@ -76,17 +78,17 @@ How it works:
   `.playAndRecord` with mode `.spokenAudio` and options `.allowBluetoothHFP` and
   `.defaultToSpeaker`, activated on `start` and deactivated (with
   `.notifyOthersOnDeactivation`) after `stop`.
-- **Format.** AAC-LC in `.m4a`, mono, 44.1 kHz, 64 kbps. The tap's buffers are converted to
-  44.1 kHz mono with `AVAudioConverter` when the input differs (Bluetooth HFP is 16 kHz), then
-  written with `AVAudioFile` using AAC settings.
-- **Segments.** A new file `segments/0000.m4a`, `0001.m4a` and so on every 30 seconds of audio.
-  Each is closed (the `AVAudioFile` released) before the next opens, so a closed segment is
-  always a complete, playable file. After closing a segment the recorder rewrites `manifest.json`
-  atomically and emits `segmentWritten`.
-- **Joining.** `stop` closes the open segment, then joins all segments into `audio.m4a` with
-  `AVMutableComposition` and an `AVAssetExportSession` using the passthrough preset (no
-  re-encoding), and deletes `segments/` only after the joined file exists and its duration matches
-  the sum of the segments to within 0.1 seconds. The manifest's state becomes `finished`.
+- **Format.** Segments are 16-bit PCM in `.caf`, mono, 44.1 kHz. The tap's buffers are
+  converted to 44.1 kHz mono with `AVAudioConverter` when the input differs (Bluetooth HFP is
+  16 kHz). A CAF stays readable up to its last write if the app is killed; an open AAC `.m4a`
+  can't be read at all (see the 2026-11-14 entry in `decisions.md`).
+- **Segments.** A new file `segments/0000.caf`, `0001.caf` and so on every 30 seconds of audio.
+  Each is closed before the next opens. After closing a segment the recorder rewrites
+  `manifest.json` atomically and emits `segmentWritten`.
+- **Joining.** `stop` closes the open segment, then decodes the segments in order and encodes
+  them once into `audio.m4a` (AAC-LC, 64 kbps), so word times don't drift over a long entry. It
+  deletes `segments/` only after the joined file exists and its duration matches the sum of the
+  segments to within 0.1 seconds. The manifest's state becomes `finished`.
 - **Recovery.** `findUnfinished(root)` lists entry folders under `root` whose manifest state is
   `recording` or `paused`. `finishUnfinished(directory)` joins the closed segments (the open one,
   which may be truncated, is tried and skipped if `AVAsset` can't read it), writes the peaks and
@@ -129,7 +131,7 @@ How it works:
     "entryId": "01JC...",
     "startedAt": 1763070000000,
     "state": "recording",
-    "segments": [{ "file": "segments/0000.m4a", "seconds": 30.0 }],
+    "segments": [{ "file": "segments/0000.caf", "seconds": 30.0 }],
     "seconds": 30.0
 }
 ```
@@ -760,7 +762,7 @@ next merge step adds it.
 
 Shared files change only in the setup step or a merge step: the root and app `package.json`,
 `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `app.config.ts`, everything in `app/`,
-`src/root.tsx`, `src/placeholder.tsx`, `eslint.config.js`, `tsconfig*.json`, `.docs/plan-v1.md`
+`src/root.tsx`, `eslint.config.js`, `tsconfig*.json`, `.docs/plan-v1.md`
 (builders append notes under "Builder notes" below only), `.docs/decisions.md`.
 
 | Builder         | Owns                                                                                                                                                                                                                                                               |
@@ -1378,3 +1380,15 @@ so a recording started during recovery is never marked failed. `playFrom` starts
 after a pause instead of snapping back across it. Text carries `maxFontSizeMultiplier` from
 `SCALE` in `paper.ts`; the share card doesn't scale. Metro must run without `CI=1` while flows
 run, because CI mode turns off file watching and the app keeps the old bundle.
+
+### Finish, 14 November 2026
+
+The last step of the v1 build. `pnpm check` (81 core tests) and all 11 Maestro flows pass on
+"Oncesaid iPhone 17 Pro" against a fresh Debug build. A Release build for `generic/platform=iOS`
+fails signing without a development team, and builds with `CODE_SIGNING_ALLOWED=NO`, so it
+compiles; its bundle has no fixture audio. The checks that need a real iPhone (locked screen,
+calls, Siri, AirPods, force quit, low storage, a 30 minute entry, live words in noise, search on
+a week of real entries, Messages, Files, the paywall states and VoiceOver) are in
+`.docs/iphone-checklist.md`, with how to install a Personal Team build. `architecture.md` now has
+the folder map, modules, data model and what is built. The record contract above now describes
+the PCM `.caf` segments and the single AAC encode on join.

@@ -91,3 +91,35 @@ folder rather than in SQLite, because native code writes them without JavaScript
   and a delete is followed by a WAL checkpoint, so a deleted entry's words don't stay in the file.
 - The shared player keeps the audio session active, so pausing it can't stop a recording that
   starts right after, and the recorder pauses itself if no audio arrives for 1.5 seconds.
+
+## 2026-11-14: v1 is built
+
+The first release is complete on `build/v1`, not merged into `main`: recording with live words,
+Days, Ask, Moment, Share, Kept, Settings, Export everything, onboarding and the paywall, on the
+Squared paper design, with the four native modules (`record`, `transcribe`, `embed`, `clip`).
+`pnpm check` and the 11 Maestro flows pass on the simulator, and a Release build for devices
+compiles without signing. Two review rounds fixed 51 confirmed findings.
+
+Decisions builders made along the way, beyond those in the entries above:
+
+- Recording uses one `AVAudioEngine` tap for the audio file, the pen line's peaks and the live
+  transcriber, so audio never crosses into JavaScript. Interruptions pause the entry and never
+  resume on their own: Record offers Continue or Finish. iOS doesn't name Siri, so Siri reads as
+  another app needing the microphone.
+- Segments are joined by decoding and encoding once, since a passthrough join left encoder
+  priming that made file transcription drift over a long entry.
+- Search is keyword first (0.6 of the score, FTS5 with porter stemming) with meaning second (0.4,
+  `NLContextualEmbedding` centred on the journal's mean). Results play from about 3 seconds before
+  the first matched word, and a quote cut inside a sentence ends with an ellipsis.
+- The purchase stub exists only in development builds, with dev tools to set trial, Plus and
+  expired. Restore and purchase errors are reworded into plain sentences with a next step.
+- Transactions run on their own connection with foreign keys and a busy timeout, because Expo's
+  exclusive transaction opened one with foreign keys off.
+- Text scaling is capped where a larger size would push the record button, tab labels or the Ask
+  box off screen. The share card doesn't scale.
+
+Still open: the checks in `.docs/iphone-checklist.md` on a real iPhone; a RevenueCat project, App
+Store Connect products and real prices (the $4.99 and $39.99 prices are placeholders); registering
+oncesaid.app and oncesaidapp.com, setting up support@oncesaid.app and deploying the site so the
+Privacy Policy link resolves; the trademark search in classes 9 and 42; store screenshots; and a
+paid Apple developer team for TestFlight.
