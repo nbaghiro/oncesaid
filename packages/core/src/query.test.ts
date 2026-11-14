@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ftsQuery, markWords, queryTerms, quoteWindow, stem } from "./query.ts";
+import { ftsQuery, markWords, queryTerms, quoteCuts, quoteWindow, stem } from "./query.ts";
 import type { Word } from "./words.ts";
 
 const words = (text: string): Word[] =>
@@ -90,5 +90,21 @@ describe("quoteWindow", () => {
     it("keeps a few words of context inside a long sentence", () => {
         const said = words(`${"and then ".repeat(10)}the garden grew`);
         expect(quoteWindow([21], 0, 22, 8, said)).toEqual({ first: 15, last: 22 });
+    });
+});
+
+describe("quoteCuts", () => {
+    const words = "We planted beans. The light lasts till 8 and the basil grew."
+        .split(" ")
+        .map((text) => ({ text }));
+
+    it("sees a quote that starts and ends on sentence boundaries", () => {
+        expect(quoteCuts(words, 0, 2)).toEqual({ before: false, after: false });
+        expect(quoteCuts(words, 3, words.length - 1)).toEqual({ before: false, after: false });
+    });
+
+    it("sees a quote cut inside a sentence at either end", () => {
+        expect(quoteCuts(words, 4, 7)).toEqual({ before: true, after: true });
+        expect(quoteCuts(words, 1, 2)).toEqual({ before: true, after: false });
     });
 });

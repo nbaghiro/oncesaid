@@ -100,8 +100,25 @@ export function markWords(
 /** How far back a quote reaches for the start of the sentence its match is in. */
 const SENTENCE_REACH = 12;
 
+const ENDS_SENTENCE = /[.!?]["')\]]*$/;
+
 function startsSentence(words: readonly { text: string }[], index: number, floor: number): boolean {
-    return index === floor || /[.!?]["')\]]*$/.test(words[index - 1]?.text ?? "");
+    return index === floor || ENDS_SENTENCE.test(words[index - 1]?.text ?? "");
+}
+
+/**
+ * Whether a quote of `words[first..last]` opens or closes partway through a sentence, so the card
+ * can mark the cut with an ellipsis, as Days does.
+ */
+export function quoteCuts(
+    words: readonly { text: string }[],
+    first: number,
+    last: number,
+): { before: boolean; after: boolean } {
+    return {
+        before: first > 0 && !startsSentence(words, first, 0),
+        after: last < words.length - 1 && !ENDS_SENTENCE.test(words[last]?.text ?? ""),
+    };
 }
 
 /**

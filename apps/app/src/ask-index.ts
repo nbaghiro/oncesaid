@@ -1,5 +1,5 @@
 import { playFrom } from "@oncesaid/core/playback";
-import { markWords, queryTerms, quoteWindow, ftsQuery } from "@oncesaid/core/query";
+import { markWords, queryTerms, quoteCuts, quoteWindow, ftsQuery } from "@oncesaid/core/query";
 import { rank, type KeywordHit, type MeaningHit } from "@oncesaid/core/ranking";
 import { centre, cosine, fromBytes, mean } from "@oncesaid/core/vectors";
 import type { Word } from "@oncesaid/core/words";
@@ -218,6 +218,18 @@ export async function ask(query: string): Promise<AskOutcome> {
         const matchStart =
             marks[0] === undefined ? first.start : (words[marks[0]]?.start ?? first.start);
         const marked = new Set(marks);
+        const cuts = quoteCuts(words, window.first, window.last);
+        const quote = words.slice(window.first, window.last + 1).map((word, offset) => ({
+            ...word,
+            index: window.first + offset,
+            marked: marked.has(window.first + offset),
+        }));
+        const head = quote[0];
+        const tail = quote[quote.length - 1];
+        if (cuts.before && head) quote[0] = { ...head, text: `…${head.text}` };
+        if (cuts.after && tail) {
+            quote[quote.length - 1] = { ...tail, text: `${tail.text.replace(/[,;:]+$/, "")}…` };
+        }
         results.push({
             momentId: hit.momentId,
             entryId: hit.entryId,
@@ -228,11 +240,7 @@ export async function ask(query: string): Promise<AskOutcome> {
             lastWord: hit.lastWord,
             start: first.start,
             end: last.end,
-            quote: words.slice(window.first, window.last + 1).map((word, offset) => ({
-                ...word,
-                index: window.first + offset,
-                marked: marked.has(window.first + offset),
-            })),
+            quote,
             marks,
             playFrom: playFrom(words, matchStart),
             score: hit.score,
