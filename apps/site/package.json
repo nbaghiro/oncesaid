@@ -7,13 +7,15 @@
         "dev": "astro dev",
         "build": "astro build",
         "preview": "astro preview",
-        "typecheck": "astro check --minimumSeverity warning"
+        "typecheck": "astro check --minimumSeverity warning",
+        "test": "vitest run"
     },
     "dependencies": {
         "astro": "^7.4.4"
     },
     "devDependencies": {
         "@astrojs/check": "^0.9.12",
-        "typescript": "catalog:"
+        "typescript": "catalog:",
+        "vitest": "catalog:"
     }
 }
