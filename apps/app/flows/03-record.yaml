@@ -1,0 +1,34 @@
+# Records about five seconds through the simulator's microphone, then finds it at the top of Days.
+appId: app.oncesaid
+name: 03-record
+---
+- launchApp
+- runFlow: shared/open.yaml
+- tapOn:
+    id: "tab-record"
+- assertVisible:
+    id: "record-hint"
+    text: "Tap to start recording."
+- tapOn:
+    id: "record-button"
+- extendedWaitUntil:
+    visible: "Tap to finish. It saves itself."
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: "record-timer"
+      text: "00:0[4-9]"
+    timeout: 15000
+- takeScreenshot: record-recording
+- tapOn:
+    id: "record-button"
+- extendedWaitUntil:
+    visible: "Saved. You'll find it in Days."
+    timeout: 30000
+- takeScreenshot: record
+- tapOn:
+    id: "tab-days"
+- assertVisible: "9 entries since .*"
+- assertVisible:
+    id: "days-entry-0"
+    text: ".*, [0-9]+ seconds\\..*"

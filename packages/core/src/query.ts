@@ -97,20 +97,49 @@ export function markWords(
     return marks;
 }
 
+/** How far back a quote reaches for the start of the sentence its match is in. */
+const SENTENCE_REACH = 12;
+
+function startsSentence(words: readonly { text: string }[], index: number, floor: number): boolean {
+    return index === floor || /[.!?]["')\]]*$/.test(words[index - 1]?.text ?? "");
+}
+
 /**
- * The words a result card quotes: up to `max` words, starting a few words before the first mark
- * so the match reads in context, or from the moment's start when nothing is marked.
+ * The words a result card quotes: up to `max` words, from the start of the sentence the first
+ * mark is in when that's close, otherwise a few words before the mark so it reads in context,
+ * or from the moment's start when nothing is marked. Without `words`, sentences aren't known.
  */
 export function quoteWindow(
     marks: readonly number[],
     firstWord: number,
     lastWord: number,
     max = 32,
+    words: readonly { text: string }[] = [],
 ): { first: number; last: number } {
     const size = Math.max(1, max);
     const mark = marks.find((index) => index >= firstWord && index <= lastWord);
     let first = mark === undefined ? firstWord : Math.max(firstWord, mark - 6);
+    if (mark !== undefined && words.length > 0) {
+        const floor = Math.max(firstWord, mark - SENTENCE_REACH);
+        let start = mark;
+        while (start > floor && !startsSentence(words, start, firstWord)) start -= 1;
+        if (startsSentence(words, start, firstWord)) {
+            first = start;
+        } else {
+            for (let index = first; index <= mark; index++) {
+                if (startsSentence(words, index, firstWord)) {
+                    first = index;
+                    break;
+                }
+            }
+        }
+    }
     const last = Math.min(lastWord, first + size - 1);
-    first = Math.max(firstWord, Math.min(first, last - size + 1));
+    const fill = Math.max(firstWord, Math.min(first, last - size + 1));
+    if (words.length === 0) return { first: fill, last };
+    // Filling a short quote backwards stops at a sentence start, so it doesn't open mid-sentence.
+    for (let index = fill; index < first; index++) {
+        if (startsSentence(words, index, firstWord)) return { first: index, last };
+    }
     return { first, last };
 }

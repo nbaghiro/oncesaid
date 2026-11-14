@@ -1,0 +1,43 @@
+# A fresh install: three pages, both permission prompts answered Allow, then the Record screen.
+appId: app.oncesaid
+name: 01-onboarding
+---
+- launchApp:
+    clearState: true
+    permissions:
+      microphone: unset
+      speech: unset
+- runFlow: shared/open.yaml
+- assertVisible:
+    id: "onboarding-page-0"
+- takeScreenshot: onboarding-1
+- tapOn:
+    id: "onboarding-next"
+- assertVisible:
+    id: "onboarding-page-1"
+- takeScreenshot: onboarding-2
+- tapOn:
+    id: "onboarding-next"
+- assertVisible:
+    id: "onboarding-page-2"
+- assertVisible:
+    id: "onboarding-trial"
+- takeScreenshot: onboarding-3
+- tapOn:
+    id: "onboarding-microphone"
+- tapOn:
+    text: "Allow"
+- assertVisible: "Allowed. Oncesaid can record your entries."
+- tapOn:
+    id: "onboarding-speech"
+- tapOn:
+    text: "Allow"
+- assertNotVisible:
+    id: "onboarding-speech"
+- tapOn:
+    id: "onboarding-done"
+- extendedWaitUntil:
+    visible:
+      id: "record-screen"
+    timeout: 15000
+- assertVisible: "Go on, I'm listening."

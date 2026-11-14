@@ -1353,3 +1353,14 @@ still play, share and export.
 
 Open the dev client with `&__expo_disable_fab=1` in its URL so Expo's floating button doesn't sit
 over the top-right buttons.
+
+QA round 1. The end-to-end checks are Maestro flows in `apps/app/flows/`, run in order with
+`pnpm --filter app flows` against Metro on 8163 and the "Oncesaid iPhone 17 Pro" simulator. They
+start from a fresh install, so the trial and the purchase stub begin clean, and `02-sample-journal`
+resets the journal, so later flows expect its 8 entries plus the one `03-record` makes. Screenshots
+land flat in `.scratchpad/qa/latest/` (ignored by git). In Maestro, `text:` matches the whole text or
+accessibility label as a regex; `label:` only names a step. Toggle buttons are tapped with
+`retryTapIfNoChange: false`, because a retried tap undoes the first one. The dev `run=clear` action
+now keeps onboarding, the trial start and the locale. Pen lines draw with core `lineHeights`
+(averaged, scaled to the line's loudest stretch, squared), because the loudest-per-stretch peaks
+drew a flat sawtooth. Quotes start at the sentence their match is in when it is close.

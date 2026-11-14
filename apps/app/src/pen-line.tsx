@@ -1,4 +1,4 @@
-import { penLine, resample } from "@oncesaid/core/peaks";
+import { lineHeights, penLine } from "@oncesaid/core/peaks";
 import { useState } from "react";
 import { View } from "react-native";
 import Svg, { Path } from "react-native-svg";
@@ -21,7 +21,7 @@ type PenLineProps = {
 export function PenLine({ peaks, height, width, played = 0, points = 56, testID }: PenLineProps) {
     const [measured, setMeasured] = useState(0);
     const w = width ?? measured;
-    const values = peaks.length === points ? [...peaks] : resample(peaks, points);
+    const values = peaks.length === points ? [...peaks] : lineHeights(peaks, points);
     const cut = Math.round((points - 1) * Math.min(1, Math.max(0, played)));
     const step = points > 1 ? w / (points - 1) : 0;
     return (

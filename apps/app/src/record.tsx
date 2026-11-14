@@ -1,4 +1,4 @@
-import { resample } from "@oncesaid/core/peaks";
+import { lineHeights } from "@oncesaid/core/peaks";
 import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
@@ -63,7 +63,7 @@ function today(): string {
 /** The newest peaks drawn in red from the left, with faint paper ahead of them. */
 function liveLine(peaks: readonly number[]): { values: number[]; played: number } {
     const filled = Math.min(FILLED_POINTS, Math.floor(peaks.length / PEAKS_PER_POINT));
-    const said = filled > 0 ? resample(peaks.slice(-filled * PEAKS_PER_POINT), filled) : [];
+    const said = filled > 0 ? lineHeights(peaks.slice(-filled * PEAKS_PER_POINT), filled) : [];
     const values = [...said, ...new Array<number>(POINTS - said.length).fill(0)];
     return { values, played: filled > 1 ? (filled - 1) / (POINTS - 1) : 0 };
 }

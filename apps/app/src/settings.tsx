@@ -60,7 +60,7 @@ function Row({
         <Pressable
             testID={testID}
             accessibilityRole="button"
-            accessibilityLabel={label}
+            accessibilityLabel={detail ? `${label}. ${detail}` : label}
             onPress={onPress}
             style={({ pressed }) => [...style, pressed && styles.pressed]}
         >

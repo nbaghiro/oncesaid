@@ -1,0 +1,33 @@
+# Starts from a known journal: the sample entries, a trial that began today, no purchase.
+appId: app.oncesaid
+name: 02-sample-journal
+---
+- launchApp
+- runFlow: shared/open.yaml
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=clear"
+      EXPECT: '"ok": true'
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=sample"
+      EXPECT: '"ok": true'
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=trial&state=0"
+      EXPECT: '"state": "trial"'
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=access&state=real"
+      EXPECT: '"devAccess": "real"'
+- tapOn:
+    id: "tab-days"
+- extendedWaitUntil:
+    visible:
+      id: "days-entry-0"
+    timeout: 15000
+- assertVisible: "8 entries since .*"

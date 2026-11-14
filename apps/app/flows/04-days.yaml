@@ -1,0 +1,37 @@
+# Days: the kicker, ten weeks of squares, the year view and back, and entries under the tab bar.
+appId: app.oncesaid
+name: 04-days
+---
+- launchApp
+- runFlow: shared/open.yaml
+- tapOn:
+    id: "tab-days"
+- assertVisible:
+    id: "days-squares"
+    text: "Days with entries over the last ten weeks. Show the whole year."
+- takeScreenshot: days
+- tapOn:
+    id: "days-squares"
+- assertVisible:
+    text: "Days with entries over the last year. Show the last ten weeks."
+- takeScreenshot: days-year
+- tapOn:
+    id: "days-squares"
+- assertVisible:
+    text: "Days with entries over the last ten weeks. Show the whole year."
+- scroll
+- takeScreenshot: days-scrolled
+- assertVisible:
+    id: "tab-days"
+- scrollUntilVisible:
+    element:
+      id: "days-entry-0"
+    direction: UP
+- tapOn:
+    id: "days-entry-0"
+- assertVisible:
+    id: "moment-screen"
+- tapOn:
+    id: "moment-back"
+- assertVisible:
+    id: "days-screen"

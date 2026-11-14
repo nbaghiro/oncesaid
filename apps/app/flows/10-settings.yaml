@@ -1,0 +1,51 @@
+# Settings: trial status, restore, export, language, privacy, terms and about.
+appId: app.oncesaid
+name: 10-settings
+---
+- launchApp
+- runFlow: shared/open.yaml
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=unbuy"
+      EXPECT: '"active": false'
+- tapOn:
+    id: "tab-days"
+- tapOn:
+    id: "days-settings"
+- assertVisible:
+    id: "settings-screen"
+- assertVisible:
+    id: "settings-plus"
+- assertVisible:
+    id: "settings-restore"
+- assertVisible:
+    id: "settings-export"
+- assertVisible:
+    id: "settings-language"
+- takeScreenshot: settings
+- tapOn:
+    id: "settings-restore"
+- extendedWaitUntil:
+    visible:
+      id: "settings-restore"
+      text: ".*No Oncesaid Plus subscription was found for this Apple Account."
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "settings-about"
+- assertVisible:
+    id: "settings-privacy-note"
+- assertVisible:
+    id: "settings-privacy"
+- assertVisible:
+    id: "settings-terms"
+- takeScreenshot: settings-scrolled
+- scrollUntilVisible:
+    element:
+      id: "settings-back"
+    direction: UP
+- tapOn:
+    id: "settings-back"
+- assertVisible:
+    id: "days-screen"

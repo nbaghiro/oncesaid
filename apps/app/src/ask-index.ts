@@ -214,7 +214,7 @@ export async function ask(query: string): Promise<AskOutcome> {
         const last = words[hit.lastWord];
         if (first === undefined || last === undefined) continue;
         const marks = markWords(words, hit.firstWord, hit.lastWord, terms);
-        const window = quoteWindow(marks, hit.firstWord, hit.lastWord);
+        const window = quoteWindow(marks, hit.firstWord, hit.lastWord, 32, words);
         const matchStart =
             marks[0] === undefined ? first.start : (words[marks[0]]?.start ?? first.start);
         const marked = new Set(marks);

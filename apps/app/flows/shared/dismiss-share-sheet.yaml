@@ -1,0 +1,24 @@
+# Waits for the iOS share sheet, then closes it without sending anything.
+appId: app.oncesaid
+---
+- extendedWaitUntil:
+    visible:
+      text: "(Save to Files|Copy|AirDrop|Messages|Mail|Save Video|Save to Photos)"
+    timeout: 60000
+- takeScreenshot: ${SHOT}
+- runFlow:
+    when:
+      visible:
+        id: "Close"
+    commands:
+      - tapOn:
+          id: "Close"
+- runFlow:
+    when:
+      visible:
+        text: "(Save to Files|Copy|AirDrop)"
+    commands:
+      - swipe:
+          direction: DOWN
+          duration: 400
+- waitForAnimationToEnd

@@ -1,0 +1,17 @@
+# Runs one development action by link and waits for its report. Pass LINK (the query string)
+# and EXPECT (text the report must contain).
+appId: app.oncesaid
+---
+- openLink: "oncesaid:///dev?${LINK}"
+- extendedWaitUntil:
+    visible:
+      id: "dev-report"
+    timeout: 60000
+- copyTextFrom:
+    id: "dev-report"
+- assertTrue:
+    condition: ${maestro.copiedText.indexOf(EXPECT) >= 0}
+    label: "The ${LINK} report contains ${EXPECT}"
+- tapOn:
+    id: "dev-close"
+- waitForAnimationToEnd

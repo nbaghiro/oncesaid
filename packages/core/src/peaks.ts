@@ -27,6 +27,34 @@ export function resample(peaks: readonly number[], count: number): number[] {
 }
 
 /**
+ * `count` heights for drawing a stored or found stretch. Peaks are loudest-per-20 ms on a dB
+ * scale, so speech sits near the top and the loudest of each stretch draws a flat sawtooth. This
+ * takes each stretch's average, scales the line by its own loudest stretch (never by less than
+ * half, so near-silence stays low) and squares it, which gives the design's varied pen line.
+ */
+export function lineHeights(peaks: readonly number[], count: number): number[] {
+    if (count <= 0) return [];
+    if (peaks.length === 0) return new Array<number>(count).fill(0);
+    const means: number[] = [];
+    for (let index = 0; index < count; index++) {
+        const from = Math.floor((index * peaks.length) / count);
+        const to = Math.max(from + 1, Math.floor(((index + 1) * peaks.length) / count));
+        let sum = 0;
+        let seen = 0;
+        for (let peak = from; peak < to && peak < peaks.length; peak++) {
+            sum += peaks[peak] ?? 0;
+            seen += 1;
+        }
+        means.push(seen > 0 ? sum / seen : 0);
+    }
+    const top = Math.max(0.5, ...means);
+    return means.map((mean) => {
+        const height = Math.min(1, mean / top) ** 2;
+        return mean > 0 ? Math.max(0.06, height) : 0;
+    });
+}
+
+/**
  * The design's pen line as an SVG path: points evenly spaced across `width`, alternating above
  * and below the centre line by each peak's height. A flat line when there are no peaks.
  */

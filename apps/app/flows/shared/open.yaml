@@ -1,0 +1,19 @@
+# Opens the development build against Metro on 8163, with the floating dev button hidden. A fresh
+# install shows the developer menu once, so it is closed when it appears.
+appId: app.oncesaid
+---
+- openLink: "exp+oncesaid://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8163&__expo_disable_fab=1&__expo_disable_onboarding=1"
+- extendedWaitUntil:
+    visible:
+      id: "(record-screen|days-screen|ask-screen|onboarding-page-0)"
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      visible: "Toggle element inspector"
+    commands:
+      - tapOn: "Close"
+- extendedWaitUntil:
+    visible:
+      id: "(record-screen|days-screen|ask-screen|onboarding-page-0)"
+    timeout: 60000

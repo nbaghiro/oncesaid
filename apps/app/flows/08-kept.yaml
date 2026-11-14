@@ -1,0 +1,28 @@
+# Kept: the moment kept in the Moment flow is listed and opens its Moment.
+appId: app.oncesaid
+name: 08-kept
+---
+- launchApp
+- runFlow: shared/open.yaml
+- tapOn:
+    id: "tab-days"
+- tapOn:
+    id: "days-kept"
+- assertVisible:
+    id: "kept-screen"
+- assertVisible:
+    id: "kept-0"
+- takeScreenshot: kept
+- tapOn:
+    id: "kept-0"
+- assertVisible:
+    id: "moment-screen"
+- assertVisible:
+    id: "moment-keep"
+    text: "Kept. Tap to stop keeping it"
+- tapOn:
+    id: "moment-back"
+- tapOn:
+    id: "kept-back"
+- assertVisible:
+    id: "days-screen"

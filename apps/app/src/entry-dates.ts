@@ -11,6 +11,17 @@ export function entryWhen(time: number): string {
     return `${day.replace(/,/g, "")} · ${clockOfDay(date)}`;
 }
 
+/** "Monday 10 November · 9:58 pm" above a moment. */
+export function momentWhen(time: number): string {
+    const date = new Date(time);
+    const day = new Intl.DateTimeFormat(undefined, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+    }).format(date);
+    return `${day.replace(/,/g, "")} · ${clockOfDay(date)}`;
+}
+
 function clockOfDay(date: Date): string {
     return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" })
         .format(date)
@@ -50,7 +61,9 @@ export function shortDay(time: number): string {
         weekday: "short",
         day: "numeric",
         month: "short",
-    }).format(new Date(time));
+    })
+        .format(new Date(time))
+        .replace(/,/g, "");
 }
 
 /** "10 November". */

@@ -1,0 +1,81 @@
+# Moment, opened from Ask: play lights up the words and moves the clock, Full plays from the
+# start, and Keep keeps the moment. Leaves the moment open for the Share flow.
+appId: app.oncesaid
+name: 06-moment
+---
+- launchApp
+- runFlow: shared/open.yaml
+- tapOn:
+    id: "tab-ask"
+- tapOn:
+    id: "ask-input"
+- eraseText
+- inputText: "garden"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "ask-count"
+    timeout: 15000
+- hideKeyboard
+- tapOn:
+    id: "result-0-quote"
+- assertVisible:
+    id: "moment-words"
+- copyTextFrom:
+    id: "moment-time"
+- evalScript: ${output.before = maestro.copiedText}
+- tapOn:
+    id: "moment-play"
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "moment-play"
+    text: "Pause"
+- swipe:
+    start: 50%, 30%
+    end: 50%, 30%
+    duration: 2500
+- takeScreenshot: moment
+- copyTextFrom:
+    id: "moment-time"
+- assertTrue:
+    condition: ${maestro.copiedText !== output.before}
+    label: "The clock moved on from ${output.before} while playing"
+- tapOn:
+    id: "moment-play"
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "moment-play"
+    text: "Play this moment"
+- tapOn:
+    id: "moment-full"
+- assertVisible:
+    id: "moment-time"
+    text: "0:0[0-3]"
+- assertVisible:
+    id: "moment-play"
+    text: "Pause"
+- tapOn:
+    id: "moment-play"
+    retryTapIfNoChange: false
+- runFlow:
+    when:
+      visible:
+        text: "Kept. Tap to stop keeping it"
+    commands:
+      - tapOn:
+          id: "moment-keep"
+          retryTapIfNoChange: false
+- tapOn:
+    id: "moment-keep"
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "moment-keep"
+    text: "Kept. Tap to stop keeping it"
+- swipe:
+    start: 50%, 30%
+    end: 50%, 30%
+    duration: 1500
+- assertVisible:
+    id: "moment-keep"
+    text: "Kept. Tap to stop keeping it"
+- takeScreenshot: moment-kept

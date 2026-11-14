@@ -1,0 +1,16 @@
+flows:
+  - "*"
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01-onboarding
+    - 02-sample-journal
+    - 03-record
+    - 04-days
+    - 05-ask
+    - 06-moment
+    - 07-share
+    - 08-kept
+    - 09-export
+    - 10-settings
+    - 11-paywall

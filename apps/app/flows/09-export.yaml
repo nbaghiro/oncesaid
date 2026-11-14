@@ -1,0 +1,41 @@
+# Export everything: one zip, handed to the share sheet, then removed from the app's storage.
+appId: app.oncesaid
+name: 09-export
+---
+- launchApp
+- runFlow: shared/open.yaml
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=export&keep=0"
+      EXPECT: ".zip"
+- tapOn:
+    id: "tab-days"
+- tapOn:
+    id: "days-settings"
+- tapOn:
+    id: "settings-export"
+- assertVisible:
+    id: "export-screen"
+- assertVisible: "One zip file with the audio of all 9 entries.*"
+- takeScreenshot: export
+- tapOn:
+    id: "export-start"
+- runFlow:
+    file: shared/dismiss-share-sheet.yaml
+    env:
+      SHOT: export-sheet
+- extendedWaitUntil:
+    visible:
+      id: "export-progress"
+      text: "Done. The zip has been removed from Oncesaid's storage."
+    timeout: 15000
+- assertNotVisible:
+    id: "export-error"
+- takeScreenshot: export-done
+- tapOn:
+    id: "export-close"
+- assertVisible:
+    id: "settings-screen"
+- tapOn:
+    id: "settings-back"

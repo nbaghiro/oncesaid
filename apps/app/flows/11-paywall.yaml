@@ -1,0 +1,163 @@
+# The paywall in trial, active and expired states. Expired: recording and Ask open the paywall,
+# while old entries still play, share and export. Ends back in a fresh trial.
+appId: app.oncesaid
+name: 11-paywall
+---
+- launchApp
+- runFlow: shared/open.yaml
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=unbuy"
+      EXPECT: '"state": "trial"'
+
+# Trial
+- tapOn:
+    id: "tab-days"
+- tapOn:
+    id: "days-settings"
+- tapOn:
+    id: "settings-plus"
+- assertVisible:
+    id: "paywall-kicker"
+    text: "Free trial, 14 days left"
+- assertVisible:
+    id: "paywall-plan-month"
+    text: "Monthly, \\$4.99 a month"
+- assertVisible:
+    id: "paywall-plan-year"
+    text: "Yearly, \\$39.99 a year"
+- assertVisible:
+    id: "paywall-placeholder"
+- takeScreenshot: paywall-trial
+- scrollUntilVisible:
+    element:
+      id: "paywall-privacy-link"
+- assertVisible:
+    id: "paywall-terms"
+    text: ".*renews automatically.*24 hours.*"
+- assertVisible:
+    id: "paywall-restore"
+- assertVisible:
+    id: "paywall-terms-link"
+- takeScreenshot: paywall-trial-terms
+
+# Active: the stub's yearly purchase closes the paywall and Settings shows the renewal
+- tapOn:
+    id: "paywall-plan-year"
+- tapOn:
+    id: "paywall-subscribe"
+- extendedWaitUntil:
+    visible:
+      id: "settings-screen"
+    timeout: 15000
+- assertVisible:
+    id: "settings-manage"
+- assertVisible:
+    id: "settings-plus"
+    text: "Oncesaid Plus. Renews on .*"
+- takeScreenshot: settings-plus
+- tapOn:
+    id: "settings-plus"
+- assertVisible: ".*Thank you for supporting Oncesaid."
+- assertNotVisible:
+    id: "paywall-subscribe"
+- takeScreenshot: paywall-active
+- tapOn:
+    id: "paywall-close"
+- tapOn:
+    id: "settings-back"
+
+# Expired: no purchase and a trial that started 15 days ago
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=unbuy"
+      EXPECT: '"active": false'
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=trial&state=15"
+      EXPECT: '"state": "expired"'
+- tapOn:
+    id: "tab-record"
+- assertVisible:
+    id: "record-locked"
+- takeScreenshot: record-expired
+- tapOn:
+    id: "record-button"
+- assertVisible:
+    id: "paywall-kicker"
+    text: "Your free trial has ended"
+- takeScreenshot: paywall-expired
+- tapOn:
+    id: "paywall-close"
+- tapOn:
+    id: "tab-ask"
+- assertVisible:
+    id: "ask-locked"
+- takeScreenshot: ask-expired
+- tapOn:
+    id: "ask-see-plus"
+- assertVisible:
+    id: "paywall-screen"
+- tapOn:
+    id: "paywall-close"
+
+# Old entries still play, share and export
+- tapOn:
+    id: "tab-days"
+- scrollUntilVisible:
+    element:
+      id: "days-entry-1"
+- tapOn:
+    id: "days-entry-1"
+- tapOn:
+    id: "moment-play"
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "moment-play"
+    text: "Pause"
+- tapOn:
+    id: "moment-play"
+    retryTapIfNoChange: false
+- tapOn:
+    id: "moment-share"
+- tapOn:
+    id: "share-send"
+- runFlow:
+    file: shared/dismiss-share-sheet.yaml
+    env:
+      SHOT: share-expired
+- assertNotVisible:
+    id: "share-error"
+- tapOn:
+    id: "share-close"
+- tapOn:
+    id: "moment-back"
+- tapOn:
+    id: "days-settings"
+- tapOn:
+    id: "settings-export"
+- tapOn:
+    id: "export-start"
+- runFlow:
+    file: shared/dismiss-share-sheet.yaml
+    env:
+      SHOT: export-expired
+- extendedWaitUntil:
+    visible:
+      id: "export-progress"
+      text: "Done.*"
+    timeout: 15000
+- tapOn:
+    id: "export-close"
+- tapOn:
+    id: "settings-back"
+
+# Back to a fresh trial
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=trial&state=0"
+      EXPECT: '"state": "trial"'

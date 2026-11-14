@@ -1,0 +1,45 @@
+# Share: the moment becomes a captioned clip and the iOS share sheet opens with it.
+appId: app.oncesaid
+name: 07-share
+---
+- launchApp
+- runFlow: shared/open.yaml
+- tapOn:
+    id: "tab-ask"
+- tapOn:
+    id: "ask-input"
+- eraseText
+- inputText: "garden"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "ask-count"
+    timeout: 15000
+- hideKeyboard
+- tapOn:
+    id: "result-0-quote"
+- tapOn:
+    id: "moment-share"
+- assertVisible:
+    id: "share-screen"
+- assertVisible:
+    id: "share-hint"
+    text: "Only this clip leaves your phone."
+- assertVisible:
+    id: "share-quote"
+- takeScreenshot: share
+- tapOn:
+    id: "share-send"
+- runFlow:
+    file: shared/dismiss-share-sheet.yaml
+    env:
+      SHOT: share-sheet
+- assertNotVisible:
+    id: "share-error"
+- assertVisible:
+    id: "share-send"
+    text: "Send clip"
+- tapOn:
+    id: "share-close"
+- assertVisible:
+    id: "moment-screen"

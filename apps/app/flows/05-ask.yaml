@@ -1,0 +1,61 @@
+# Ask: a fixture query returns moments with the matched words marked, a card plays in place, and
+# a tapped result opens at the time the card shows, a few seconds before the match.
+appId: app.oncesaid
+name: 05-ask
+---
+- launchApp
+- runFlow: shared/open.yaml
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=ask&q=tomatoes"
+      EXPECT: "[tomatoes]"
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=ask&q=garden"
+      EXPECT: "[garden]"
+- tapOn:
+    id: "tab-ask"
+- assertVisible:
+    id: "ask-hint"
+- tapOn:
+    id: "ask-input"
+- inputText: "garden"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "ask-count"
+    timeout: 15000
+- assertVisible:
+    id: "result-0-quote"
+    text: ".*\\bgarden\\b.*"
+- hideKeyboard
+- takeScreenshot: ask
+- tapOn:
+    id: "result-0-play"
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "result-0-play"
+    text: "Pause this moment"
+- tapOn:
+    id: "result-0-play"
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "result-0-play"
+    text: "Play this moment"
+- copyTextFrom:
+    id: "result-0"
+- evalScript: ${output.into = maestro.copiedText.match(/(\d+:\d\d) into the entry/)[1]}
+- tapOn:
+    id: "result-0-quote"
+- assertVisible:
+    id: "moment-screen"
+- copyTextFrom:
+    id: "moment-time"
+- assertTrue:
+    condition: ${maestro.copiedText === output.into}
+    label: "The moment opens at ${output.into}, the time on the card"
+- assertTrue:
+    condition: ${output.into !== "0:00"}
+    label: "The garden moment starts inside the entry, not at its start"

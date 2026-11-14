@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decodePeaks, peaksBetween, penLine, resample } from "./peaks.ts";
+import { decodePeaks, lineHeights, peaksBetween, penLine, resample } from "./peaks.ts";
 
 describe("decodePeaks", () => {
     it("maps bytes to 0..1", () => {
@@ -34,5 +34,22 @@ describe("peaksBetween", () => {
         const peaks = Array.from({ length: 200 }, (_, index) => index);
         expect(peaksBetween(peaks, 1, 1.1)).toEqual([50, 51, 52, 53, 54]);
         expect(peaksBetween(peaks, 5, 6)).toEqual([]);
+    });
+});
+
+describe("lineHeights", () => {
+    it("averages each stretch and scales the line by its loudest stretch", () => {
+        expect(lineHeights([0.8, 0.8, 0.4, 0.4], 2)).toEqual([1, 0.25]);
+    });
+
+    it("keeps a quiet line quiet and silence flat", () => {
+        expect(lineHeights([0.25, 0.25], 1)).toEqual([0.25]);
+        expect(lineHeights([0, 0, 0.5, 0.5], 2)).toEqual([0, 1]);
+        expect(lineHeights([], 2)).toEqual([0, 0]);
+        expect(lineHeights([1], 0)).toEqual([]);
+    });
+
+    it("never draws speech flatter than a hair", () => {
+        expect(lineHeights([1, 0.05], 2)).toEqual([1, 0.06]);
     });
 });

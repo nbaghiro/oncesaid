@@ -6,6 +6,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, type GestureResponderEvent } from "react-native";
 
+import { momentWhen } from "./entry-dates.ts";
 import { usePeaks } from "./entry-peaks.ts";
 import { IconButton } from "./icon-button.tsx";
 import { InkButton } from "./ink-button.tsx";
@@ -25,19 +26,6 @@ function number(value: string | undefined): number | null {
     if (value === undefined) return null;
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : null;
-}
-
-function kicker(time: number): string {
-    const date = new Date(time);
-    const day = new Intl.DateTimeFormat(undefined, {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-    }).format(date);
-    const at = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(
-        date,
-    );
-    return `${day} · ${at}`;
 }
 
 function BackButton() {
@@ -169,7 +157,7 @@ function Passage({
     return (
         <>
             <PageHeader
-                kicker={kicker(entry.createdAt)}
+                kicker={momentWhen(entry.createdAt)}
                 title={title}
                 leading={
                     <View style={styles.leading}>

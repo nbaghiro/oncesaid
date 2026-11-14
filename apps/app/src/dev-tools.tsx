@@ -67,7 +67,8 @@ let lastLink: { key: string; at: number } | null = null;
 async function clearAll() {
     await clearJournal();
     deleteAllEntryFiles();
-    await clearSettings(["devAccess"]);
+    // Clears the journal and the purchase stub, not the setup: onboarding and the trial stay.
+    await clearSettings(["devAccess", "onboarded", "trialStartedAt", "locale"]);
     await resetStubPurchases();
     return { ok: true };
 }

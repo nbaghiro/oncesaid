@@ -76,4 +76,19 @@ describe("quoteWindow", () => {
     it("fits a short moment whole", () => {
         expect(quoteWindow([3], 2, 6, 32)).toEqual({ first: 2, last: 6 });
     });
+
+    it("starts at the sentence the match is in", () => {
+        const said = words("we sat in the old house all day. Her garden looked so good today.");
+        expect(quoteWindow([9], 0, 14, 8, said)).toEqual({ first: 8, last: 14 });
+    });
+
+    it("reaches back to a sentence start when it's close", () => {
+        const said = words("Then she said the tomatoes go against the east wall again.");
+        expect(quoteWindow([9], 0, 10, 32, said)).toEqual({ first: 0, last: 10 });
+    });
+
+    it("keeps a few words of context inside a long sentence", () => {
+        const said = words(`${"and then ".repeat(10)}the garden grew`);
+        expect(quoteWindow([21], 0, 22, 8, said)).toEqual({ first: 15, last: 22 });
+    });
 });
