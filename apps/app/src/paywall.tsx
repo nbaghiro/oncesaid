@@ -7,7 +7,7 @@ import { applyPlusStatus, useAccess, usePlusStatus } from "./access.ts";
 import { IconButton } from "./icon-button.tsx";
 import { InkButton } from "./ink-button.tsx";
 import { openPage, PRIVACY_URL, TERMS_URL } from "./legal-links.ts";
-import { FONT, PAPER, TYPE } from "./paper.ts";
+import { FONT, PAPER, SCALE, TYPE } from "./paper.ts";
 import { purchases, type PlusPlan } from "./purchase.ts";
 import { Sheet } from "./sheet.tsx";
 import { fullDate } from "./entry-dates.ts";
@@ -55,8 +55,12 @@ function PlanOption({
                     {selected ? <View style={styles.radioDot} /> : null}
                 </View>
                 <View style={styles.optionWords}>
-                    <Text style={styles.optionName}>{yearly ? "Yearly" : "Monthly"}</Text>
-                    <Text style={styles.optionPrice}>{perPeriod(plan)}</Text>
+                    <Text maxFontSizeMultiplier={SCALE.text} style={styles.optionName}>
+                        {yearly ? "Yearly" : "Monthly"}
+                    </Text>
+                    <Text maxFontSizeMultiplier={SCALE.text} style={styles.optionPrice}>
+                        {perPeriod(plan)}
+                    </Text>
                 </View>
             </View>
         </Pressable>
@@ -145,7 +149,11 @@ export function Paywall() {
     return (
         <Sheet modal scroll testID="paywall-screen">
             <View style={styles.top}>
-                <Text style={styles.kicker} testID="paywall-kicker">
+                <Text
+                    maxFontSizeMultiplier={SCALE.text}
+                    style={styles.kicker}
+                    testID="paywall-kicker"
+                >
                     {kicker}
                 </Text>
                 <IconButton
@@ -156,24 +164,28 @@ export function Paywall() {
                     onPress={() => router.back()}
                 />
             </View>
-            <Text style={styles.title} accessibilityRole="header">
+            <Text
+                maxFontSizeMultiplier={SCALE.text}
+                style={styles.title}
+                accessibilityRole="header"
+            >
                 Oncesaid Plus
             </Text>
 
             {access.state === "expired" ? (
-                <Text style={styles.lead}>
+                <Text maxFontSizeMultiplier={SCALE.text} style={styles.lead}>
                     Recording and Ask need Plus now. Every entry you&apos;ve made stays here to
                     play, share and export, with or without it.
                 </Text>
             ) : access.state === "plus" ? (
-                <Text style={styles.lead}>
+                <Text maxFontSizeMultiplier={SCALE.text} style={styles.lead}>
                     {status.expiresAt
                         ? `${status.willRenew ? "Renews" : "Ends"} on ${fullDate(status.expiresAt)}. `
                         : ""}
                     Thank you for supporting Oncesaid.
                 </Text>
             ) : (
-                <Text style={styles.lead}>
+                <Text maxFontSizeMultiplier={SCALE.text} style={styles.lead}>
                     Your free trial ends on {fullDate(access.trialEndsAt)}. After that, recording
                     and Ask need Plus. Your entries stay playable, shareable and exportable either
                     way.
@@ -184,7 +196,9 @@ export function Paywall() {
                 {INCLUDED.map((line) => (
                     <View key={line} style={styles.includedRow}>
                         <View style={styles.tick} />
-                        <Text style={styles.includedText}>{line}</Text>
+                        <Text maxFontSizeMultiplier={SCALE.text} style={styles.includedText}>
+                            {line}
+                        </Text>
                     </View>
                 ))}
             </View>
@@ -196,7 +210,7 @@ export function Paywall() {
                     ) : null}
                     {plans.kind === "failed" ? (
                         <View style={styles.failed}>
-                            <Text style={styles.body}>
+                            <Text maxFontSizeMultiplier={SCALE.text} style={styles.body}>
                                 Prices couldn&apos;t be loaded. Please check your connection and try
                                 again.
                             </Text>
@@ -222,7 +236,11 @@ export function Paywall() {
                         ))}
                     </View>
                     {list.some((item) => item.placeholder) ? (
-                        <Text style={styles.small} testID="paywall-placeholder">
+                        <Text
+                            maxFontSizeMultiplier={SCALE.text}
+                            style={styles.small}
+                            testID="paywall-placeholder"
+                        >
                             These prices are placeholders for testing. The App Store will show the
                             real ones.
                         </Text>
@@ -244,7 +262,11 @@ export function Paywall() {
                         />
                     ) : null}
                     {plan ? (
-                        <Text style={styles.terms} testID="paywall-terms">
+                        <Text
+                            maxFontSizeMultiplier={SCALE.text}
+                            style={styles.terms}
+                            testID="paywall-terms"
+                        >
                             {`Oncesaid Plus is ${perPeriod(plan)}. ${access.state === "trial" ? `Your ${TRIAL_DAYS}-day free trial runs from when you set up the app and needs no payment details. Subscribing during it starts Plus, and its payment, straight away. ` : ""}Payment is charged to your Apple Account when you confirm. The subscription renews automatically at the same price each ${plan.period} unless you cancel it at least 24 hours before the current period ends. You can manage or cancel it in your Apple Account settings.`}
                         </Text>
                     ) : null}
@@ -252,7 +274,11 @@ export function Paywall() {
             )}
 
             {message ? (
-                <Text style={styles.message} testID="paywall-message">
+                <Text
+                    maxFontSizeMultiplier={SCALE.text}
+                    style={styles.message}
+                    testID="paywall-message"
+                >
                     {message}
                 </Text>
             ) : null}
@@ -268,7 +294,7 @@ export function Paywall() {
                     }}
                     hitSlop={8}
                 >
-                    <Text style={styles.link}>
+                    <Text maxFontSizeMultiplier={SCALE.text} style={styles.link}>
                         {busy === "restore" ? "Restoring" : "Restore purchases"}
                     </Text>
                 </Pressable>
@@ -279,7 +305,9 @@ export function Paywall() {
                     onPress={() => openPage(TERMS_URL)}
                     hitSlop={8}
                 >
-                    <Text style={styles.link}>Terms of Use</Text>
+                    <Text maxFontSizeMultiplier={SCALE.text} style={styles.link}>
+                        Terms of Use
+                    </Text>
                 </Pressable>
                 <Pressable
                     testID="paywall-privacy-link"
@@ -288,7 +316,9 @@ export function Paywall() {
                     onPress={() => openPage(PRIVACY_URL)}
                     hitSlop={8}
                 >
-                    <Text style={styles.link}>Privacy Policy</Text>
+                    <Text maxFontSizeMultiplier={SCALE.text} style={styles.link}>
+                        Privacy Policy
+                    </Text>
                 </Pressable>
             </View>
         </Sheet>
@@ -305,7 +335,7 @@ const styles = StyleSheet.create({
         minHeight: 36,
     },
     kicker: TYPE.kicker,
-    title: { ...TYPE.title, marginTop: -2, marginBottom: 4 },
+    title: { ...TYPE.title, marginTop: -1, marginBottom: 5 },
     lead: { ...TYPE.hint, fontSize: 17, lineHeight: 24, color: PAPER.ink },
     body: TYPE.body,
     included: { marginTop: 16, gap: 10 },

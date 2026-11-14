@@ -12,7 +12,7 @@ import { IconButton } from "./icon-button.tsx";
 import { InkButton } from "./ink-button.tsx";
 import { keepMoment, unkeepMoment, useEntry, useKeptMoment, type Entry } from "./journal.ts";
 import { PageHeader } from "./page-header.tsx";
-import { FONT, PAPER, TYPE } from "./paper.ts";
+import { FONT, PAPER, SCALE, TYPE } from "./paper.ts";
 import { PenLine } from "./pen-line.tsx";
 import { pause, play, playbackState, resume, seek, usePlayback } from "./player.ts";
 import { SaidText } from "./said-text.tsx";
@@ -207,7 +207,11 @@ function Passage({
                         style={styles.karaoke}
                     />
                 ) : (
-                    <Text testID="moment-no-words" style={styles.noWords}>
+                    <Text
+                        maxFontSizeMultiplier={SCALE.text}
+                        testID="moment-no-words"
+                        style={styles.noWords}
+                    >
                         {entry.statusDetail
                             ? `${entry.statusDetail} The recording still plays in full.`
                             : "No words were picked up in this one. It still plays in full."}
@@ -223,10 +227,12 @@ function Passage({
                 }}
             />
             <View style={styles.times}>
-                <Text testID="moment-time" style={styles.time}>
+                <Text maxFontSizeMultiplier={SCALE.text} testID="moment-time" style={styles.time}>
                     {clock(time)}
                 </Text>
-                <Text style={styles.time}>{clock(duration)}</Text>
+                <Text maxFontSizeMultiplier={SCALE.text} style={styles.time}>
+                    {clock(duration)}
+                </Text>
             </View>
             <View style={styles.controls}>
                 <View style={styles.side}>
@@ -281,7 +287,7 @@ export function Moment() {
             {entry === undefined ? null : entry === null || entry.deletedAt !== null ? (
                 <>
                     <PageHeader kicker="Oncesaid" title="Not found" leading={<BackButton />} />
-                    <Text style={styles.noWords}>
+                    <Text maxFontSizeMultiplier={SCALE.text} style={styles.noWords}>
                         This entry isn&apos;t in your journal any more.
                     </Text>
                 </>

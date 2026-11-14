@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { TYPE } from "./paper.ts";
+import { SCALE, TYPE } from "./paper.ts";
 
 type PageHeaderProps = {
     kicker: string;
@@ -19,10 +19,18 @@ export function PageHeader({ kicker, title, actions, leading }: PageHeaderProps)
             {leading ? <View style={styles.leading}>{leading}</View> : null}
             <View style={styles.row}>
                 <View style={styles.words}>
-                    <Text style={styles.kicker} testID="page-kicker">
+                    <Text
+                        maxFontSizeMultiplier={SCALE.label}
+                        style={styles.kicker}
+                        testID="page-kicker"
+                    >
                         {kicker}
                     </Text>
-                    <Text style={styles.title} accessibilityRole="header">
+                    <Text
+                        maxFontSizeMultiplier={SCALE.title}
+                        style={styles.title}
+                        accessibilityRole="header"
+                    >
                         {title}
                     </Text>
                 </View>
@@ -38,6 +46,6 @@ const styles = StyleSheet.create({
     row: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
     words: { flex: 1 },
     kicker: TYPE.kicker,
-    title: { ...TYPE.title, marginTop: -2, marginBottom: -4 },
+    title: { ...TYPE.title, marginTop: -1, marginBottom: -3 },
     actions: { flexDirection: "row", gap: 8, paddingTop: 2 },
 });

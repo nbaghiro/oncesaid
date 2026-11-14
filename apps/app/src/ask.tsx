@@ -1,6 +1,14 @@
 import { router } from "expo-router";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
-import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+    Keyboard,
+    Pressable,
+    StyleSheet,
+    Text,
+    TextInput,
+    useWindowDimensions,
+    View,
+} from "react-native";
 
 import { useAccess } from "./access.ts";
 import { ask, type AskOutcome, type AskResult } from "./ask-index.ts";
@@ -10,7 +18,7 @@ import { InkButton } from "./ink-button.tsx";
 import { audioPath } from "./journal-files.ts";
 import { useJournalVersion } from "./journal.ts";
 import { PageHeader } from "./page-header.tsx";
-import { FONT, PAPER, TYPE } from "./paper.ts";
+import { FONT, PAPER, SCALE, TYPE } from "./paper.ts";
 import { pause, play, resume, usePlayback } from "./player.ts";
 import { SearchStreak } from "./search-streak.tsx";
 import { Sheet } from "./sheet.tsx";
@@ -109,6 +117,7 @@ export function Ask() {
 
     const results = search && "outcome" in search ? search.outcome.results : [];
     const locked = !access.canAsk;
+    const inputScale = Math.min(Math.max(useWindowDimensions().fontScale, 1), SCALE.text);
 
     return (
         <Sheet tabs scroll testID="ask-screen">
@@ -132,11 +141,16 @@ export function Ask() {
                 <View style={styles.mic}>
                     <Icon name="mic" size={18} color={PAPER.ink} />
                 </View>
+                {/* Scaled by hand: iOS doesn't scale a TextInput's placeholder with its text. */}
                 <TextInput
+                    allowFontScaling={false}
                     ref={input}
                     testID="ask-input"
                     accessibilityLabel="Ask your journal"
-                    style={styles.input}
+                    style={[
+                        styles.input,
+                        { fontSize: 18 * inputScale, minHeight: 28 * inputScale },
+                    ]}
                     value={query}
                     onChangeText={(text) => {
                         setQuery(text);
@@ -155,7 +169,11 @@ export function Ask() {
             </Pressable>
             {locked ? (
                 <View style={styles.lockedBlock}>
-                    <Text testID="ask-locked" style={styles.locked}>
+                    <Text
+                        maxFontSizeMultiplier={SCALE.text}
+                        testID="ask-locked"
+                        style={styles.locked}
+                    >
                         Your free trial has ended. Searching your journal needs Oncesaid Plus. Every
                         entry is still in Days to play, share and export.
                     </Text>
@@ -167,23 +185,27 @@ export function Ask() {
                     />
                 </View>
             ) : search === null ? (
-                <Text testID="ask-hint" style={styles.hint}>
+                <Text maxFontSizeMultiplier={SCALE.text} testID="ask-hint" style={styles.hint}>
                     Ask in your own words. You&apos;ll get the moments where you said it, and each
                     one plays in your voice from just before the words that matched.
                 </Text>
             ) : "failed" in search ? (
-                <Text testID="ask-failed" style={styles.hint}>
+                <Text maxFontSizeMultiplier={SCALE.text} testID="ask-failed" style={styles.hint}>
                     Your journal couldn&apos;t be searched just now. Please try again.
                 </Text>
             ) : results.length === 0 ? (
-                <Text testID="ask-empty" style={styles.hint}>
+                <Text maxFontSizeMultiplier={SCALE.text} testID="ask-empty" style={styles.hint}>
                     {searching
                         ? "Searching your journal."
                         : "Nothing you've said matches that yet. Try a name, a place or another word."}
                 </Text>
             ) : (
                 <>
-                    <Text testID="ask-count" style={styles.found}>
+                    <Text
+                        maxFontSizeMultiplier={SCALE.text}
+                        testID="ask-count"
+                        style={styles.found}
+                    >
                         {found(results.length)}
                     </Text>
                     {results.map((result, index) => {

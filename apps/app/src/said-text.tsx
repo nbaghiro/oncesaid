@@ -1,6 +1,6 @@
 import { StyleSheet, Text, type StyleProp, type TextStyle } from "react-native";
 
-import { PAPER } from "./paper.ts";
+import { PAPER, SCALE } from "./paper.ts";
 
 type SaidTextProps = {
     words: readonly { text: string }[];
@@ -52,9 +52,14 @@ export function SaidText({
         }
     });
     return (
-        <Text style={style} numberOfLines={numberOfLines} testID={testID}>
+        <Text
+            maxFontSizeMultiplier={SCALE.text}
+            style={style}
+            numberOfLines={numberOfLines}
+            testID={testID}
+        >
             {runs.map((run, index) => (
-                <Text key={index} style={styles[run.kind]}>
+                <Text maxFontSizeMultiplier={SCALE.text} key={index} style={styles[run.kind]}>
                     {run.text}
                 </Text>
             ))}

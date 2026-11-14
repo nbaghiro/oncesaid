@@ -4,11 +4,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, G, LinearGradient, Mask, Rect, Stop } from "react-native-svg";
 
 import { Icon, type IconName } from "./icons.tsx";
-import { FONT, PAPER } from "./paper.ts";
+import { FONT, PAPER, SCALE } from "./paper.ts";
 import { GridLines } from "./grid-lines.tsx";
 
 const FADE = 22;
-const BAR = 10 + 44 + 5 + 14 + 6;
+/** The label line grows with text size up to `SCALE.label`, and the bar is sized for that. */
+const LABEL_LINE = Math.ceil(14 * SCALE.label);
+const BAR = 10 + 44 + 5 + LABEL_LINE + 6;
 
 const TABS: Record<string, { label: string; icon: IconName; testID: string }> = {
     index: { label: "Record", icon: "record", testID: "tab-record" },
@@ -85,7 +87,11 @@ export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarPr
                             <View style={[styles.button, focused && styles.buttonOn]}>
                                 <Icon name={tab.icon} color={focused ? PAPER.sheet : PAPER.ink} />
                             </View>
-                            <Text style={[styles.label, focused && styles.labelOn]}>
+                            <Text
+                                maxFontSizeMultiplier={SCALE.label}
+                                numberOfLines={1}
+                                style={[styles.label, focused && styles.labelOn]}
+                            >
                                 {tab.label}
                             </Text>
                         </Pressable>
@@ -101,12 +107,12 @@ const styles = StyleSheet.create({
     row: {
         marginTop: FADE,
         flexDirection: "row",
-        justifyContent: "space-around",
+        justifyContent: "space-between",
         alignItems: "flex-start",
         paddingTop: 10,
         paddingHorizontal: 6,
     },
-    tab: { alignItems: "center", gap: 5, minWidth: 64 },
+    tab: { flex: 1, alignItems: "center", gap: 5 },
     button: {
         width: 44,
         height: 44,
@@ -118,6 +124,6 @@ const styles = StyleSheet.create({
         justifyContent: "center",
     },
     buttonOn: { backgroundColor: PAPER.ink },
-    label: { fontFamily: FONT.labelMedium, fontSize: 11, lineHeight: 14, color: PAPER.soft },
+    label: { fontFamily: FONT.labelMedium, fontSize: 11, color: PAPER.soft },
     labelOn: { fontFamily: FONT.labelSemiBold, color: PAPER.ink },
 });

@@ -9,7 +9,7 @@ import { useEntryStats } from "./journal.ts";
 import { openPage, PRIVACY_URL, SUBSCRIPTIONS_URL, TERMS_URL } from "./legal-links.ts";
 import { languageName } from "./language-name.ts";
 import { PageHeader } from "./page-header.tsx";
-import { FONT, PAPER, TYPE } from "./paper.ts";
+import { FONT, PAPER, SCALE, TYPE } from "./paper.ts";
 import { purchases } from "./purchase.ts";
 import { journalLocale } from "./settings.ts";
 import { Sheet } from "./sheet.tsx";
@@ -20,7 +20,9 @@ const DAY = 86_400_000;
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
         <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{title}</Text>
+            <Text maxFontSizeMultiplier={SCALE.text} style={styles.sectionTitle}>
+                {title}
+            </Text>
             <View style={styles.rows}>{children}</View>
         </View>
     );
@@ -42,10 +44,20 @@ function Row({
     const content = (
         <>
             <View style={styles.rowWords}>
-                <Text style={styles.rowLabel}>{label}</Text>
-                {detail ? <Text style={styles.rowDetail}>{detail}</Text> : null}
+                <Text maxFontSizeMultiplier={SCALE.text} style={styles.rowLabel}>
+                    {label}
+                </Text>
+                {detail ? (
+                    <Text maxFontSizeMultiplier={SCALE.text} style={styles.rowDetail}>
+                        {detail}
+                    </Text>
+                ) : null}
             </View>
-            {onPress ? <Text style={styles.chevron}>›</Text> : null}
+            {onPress ? (
+                <Text maxFontSizeMultiplier={SCALE.text} style={styles.chevron}>
+                    ›
+                </Text>
+            ) : null}
         </>
     );
     const style = [styles.row, last && styles.rowLast];

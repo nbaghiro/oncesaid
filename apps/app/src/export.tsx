@@ -7,7 +7,7 @@ import { clearExports, writeExport, type ExportProgress } from "./archive.ts";
 import { IconButton } from "./icon-button.tsx";
 import { InkButton } from "./ink-button.tsx";
 import { useEntryStats } from "./journal.ts";
-import { PAPER, TYPE } from "./paper.ts";
+import { PAPER, SCALE, TYPE } from "./paper.ts";
 import { Sheet } from "./sheet.tsx";
 
 type Phase = "ready" | "writing" | "sharing" | "done" | "failed";
@@ -50,7 +50,9 @@ export function ExportEverything() {
     return (
         <Sheet modal testID="export-screen">
             <View style={styles.top}>
-                <Text style={styles.kicker}>Your journal, as files</Text>
+                <Text maxFontSizeMultiplier={SCALE.text} style={styles.kicker}>
+                    Your journal, as files
+                </Text>
                 <IconButton
                     icon="close"
                     label="Close"
@@ -60,10 +62,14 @@ export function ExportEverything() {
                     onPress={() => router.back()}
                 />
             </View>
-            <Text style={styles.title} accessibilityRole="header">
+            <Text
+                maxFontSizeMultiplier={SCALE.text}
+                style={styles.title}
+                accessibilityRole="header"
+            >
                 Export everything
             </Text>
-            <Text style={styles.lead}>
+            <Text maxFontSizeMultiplier={SCALE.text} style={styles.lead}>
                 {`One zip file with the audio of ${count === 1 ? "your entry" : `all ${count} entries`}, a transcript file with every word and its time, and your kept moments. You choose where it goes next, such as Files or AirDrop.`}
             </Text>
             {busy || phase === "done" ? (
@@ -71,7 +77,11 @@ export function ExportEverything() {
                     <View style={styles.track}>
                         <View style={[styles.fill, { width: `${Math.round(fraction * 100)}%` }]} />
                     </View>
-                    <Text style={styles.label} testID="export-progress">
+                    <Text
+                        maxFontSizeMultiplier={SCALE.text}
+                        style={styles.label}
+                        testID="export-progress"
+                    >
                         {phase === "done"
                             ? "The share sheet is closed. Export again if you need another copy."
                             : `${megabytes(progress.written)} of ${megabytes(progress.total)}`}
@@ -79,12 +89,12 @@ export function ExportEverything() {
                 </View>
             ) : null}
             {error ? (
-                <Text style={styles.error} testID="export-error">
+                <Text maxFontSizeMultiplier={SCALE.text} style={styles.error} testID="export-error">
                     {error}
                 </Text>
             ) : null}
             <View style={styles.spacer} />
-            <Text style={styles.hint}>
+            <Text maxFontSizeMultiplier={SCALE.text} style={styles.hint}>
                 Only the zip leaves your phone, and only where you send it.
             </Text>
             <InkButton
@@ -113,7 +123,7 @@ const styles = StyleSheet.create({
         minHeight: 36,
     },
     kicker: TYPE.kicker,
-    title: { ...TYPE.title, marginTop: -2, marginBottom: 4 },
+    title: { ...TYPE.title, marginTop: -1, marginBottom: 5 },
     lead: { ...TYPE.hint, fontSize: 17, lineHeight: 24, color: PAPER.ink },
     progress: { gap: 8, marginTop: 20 },
     track: {

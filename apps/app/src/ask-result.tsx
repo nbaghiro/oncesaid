@@ -7,7 +7,7 @@ import type { AskResult, AskWord } from "./ask-index.ts";
 import { shortDay } from "./entry-dates.ts";
 import { usePeaks } from "./entry-peaks.ts";
 import { IconButton } from "./icon-button.tsx";
-import { FONT, PAPER } from "./paper.ts";
+import { FONT, PAPER, SCALE } from "./paper.ts";
 import { PenLine } from "./pen-line.tsx";
 import { SaidText } from "./said-text.tsx";
 
@@ -63,6 +63,7 @@ function Quote({
             {width > 0 && count === null ? (
                 <View style={[styles.measure, { width: width - BESIDE }]} pointerEvents="none">
                     <Text
+                        maxFontSizeMultiplier={SCALE.text}
                         style={styles.quote}
                         onTextLayout={(event) => {
                             const first = event.nativeEvent.lines[0]?.text ?? "";
@@ -121,7 +122,11 @@ export function AskResultCard({
             onPress={onOpen}
             style={({ pressed }) => [styles.card, pressed && styles.pressed]}
         >
-            <Text style={styles.when} accessibilityElementsHidden>
+            <Text
+                maxFontSizeMultiplier={SCALE.label}
+                style={styles.when}
+                accessibilityElementsHidden
+            >
                 {when}
             </Text>
             <Quote

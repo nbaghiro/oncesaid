@@ -9,7 +9,7 @@ import { usePeaks } from "./entry-peaks.ts";
 import { IconButton } from "./icon-button.tsx";
 import { InkButton } from "./ink-button.tsx";
 import { useEntry, type Entry } from "./journal.ts";
-import { PAPER, TYPE } from "./paper.ts";
+import { PAPER, SCALE, TYPE } from "./paper.ts";
 import { ShareCard, ShareFrame, FRAME } from "./share-card.tsx";
 import {
     clipErrorMessage,
@@ -56,7 +56,9 @@ export function Share() {
     return (
         <Sheet modal testID="share-screen">
             <View style={styles.top}>
-                <Text style={styles.kicker}>Share this moment</Text>
+                <Text maxFontSizeMultiplier={SCALE.text} style={styles.kicker}>
+                    Share this moment
+                </Text>
                 <IconButton
                     icon="close"
                     label="Close"
@@ -66,7 +68,7 @@ export function Share() {
                 />
             </View>
             {entry === undefined ? null : entry === null || plan === null ? (
-                <Text style={styles.note} testID="share-missing">
+                <Text maxFontSizeMultiplier={SCALE.text} style={styles.note} testID="share-missing">
                     This moment can&apos;t be shared. Its entry may have been deleted, or it has no
                     words to show.
                 </Text>
@@ -148,13 +150,17 @@ function ShareBody({ entry, plan, peaks }: { entry: Entry; plan: ClipPlan; peaks
                     />
                 </View>
                 <View style={styles.spacer} />
-                <Text style={styles.hint} testID="share-hint">
+                <Text maxFontSizeMultiplier={SCALE.text} style={styles.hint} testID="share-hint">
                     {busy
                         ? "Keep Oncesaid open while the clip is made."
                         : "Only this clip leaves your phone."}
                 </Text>
                 {phase.kind === "failed" ? (
-                    <Text style={styles.error} testID="share-error">
+                    <Text
+                        maxFontSizeMultiplier={SCALE.text}
+                        style={styles.error}
+                        testID="share-error"
+                    >
                         {phase.message}
                     </Text>
                 ) : null}

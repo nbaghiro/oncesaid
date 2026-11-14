@@ -18,7 +18,7 @@ import type { InterruptionReason } from "../modules/record/record.ts";
 import { useAccess } from "./access.ts";
 import { InkButton } from "./ink-button.tsx";
 import { PageHeader } from "./page-header.tsx";
-import { PAPER, TYPE } from "./paper.ts";
+import { PAPER, SCALE, TYPE } from "./paper.ts";
 import { PenLine } from "./pen-line.tsx";
 import { pause as pausePlayback } from "./player.ts";
 import { recordPreview } from "./record-preview.ts";
@@ -206,6 +206,7 @@ export function Record() {
             <View style={[styles.timerRow, locked && styles.hidden]}>
                 {state.phase === "recording" ? <View style={styles.timerDot} /> : null}
                 <Text
+                    maxFontSizeMultiplier={SCALE.text}
                     testID="record-timer"
                     style={[styles.timer, state.phase !== "recording" && styles.timerQuiet]}
                 >
@@ -213,7 +214,7 @@ export function Record() {
                 </Text>
             </View>
             {note ? (
-                <Text testID="record-note" style={styles.note}>
+                <Text maxFontSizeMultiplier={SCALE.text} testID="record-note" style={styles.note}>
                     {note}
                 </Text>
             ) : null}
@@ -224,15 +225,25 @@ export function Record() {
                 onContentSizeChange={() => scroller.current?.scrollToEnd({ animated: true })}
             >
                 {locked ? (
-                    <Text testID="record-locked" style={styles.locked}>
+                    <Text
+                        maxFontSizeMultiplier={SCALE.text}
+                        testID="record-locked"
+                        style={styles.locked}
+                    >
                         Your free trial has ended. Recording new entries needs Oncesaid Plus.
                         Everything you&apos;ve recorded stays here to play, share and export.
                     </Text>
                 ) : (
-                    <Text testID="record-live" style={styles.liveText}>
+                    <Text
+                        maxFontSizeMultiplier={SCALE.text}
+                        testID="record-live"
+                        style={styles.liveText}
+                    >
                         {state.said}
                         {state.said && state.forming ? " " : ""}
-                        <Text style={styles.forming}>{state.forming}</Text>
+                        <Text maxFontSizeMultiplier={SCALE.text} style={styles.forming}>
+                            {state.forming}
+                        </Text>
                     </Text>
                 )}
             </ScrollView>
@@ -280,7 +291,7 @@ export function Record() {
                     style={styles.plus}
                 />
             ) : (
-                <Text testID="record-hint" style={styles.hint}>
+                <Text maxFontSizeMultiplier={SCALE.text} testID="record-hint" style={styles.hint}>
                     {hint}
                 </Text>
             )}

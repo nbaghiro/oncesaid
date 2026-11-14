@@ -43,7 +43,9 @@ export function ShareCard({ kicker, words, peaks, length, current, played = 1 }:
             <View style={styles.shadow} />
             <View style={styles.card}>
                 <GridLines square={16} top={9} left={19} />
-                <Text style={styles.kicker}>{kicker}</Text>
+                <Text allowFontScaling={false} style={styles.kicker}>
+                    {kicker}
+                </Text>
                 <SaidText
                     words={quoted(words)}
                     {...(current === undefined ? {} : { current })}
@@ -52,8 +54,12 @@ export function ShareCard({ kicker, words, peaks, length, current, played = 1 }:
                 />
                 <PenLine peaks={peaks} height={30} played={played} points={44} />
                 <View style={styles.sig}>
-                    <Text style={styles.sigText}>{length}</Text>
-                    <Text style={styles.sigText}>Oncesaid</Text>
+                    <Text allowFontScaling={false} style={styles.sigText}>
+                        {length}
+                    </Text>
+                    <Text allowFontScaling={false} style={styles.sigText}>
+                        Oncesaid
+                    </Text>
                 </View>
             </View>
         </View>

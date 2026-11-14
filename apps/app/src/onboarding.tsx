@@ -10,7 +10,7 @@ import {
 import { InkButton } from "./ink-button.tsx";
 import { languageName } from "./language-name.ts";
 import { PageHeader } from "./page-header.tsx";
-import { FONT, PAPER, TYPE } from "./paper.ts";
+import { FONT, PAPER, SCALE, TYPE } from "./paper.ts";
 import { PenLine } from "./pen-line.tsx";
 import { finishOnboarding, journalLocale } from "./settings.ts";
 import { Sheet } from "./sheet.tsx";
@@ -81,17 +81,17 @@ function Intro() {
     return (
         <>
             <PageHeader kicker="Welcome to Oncesaid" title="A journal you speak" />
-            <Text style={styles.lead}>
+            <Text maxFontSizeMultiplier={SCALE.text} style={styles.lead}>
                 Tap once and talk. Your words appear as you speak, and the entry saves itself.
             </Text>
             <View style={styles.sample}>
-                <Text style={styles.sampleText}>
+                <Text maxFontSizeMultiplier={SCALE.text} style={styles.sampleText}>
                     Long day at the studio. I think I finally know what I want to say to Sam about
                     spring.
                 </Text>
                 <PenLine peaks={SAMPLE} height={44} played={1} points={56} />
             </View>
-            <Text style={styles.lead}>
+            <Text maxFontSizeMultiplier={SCALE.text} style={styles.lead}>
                 Later, ask what you said about something, and Oncesaid plays the moment back in your
                 own voice.
             </Text>
@@ -103,12 +103,12 @@ function Private() {
     return (
         <>
             <PageHeader kicker="Where your journal lives" title="On this iPhone" />
-            <Text style={styles.lead}>
+            <Text maxFontSizeMultiplier={SCALE.text} style={styles.lead}>
                 Your recordings and their words are stored on this phone. There&apos;s no account,
                 and Oncesaid never sends them to a server. Speech is turned into text on the phone
                 too.
             </Text>
-            <Text style={styles.lead}>
+            <Text maxFontSizeMultiplier={SCALE.text} style={styles.lead}>
                 They leave the phone only when you send a clip of a moment or export your journal,
                 or as part of your iPhone&apos;s own iCloud backup if it&apos;s turned on.
             </Text>
@@ -119,8 +119,12 @@ function Private() {
 function Step({ title, detail, action }: { title: string; detail: string; action?: ReactNode }) {
     return (
         <View style={styles.step}>
-            <Text style={styles.stepTitle}>{title}</Text>
-            <Text style={styles.stepDetail}>{detail}</Text>
+            <Text maxFontSizeMultiplier={SCALE.text} style={styles.stepTitle}>
+                {title}
+            </Text>
+            <Text maxFontSizeMultiplier={SCALE.text} style={styles.stepDetail}>
+                {detail}
+            </Text>
             {action ? <View style={styles.stepAction}>{action}</View> : null}
         </View>
     );
@@ -192,7 +196,7 @@ function Permissions() {
     return (
         <>
             <PageHeader kicker="Two permissions" title="Microphone and speech" />
-            <Text style={styles.lead}>
+            <Text maxFontSizeMultiplier={SCALE.text} style={styles.lead}>
                 iPhone asks before an app can use either. Both are used only on this phone.
             </Text>
             <Step
@@ -262,7 +266,11 @@ export function Onboarding() {
             </View>
             <Dots page={page} />
             {last ? (
-                <Text style={styles.trial} testID="onboarding-trial">
+                <Text
+                    maxFontSizeMultiplier={SCALE.text}
+                    style={styles.trial}
+                    testID="onboarding-trial"
+                >
                     Your {TRIAL_DAYS}-day free trial starts when you tap Start. It needs no payment
                     details.
                 </Text>

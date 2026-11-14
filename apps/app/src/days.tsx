@@ -17,7 +17,7 @@ import {
     type EntrySummary,
 } from "./journal.ts";
 import { PageHeader } from "./page-header.tsx";
-import { PAGE, PAPER, TYPE } from "./paper.ts";
+import { PAGE, PAPER, SCALE, TYPE } from "./paper.ts";
 import { journalFile } from "./journal-files.ts";
 import { PenLine } from "./pen-line.tsx";
 import { stopIfPlaying } from "./player.ts";
@@ -107,10 +107,20 @@ function EntryRow({ entry, index, last }: { entry: EntrySummary; index: number; 
             ]}
         >
             <View style={styles.meta}>
-                <Text style={[styles.label, styles.when]}>{when}</Text>
-                {length ? <Text style={[styles.label, styles.length]}>{length}</Text> : null}
+                <Text maxFontSizeMultiplier={SCALE.label} style={[styles.label, styles.when]}>
+                    {when}
+                </Text>
+                {length ? (
+                    <Text maxFontSizeMultiplier={SCALE.label} style={[styles.label, styles.length]}>
+                        {length}
+                    </Text>
+                ) : null}
             </View>
-            <Text style={[styles.line, line.quiet && styles.quiet]} numberOfLines={3}>
+            <Text
+                maxFontSizeMultiplier={SCALE.text}
+                style={[styles.line, line.quiet && styles.quiet]}
+                numberOfLines={3}
+            >
                 {line.text}
             </Text>
             {playable ? <PenLine peaks={peaks} height={18} points={60} /> : null}
@@ -148,7 +158,7 @@ function YearSquares({ wide, onToggle }: { wide: boolean; onToggle: () => void }
 function EmptyJournal() {
     return (
         <View style={styles.empty} testID="days-empty">
-            <Text style={styles.emptyText}>
+            <Text maxFontSizeMultiplier={SCALE.text} style={styles.emptyText}>
                 Your entries will show up here, newest first. Each day you record something fills in
                 a square.
             </Text>

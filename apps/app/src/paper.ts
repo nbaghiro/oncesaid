@@ -39,6 +39,12 @@ export const GRID_ORIGIN = { x: 19, y: 9 } as const;
 /** Page margins from the design: 22 pt at the sides, 10 pt under the status bar. */
 export const PAGE = { side: 22, top: 10 } as const;
 
+/**
+ * The most each kind of text grows with the person's text size (`maxFontSizeMultiplier`). Without
+ * a cap the largest accessibility sizes push the record button and tab labels off the screen.
+ */
+export const SCALE = { title: 1.35, label: 1.35, text: 1.6 } as const;
+
 /** Text styles from the design, for `StyleSheet` spreads. */
 export const TYPE = {
     kicker: {
@@ -47,7 +53,7 @@ export const TYPE = {
         letterSpacing: 0.24,
         color: PAPER.soft,
     },
-    title: { fontFamily: FONT.saidBold, fontSize: 30, lineHeight: 42, color: PAPER.ink },
+    title: { fontFamily: FONT.saidBold, fontSize: 30, lineHeight: 40, color: PAPER.ink },
     live: { fontFamily: FONT.said, fontSize: 21, lineHeight: 30, color: PAPER.ink },
     said: { fontFamily: FONT.said, fontSize: 17, lineHeight: 22, color: PAPER.ink },
     hint: { fontFamily: FONT.said, fontSize: 15, lineHeight: 21, color: PAPER.soft },

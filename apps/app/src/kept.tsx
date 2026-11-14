@@ -14,7 +14,7 @@ import {
     type KeptMoment,
 } from "./journal.ts";
 import { PageHeader } from "./page-header.tsx";
-import { PAPER, TYPE } from "./paper.ts";
+import { PAPER, SCALE, TYPE } from "./paper.ts";
 import { PenLine } from "./pen-line.tsx";
 import { Sheet } from "./sheet.tsx";
 import { shortDay } from "./entry-dates.ts";
@@ -57,6 +57,7 @@ function QuoteAround({ text, beside }: { text: string; beside: number }) {
     if (!ready) {
         return (
             <Text
+                maxFontSizeMultiplier={SCALE.text}
                 style={[styles.quote, { marginRight: PLAY + PLAY_GAP }]}
                 onTextLayout={(event) => {
                     const lines = event.nativeEvent.lines.slice(0, beside);
@@ -72,8 +73,17 @@ function QuoteAround({ text, beside }: { text: string; beside: number }) {
     const tail = text.slice(split.at).trimStart();
     return (
         <View>
-            <Text style={[styles.quote, { marginRight: PLAY + PLAY_GAP }]}>{head}</Text>
-            {tail ? <Text style={styles.quote}>{tail}</Text> : null}
+            <Text
+                maxFontSizeMultiplier={SCALE.text}
+                style={[styles.quote, { marginRight: PLAY + PLAY_GAP }]}
+            >
+                {head}
+            </Text>
+            {tail ? (
+                <Text maxFontSizeMultiplier={SCALE.text} style={styles.quote}>
+                    {tail}
+                </Text>
+            ) : null}
         </View>
     );
 }
@@ -111,6 +121,7 @@ function KeptCard({
                 />
             </View>
             <Text
+                maxFontSizeMultiplier={SCALE.text}
                 style={[styles.when, { marginRight: PLAY + PLAY_GAP }]}
                 accessibilityElementsHidden
             >
@@ -161,7 +172,7 @@ export function Kept() {
                 }
             />
             {kept !== undefined && kept.length === 0 ? (
-                <Text style={styles.empty} testID="kept-empty">
+                <Text maxFontSizeMultiplier={SCALE.text} style={styles.empty} testID="kept-empty">
                     Nothing kept yet. While a moment plays, tap Keep to save it here.
                 </Text>
             ) : null}
@@ -175,7 +186,11 @@ export function Kept() {
                     />
                 ))}
             </View>
-            {count > 0 ? <Text style={styles.foot}>Long-press a moment to remove it.</Text> : null}
+            {count > 0 ? (
+                <Text maxFontSizeMultiplier={SCALE.text} style={styles.foot}>
+                    Long-press a moment to remove it.
+                </Text>
+            ) : null}
         </Sheet>
     );
 }

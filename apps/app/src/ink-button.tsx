@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native";
 
 import { Icon, type IconName } from "./icons.tsx";
-import { FONT, PAPER } from "./paper.ts";
+import { FONT, PAPER, SCALE } from "./paper.ts";
 
 type InkButtonProps = {
     label: string;
@@ -42,7 +42,12 @@ export function InkButton({
             ]}
         >
             {icon ? <Icon name={icon} size={15} color={solid ? PAPER.sheet : PAPER.ink} /> : null}
-            <Text style={solid ? styles.solidText : styles.ghostText}>{label}</Text>
+            <Text
+                maxFontSizeMultiplier={SCALE.text}
+                style={solid ? styles.solidText : styles.ghostText}
+            >
+                {label}
+            </Text>
         </Pressable>
     );
 }
