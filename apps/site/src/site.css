@@ -243,16 +243,18 @@ header.top .end {
     box-shadow: 0 calc(var(--w) * 0.22) 0 #8d9198;
 }
 
-/* A sheet of paper with soft depth. A bare leaf is a crop that already has its own border. */
+/* A sheet of paper with soft depth, holding a close-up from the app. The close-up brings the
+   app's own squared paper, so the sheet is plain and the crop fills it: two grids never overlap.
+   A bare leaf is a crop that already has its own border. */
 .leaf {
     position: relative;
+    overflow: hidden;
     background-color: #fdfcf9;
-    background-image:
-        linear-gradient(rgba(219, 227, 234, 0.55) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(219, 227, 234, 0.55) 1px, transparent 1px);
-    background-size: 20px 20px;
     border-radius: 16px;
     box-shadow: var(--shadow-sheet);
+}
+.leaf:not(.bare) .crop {
+    border-radius: 0;
 }
 .leaf.bare {
     background: none;
