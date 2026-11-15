@@ -1,6 +1,7 @@
 #!/bin/sh
 # Generates the sample journal's audio and peaks from sample-journal.json with macOS speech, then
-# transcribes each file with SpeechTranscriber. Needs macOS 26 with Xcode 26, and Node.
+# transcribes each file with SpeechTranscriber, using the app's own word timing code. The seed
+# (src/seed.ts) puts the result in a test account's backup. Needs macOS 26 with Xcode 26, and Node.
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d)"
@@ -19,7 +20,6 @@ for (const entry of journal.entries) console.log(entry.name + "\t" + entry.text)
 done
 
 xcrun swiftc -parse-as-library -target "$(uname -m)-apple-macos26.0" \
-    "$here/../modules/transcribe/ios/TranscriptWords.swift" "$here/transcribe-fixtures.swift" \
+    "$here/../../app/modules/transcribe/ios/TranscriptWords.swift" "$here/transcribe-fixtures.swift" \
     -o "$work/transcribe"
 "$work/transcribe" "$here/audio" "$here/transcripts"
-node "$here/make-sample-files.mjs"

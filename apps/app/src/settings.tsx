@@ -237,7 +237,7 @@ export function Settings() {
                 {__DEV__ ? (
                     <Row
                         label="Development tools"
-                        detail="Plus state, the sample journal and module checks."
+                        detail="Plus state, the journal and module checks."
                         testID="settings-dev"
                         last
                         onPress={() => router.push("/dev")}

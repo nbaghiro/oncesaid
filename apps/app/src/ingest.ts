@@ -20,8 +20,6 @@ import { absolute, journalFile, manifestSeconds } from "./journal-files.ts";
 export type IngestOptions = {
     /** The live transcript from recording, used when it has words. */
     live?: Transcript | null;
-    /** Used when the file can't be transcribed. The sample journal passes its stored words. */
-    fallback?: Transcript;
 };
 
 const EMBED_BATCH = 32;
@@ -78,20 +76,10 @@ async function wordsFor(
     }
     try {
         const transcript = await Transcriber.transcribeFile({ file, locale: entry.locale });
-        if (transcript.words.length > 0 || !options.fallback) {
-            return { transcript, detail: null, retry: false };
-        }
+        return { transcript, detail: null, retry: false };
     } catch (error) {
-        if (options.fallback) {
-            return {
-                transcript: options.fallback,
-                detail: recordErrorMessage(error),
-                retry: false,
-            };
-        }
         return { transcript: null, ...transcribeProblem(error, entry) };
     }
-    return { transcript: options.fallback ?? null, detail: null, retry: false };
 }
 
 async function transcribe(entry: Entry, options: IngestOptions): Promise<Entry | null> {

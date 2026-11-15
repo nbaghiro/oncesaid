@@ -31,7 +31,7 @@ import { clearSettings, getSetting, setSetting, useSetting, type DevAccess } fro
 
 /**
  * Development builds only. Every action can also run from a link, which writes its report to
- * `Documents/module-checks/<name>.json`: `oncesaid://dev?run=sample`, `?run=ask&q=garden`,
+ * `Documents/module-checks/<name>.json`: `oncesaid://dev?run=ask&q=garden`,
  * `?run=entries`, `?run=clear`, `?run=reindex`, `?run=access&state=expired`, `?run=delete&id=`,
  * `?run=keep&id=` (keeps the entry's first words) and `?run=export&keep=1` (writes the zip and
  * leaves it in Caches/exports instead of opening the share sheet), `?run=buy&state=year` and
@@ -43,28 +43,6 @@ import { clearSettings, getSetting, setSetting, useSetting, type DevAccess } fro
 
 const DAY = 86_400_000;
 const STATES: DevAccess[] = ["real", "trial", "plus", "expired"];
-
-let sampleLoading: Promise<unknown> | null = null;
-
-async function importSample() {
-    // Inside `if (__DEV__)` so the production bundle drops the import and the fixtures with it.
-    if (__DEV__) {
-        const { loadSampleJournal } = await import("./sample-journal.ts");
-        const report = await loadSampleJournal();
-        return { ok: true, ...report, entries: await entriesReport() };
-    }
-    return { ok: false };
-}
-
-async function loadSample() {
-    if (sampleLoading) return sampleLoading;
-    sampleLoading = importSample();
-    try {
-        return await sampleLoading;
-    } finally {
-        sampleLoading = null;
-    }
-}
 
 /** A link can reach the screen twice (mount and URL event), so the same link runs once. */
 let lastLink: { key: string; at: number } | null = null;
@@ -136,8 +114,6 @@ async function runAction(
     params: Record<string, string | undefined>,
 ): Promise<unknown> {
     switch (name) {
-        case "sample":
-            return loadSample();
         case "clear":
             return clearAll();
         case "entries":
@@ -371,14 +347,6 @@ export function DevTools() {
 
                 <Section title="Journal">
                     <View style={styles.row}>
-                        <Chip
-                            label={busy === "sample" ? "Loading..." : "Load sample journal"}
-                            testID="dev-load-sample"
-                            disabled={busy !== null}
-                            onPress={() => {
-                                run("sample").catch(() => setBusy(null));
-                            }}
-                        />
                         <Chip
                             label="Clear journal"
                             testID="dev-clear"

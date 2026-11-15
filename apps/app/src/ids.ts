@@ -11,7 +11,7 @@ const next = monotonicFactory(random);
 
 /**
  * A new ULID, made on the phone so two devices never make the same id. Ids made now are
- * monotonic; an id for a time in the past (the sample journal) carries that time instead.
+ * monotonic; an id for a time in the past carries that time instead.
  */
 export function newId(time?: number): string {
     return time === undefined ? next() : ulid(time, random);

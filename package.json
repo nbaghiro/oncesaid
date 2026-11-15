@@ -15,7 +15,7 @@
         "typecheck": "pnpm -r --if-present typecheck",
         "test": "pnpm -r --if-present test",
         "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
-        "api": "docker compose up -d --wait && pnpm --filter api dev"
+        "api": "docker compose up -d --wait && pnpm --filter api seed && pnpm --filter api dev"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
