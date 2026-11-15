@@ -31,10 +31,10 @@ Android, analytics and crash reporting.
 | `apps/app/flows`   | Maestro flows, run in order with `pnpm --filter app flows`.                                 |
 | `apps/api`         | The account and backup API: Hono, Drizzle and Postgres, S3-compatible storage. See below.   |
 | `apps/api/seed`    | The test account's journal: `say` audio, peaks and transcripts, sealed by `src/seed.ts`.    |
-| `apps/site`        | The Astro website: landing, privacy and support pages.                                      |
+| `apps/site`        | The Astro website: landing, get, support, privacy, terms. See `website.md`.                 |
 | `packages/core`    | Plain TypeScript with Vitest tests: words, moments, search, ranking, peaks, access, export. |
 | `brand/`           | The icon and splash sources and `render.mjs`, which renders them into `apps/app/assets`.    |
-| `.docs/`           | Architecture, decisions, the v1 plan, recording and storage, checklists, test accounts.     |
+| `.docs/`           | Architecture, decisions, the v1 plan, storage, deployment, checklists, test accounts, site. |
 | `.docs/design/`    | Every screen of the app with the test account's journal, for product shots: `index.html`.   |
 | `.scratchpad/`     | Design explorers: `directions.html`, `names.html`, `voice-lines.html` and `sign-in.html`.   |
 
@@ -223,4 +223,4 @@ The simulator is "Oncesaid iPhone 17 Pro" (iPhone 17 Pro, iOS 26.5).
   recorded days and then today in red, and fades once the journal is open (about 0.9 seconds,
   a plain fade with Reduce Motion on). Its geometry must match `render.mjs`. The app is light
   only, so the splash has no dark version.
-- Tokens live in `apps/app/src/paper.ts` and the site's `layout.astro`.
+- Tokens live in `apps/app/src/paper.ts` and the site's `src/site.css`.

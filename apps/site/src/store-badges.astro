@@ -1,0 +1,14 @@
+---
+import AppStoreBadge from "./app-store-badge.astro";
+import GooglePlayBadge from "./google-play-badge.astro";
+import { APP_STORE_URL, PLAY_STORE_URL } from "./links.ts";
+
+/** Both store badges side by side, as every download link on the site shows them. */
+type Props = { class?: string };
+const { class: extra } = Astro.props;
+---
+
+<div class:list={["stores", extra]}>
+    <AppStoreBadge href={APP_STORE_URL} />
+    <GooglePlayBadge href={PLAY_STORE_URL} />
+</div>

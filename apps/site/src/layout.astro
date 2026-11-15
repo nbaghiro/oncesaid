@@ -1,6 +1,34 @@
 ---
-type Props = { title: string; description: string };
-const { title, description } = Astro.props;
+import "./site.css";
+import { SUPPORT_EMAIL } from "./links.ts";
+
+interface Props {
+    title?: string;
+    description?: string;
+    /** Keeps a page such as the 404 out of search results. */
+    noindex?: boolean;
+    /** A page that stands in for another, such as a design to compare with the home page. */
+    canonical?: string;
+    /** The page the header's section links point into. */
+    sections?: string;
+    /** Extra tags for the head, such as the redirect on /get/. */
+    refresh?: string;
+    /** Set by Astro for Markdown pages. */
+    frontmatter?: { title: string; description: string; effective?: string };
+}
+
+const { frontmatter, noindex, refresh, sections = "/" } = Astro.props;
+const pageTitle = Astro.props.title ?? frontmatter?.title;
+const title = pageTitle
+    ? `${pageTitle} · Oncesaid`
+    : "Oncesaid: voice journal for iPhone and Android";
+const description =
+    Astro.props.description ??
+    frontmatter?.description ??
+    "A voice journal for iPhone and Android. Record in one tap, then ask a question and hear the moment in your own voice.";
+const canonical = new URL(Astro.props.canonical ?? Astro.url.pathname, Astro.site);
+const ogImage = new URL("/og.png", Astro.site);
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -10,37 +38,107 @@ const { title, description } = Astro.props;
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
         <meta name="description" content={description} />
-        <style is:global>
-            :root {
-                --sheet: #fbfaf6;
-                --grid: #dbe3ea;
-                --ink: #23262d;
-                --soft: #5d6370;
-                --signal: #c43d22;
-                color-scheme: light;
-            }
-            body {
-                margin: 0;
-                color: var(--ink);
-                background-color: var(--sheet);
-                background-image:
-                    linear-gradient(var(--grid) 1px, transparent 1px),
-                    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-                background-size: 20px 20px;
-                font:
-                    16px/1.6 system-ui,
-                    sans-serif;
-            }
-            main {
-                max-width: 640px;
-                margin: 0 auto;
-                padding: 64px 16px;
-            }
-        </style>
+        <meta name="theme-color" content="#fbfaf6" />
+        {noindex ? <meta name="robots" content="noindex" /> : null}
+        {!noindex || Astro.props.canonical ? <link rel="canonical" href={canonical} /> : null}
+        {refresh ? <meta http-equiv="refresh" content={`0; url=${refresh}`} /> : null}
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Oncesaid" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:image" content={ogImage} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+            property="og:image:alt"
+            content="Oncesaid, a voice journal for iPhone and Android, with a moment playing on the phone."
+        />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={ogImage} />
+        <link
+            rel="preload"
+            href="/fonts/SchibstedGrotesk_700Bold.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <link
+            rel="preload"
+            href="/fonts/SchibstedGrotesk_400Regular.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <script is:inline>
+            document.documentElement.classList.add("js");
+        </script>
     </head>
     <body>
-        <main>
-            <slot />
-        </main>
+        <header class="top">
+            <div class="wrap">
+                <a class="brand" href="/" aria-label="Oncesaid home">
+                    <img src="/logo.svg" alt="" width="26" height="26" />
+                    <span>Oncesaid</span>
+                </a>
+                <div class="end">
+                    <nav aria-label="Sections">
+                        <a href={`${sections}#how`}>How it works</a>
+                        <a href={`${sections}#privacy`}>Privacy</a>
+                        <a href={`${sections}#pricing`}>Pricing</a>
+                        <a href={`${sections}#questions`}>Questions</a>
+                    </nav>
+                    <a class="pill" href="/get/">
+                        Get Oncesaid
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        {frontmatter ? (
+            <main class="prose-page">
+                <div class="wrap">
+                    <article class="prose">
+                        <h1>{frontmatter.title}</h1>
+                        {frontmatter.effective && (
+                            <p class="updated">Effective {frontmatter.effective}</p>
+                        )}
+                        <slot />
+                    </article>
+                </div>
+            </main>
+        ) : (
+            <main>
+                <slot />
+            </main>
+        )}
+
+        <footer>
+            <div class="wrap">
+                <a class="brand" href="/" aria-label="Oncesaid home">
+                    <img src="/logo.svg" alt="" width="22" height="22" />
+                    <span>Oncesaid</span>
+                </a>
+                <span>Made by GalleoApp, Inc. © {year}</span>
+                <nav aria-label="Help and legal">
+                    <a href="/support/">Support</a>
+                    <a href="/privacy/">Privacy</a>
+                    <a href="/terms/">Terms</a>
+                    <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+                </nav>
+            </div>
+        </footer>
+        <script>
+            import { startNotesArt } from "./notes-art.ts";
+            import { startReveal } from "./reveal.ts";
+
+            startReveal();
+            startNotesArt();
+        </script>
     </body>
 </html>

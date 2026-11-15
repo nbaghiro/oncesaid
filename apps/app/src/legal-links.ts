@@ -3,7 +3,7 @@ import { Linking } from "react-native";
 
 /**
  * Terms of Use is Apple's standard licence agreement until Oncesaid publishes its own. The privacy
- * page is `apps/site/src/pages/privacy.astro`; it resolves once oncesaid.app is registered and the
+ * page is `apps/site/src/pages/privacy.md`; it resolves once oncesaid.app is registered and the
  * site deployed, which must happen before submission.
  */
 export const TERMS_URL = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";

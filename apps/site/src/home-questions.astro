@@ -1,0 +1,76 @@
+---
+/** Questions on the home page, all open, in two columns. */
+type Props = { centered?: boolean };
+const { centered } = Astro.props;
+---
+
+<section class:list={["wrap block rise", { centered }]} id="questions">
+    <div class="head">
+        <span class="kicker">Questions</span>
+        <h2>Questions and answers</h2>
+    </div>
+    <div class="qa">
+        <div>
+            <h3>Do I need an account?</h3>
+            <p>No. Oncesaid works on your phone without an account, a sign-in or a connection.</p>
+        </div>
+        <div>
+            <h3>Which phones does it work on?</h3>
+            <p>
+                iPhone with iOS 26 or later, and Android phones. Speech recognition and search run
+                on the phone itself.
+            </p>
+        </div>
+        <div>
+            <h3>What happens when the trial ends?</h3>
+            <p>
+                Recording new entries and asking your journal need Plus. Every entry you've already
+                recorded stays on your phone, and you can still play it, share it and export it.
+            </p>
+        </div>
+        <div>
+            <h3>Can I move my journal between phones?</h3>
+            <p>
+                Your phone's own backup brings it to a new phone of the same kind. Export everything
+                gives you every recording and transcript as files you keep.
+            </p>
+        </div>
+    </div>
+    <p class="more">
+        More answers are on the <a href="/support/">support page</a>.
+    </p>
+</section>
+
+<style>
+    .qa {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 34px 56px;
+        border-top: 1.5px solid var(--ink);
+        padding-top: 34px;
+    }
+    .qa h3 {
+        font: 600 18px/1.4 var(--text);
+    }
+    .qa p {
+        margin-top: 8px;
+        color: var(--soft);
+        line-height: 1.65;
+    }
+    .more {
+        margin-top: 34px;
+        color: var(--soft);
+    }
+    .centered .head,
+    .centered .more {
+        margin-inline: auto;
+        text-align: center;
+        text-wrap: balance;
+    }
+
+    @media (max-width: 760px) {
+        .qa {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

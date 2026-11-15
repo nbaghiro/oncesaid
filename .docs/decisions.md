@@ -185,6 +185,38 @@ the launch now shows the logo filling in.
 - There's no dark splash. The app is light only (`userInterfaceStyle: "light"`), so iOS shows the
   light launch screen in dark mode too, and a dark splash would flash into a paper app.
 
+## 2026-11-14: the site
+
+oncesaid.app is the Cards design (`balanced-c.html` in the marketing explorer) with the Notes
+background only, built in `apps/site` as a static Astro site with self-hosted fonts and no
+framework. It has the landing page, support, privacy, terms, a 404 and `/get/`, and the details
+are in `website.md`.
+
+The site presents Oncesaid for both iPhone and Android: every download link is an App Store badge
+beside a Google Play badge, and the copy and legal pages cover both stores, with RevenueCat for
+both. The screenshots stay iPhone.
+
+Every store badge links to its listing once `PUBLIC_APP_STORE_URL` or `PUBLIC_PLAY_STORE_URL` is
+set, and to our own `/get/` page until then. `/get/` is a waitlist for whichever store isn't live
+yet, posting to an endpoint outside this repo (`PUBLIC_WAITLIST_URL`), and it sends a phone to its
+own store once that listing exists. That endpoint is the one thing needed before deploying.
+
+Facts in the legal pages to confirm: the company's address (the pages say Delaware corporation
+based in Vancouver, British Columbia, with no street address, while LingerCam's pages give a
+Severn, Ontario address), British Columbia as the governing law (LingerCam's choice is still
+open), the prices ($4.99 and $39.99 are the placeholder prices), retention for support emails (12
+months) and waitlist addresses, the 30-day reply to privacy requests, what RevenueCat receives on
+Android, and Android's backup and model downloads, since the Android app isn't built yet. The
+app's Terms of Use link still opens Apple's standard licence; it can point to
+oncesaid.app/terms/, which includes Apple's required terms.
+
+## 2026-11-14: the home page is the Fan design
+
+The site's home page is now the Fan design (`clean-a.html` in the marketing explorer) with more
+words: the five phones in an arc under the headline, then a phone beside each feature, then
+privacy, pricing, questions and the close. It replaces the Cards design. The Notes background art
+stays, with a few more notes in the margins.
+
 ## 2026-11-15: backup sign-in follows Sealed squares
 
 The screens for turning on the encrypted backup are built from direction C, "Sealed squares", in

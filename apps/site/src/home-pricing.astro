@@ -1,0 +1,95 @@
+---
+/** Pricing on the home page, beside the Plus screen from the app. */
+---
+
+<section class="wrap block rise" id="pricing">
+    <div class="price">
+        <div>
+            <span class="kicker">Pricing</span>
+            <h2>Free for 14 days, then Plus.</h2>
+            <p>
+                The trial includes everything and needs no payment details. After it, recording new
+                entries and asking your journal need Plus, billed through the App Store or Google
+                Play. Every entry you've recorded stays playable and exportable either way.
+            </p>
+            <div class="plans">
+                <div>
+                    Plus, monthly <span>$4.99 a month</span>
+                </div>
+                <div>
+                    Plus, yearly <span>$39.99 a year</span>
+                </div>
+            </div>
+            <p class="fine">
+                Prices in US dollars. The App Store and Google Play show the price where you live.
+            </p>
+        </div>
+        <div class="leaf">
+            <img
+                class="crop"
+                src="/shots/crop-paywall.webp"
+                alt="The Plus screen in the app, with the yearly and monthly plans."
+                width="1206"
+                height="1542"
+                loading="lazy"
+            />
+        </div>
+    </div>
+</section>
+
+<style>
+    .price {
+        display: grid;
+        grid-template-columns: 1fr 0.8fr;
+        gap: 48px;
+        align-items: center;
+        border: 1.5px solid var(--ink);
+        border-radius: 18px;
+        background: var(--sheet);
+        padding: 34px 36px;
+    }
+    .price h2 {
+        font: 700 clamp(26px, 2.5vw, 32px) / 1.2 var(--text);
+        letter-spacing: -0.02em;
+    }
+    .price p {
+        margin-top: 12px;
+        color: var(--soft);
+        line-height: 1.6;
+    }
+    .price .leaf {
+        padding: 0;
+    }
+    .plans {
+        display: grid;
+        gap: 10px;
+        margin-top: 22px;
+    }
+    .plans div {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 16px;
+        padding: 12px 16px;
+        border: 1.5px solid rgba(35, 38, 45, 0.22);
+        border-radius: 12px;
+        background: #fff;
+        font-weight: 600;
+    }
+    .plans span {
+        color: var(--soft);
+        font-weight: 500;
+    }
+    .price p.fine {
+        font-size: 14.5px;
+        margin-top: 12px;
+    }
+
+    @media (max-width: 760px) {
+        .price {
+            grid-template-columns: 1fr;
+            gap: 24px;
+            padding: 26px 22px;
+        }
+    }
+</style>

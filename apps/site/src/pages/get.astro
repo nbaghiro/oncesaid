@@ -1,0 +1,278 @@
+---
+import AppStoreBadge from "../app-store-badge.astro";
+import GooglePlayBadge from "../google-play-badge.astro";
+import Layout from "../layout.astro";
+import { APP_STORE_LISTING, PLAY_STORE_LISTING, SUPPORT_EMAIL } from "../links.ts";
+
+/**
+ * Where every store link points until the listings exist. With neither store live it's the
+ * waitlist. With one live it links that store and keeps the list for the other phone. With both
+ * live it links both. A phone is sent on to its own store whenever that store is live.
+ */
+const mail = `mailto:${SUPPORT_EMAIL}`;
+const waiting =
+    APP_STORE_LISTING === null && PLAY_STORE_LISTING === null
+        ? "both"
+        : APP_STORE_LISTING === null
+          ? "iphone"
+          : PLAY_STORE_LISTING === null
+            ? "android"
+            : "none";
+const waitingName = waiting === "iphone" ? "the App Store" : "Google Play";
+const description =
+    waiting === "both"
+        ? "Join the list to hear when Oncesaid, the voice journal for iPhone and Android, is ready to download."
+        : "Get Oncesaid, the voice journal for iPhone and Android, on the App Store and Google Play.";
+---
+
+<Layout title="Get Oncesaid" description={description}>
+    <section class="wrap get">
+        <div class="words">
+            <span class="kicker rise">Oncesaid for iPhone and Android</span>
+            {waiting === "both" ? (
+                <>
+                    <h1 class="rise">Hear when Oncesaid is ready to download.</h1>
+                    <p class="lead rise" style="--d: 1">
+                        Leave your email address and we'll send you one message when Oncesaid is on
+                        the App Store and Google Play. It's free for 14 days, with no account
+                        needed.
+                    </p>
+                </>
+            ) : (
+                <>
+                    <h1 class="rise">Get Oncesaid.</h1>
+                    <p class="lead rise" style="--d: 1">
+                        Free for 14 days, with no account needed.
+                        {APP_STORE_LISTING && " On the App Store for iPhone with iOS 26 or later."}
+                        {PLAY_STORE_LISTING && " On Google Play for Android phones."}
+                    </p>
+                    <div
+                        class="stores rise"
+                        style="--d: 2"
+                        id="listings"
+                        data-iphone={APP_STORE_LISTING ?? ""}
+                        data-android={PLAY_STORE_LISTING ?? ""}
+                    >
+                        {APP_STORE_LISTING && <AppStoreBadge href={APP_STORE_LISTING} />}
+                        {PLAY_STORE_LISTING && <GooglePlayBadge href={PLAY_STORE_LISTING} />}
+                    </div>
+                </>
+            )}
+            {waiting !== "none" && (
+                <div class="rise list" style="--d: 2">
+                    {waiting !== "both" && <h2>Hear when Oncesaid is on {waitingName}.</h2>}
+                    <form
+                        class="join"
+                        data-source="get"
+                        data-platform={waiting === "both" ? undefined : waiting}
+                        novalidate
+                    >
+                        {waiting === "both" && (
+                            <fieldset class="platform">
+                                <legend>Your phone, if you'd like to say</legend>
+                                <label>
+                                    <input type="radio" name="platform" value="iphone" />
+                                    iPhone
+                                </label>
+                                <label>
+                                    <input type="radio" name="platform" value="android" />
+                                    Android
+                                </label>
+                            </fieldset>
+                        )}
+                        <div class="row">
+                            <label class="sr" for="email">
+                                Email address
+                            </label>
+                            <input
+                                id="email"
+                                name="email"
+                                type="email"
+                                autocomplete="email"
+                                inputmode="email"
+                                placeholder="you@example.com"
+                                required
+                            />
+                            <button type="submit">Join the list</button>
+                        </div>
+                    </form>
+                    <p id="joined" class="status" role="status" tabindex="-1" hidden>
+                        Thank you. You're on the list, and we'll email you when Oncesaid is on{" "}
+                        {waiting === "both" ? "the App Store and Google Play" : waitingName}.
+                    </p>
+                    <p id="failed" class="status bad" role="alert" hidden>
+                        Your address couldn't be added just now. Please try again, or email{" "}
+                        <a href={mail}>{SUPPORT_EMAIL}</a> and we'll add you.
+                    </p>
+                    <p class="fine">
+                        We use your address only for this message. See the{" "}
+                        <a href="/privacy/">Privacy Policy</a>.
+                    </p>
+                </div>
+            )}
+        </div>
+        <figure class="iphone rise" style="--d: 2">
+            <img
+                src="/shots/ask-lake.webp"
+                alt="Ask, with three moments found for a question about walks by the lake."
+                width="840"
+                height="1826"
+            />
+        </figure>
+    </section>
+    <script>
+        import { WAITLIST_URL } from "../links.ts";
+        import { redirectToStore } from "../store-redirect.ts";
+        import { startWaitlistForm } from "../waitlist.ts";
+
+        const listings = document.getElementById("listings");
+        if (listings) {
+            redirectToStore({
+                iphone: listings.dataset.iphone || null,
+                android: listings.dataset.android || null,
+            });
+        }
+        const form = document.querySelector<HTMLFormElement>("form.join");
+        if (form) startWaitlistForm(form, WAITLIST_URL);
+    </script>
+</Layout>
+
+<style>
+    .get {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 72px;
+        padding-top: 40px;
+        padding-bottom: 120px;
+    }
+    h1 {
+        font: 700 clamp(34px, 4.4vw, 52px) / 1.08 var(--text);
+        letter-spacing: -0.03em;
+        max-width: 14em;
+        text-wrap: balance;
+    }
+    .lead {
+        margin-top: 18px;
+        color: var(--soft);
+        font-size: clamp(17px, 1.45vw, 19px);
+        line-height: 1.6;
+        max-width: 30em;
+    }
+    .stores {
+        margin-top: 28px;
+    }
+    .list {
+        margin-top: 28px;
+    }
+    .list h2 {
+        font: 700 22px/1.25 var(--text);
+        letter-spacing: -0.015em;
+        margin-top: 44px;
+    }
+    .platform {
+        border: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 18px;
+        margin-bottom: 14px;
+    }
+    .platform legend {
+        float: left;
+        margin-right: 6px;
+        color: var(--soft);
+        font-size: 15px;
+    }
+    .platform label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: 500;
+        cursor: pointer;
+    }
+    .platform input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--ink);
+    }
+    .row {
+        display: flex;
+        gap: 10px;
+        max-width: 480px;
+    }
+    .row input {
+        flex: 1;
+        min-width: 0;
+        height: 52px;
+        padding: 0 16px;
+        border: 2px solid var(--ink);
+        border-radius: 14px;
+        background: #fff;
+        font-size: 17px;
+    }
+    .row input::placeholder {
+        color: var(--faint);
+    }
+    .row button {
+        flex: none;
+        height: 52px;
+        padding: 0 22px;
+        border: 2px solid var(--ink);
+        border-radius: 14px;
+        background: var(--ink);
+        color: var(--sheet);
+        font: 600 16px/1 var(--text);
+        cursor: pointer;
+    }
+    .row button:disabled {
+        cursor: progress;
+        opacity: 0.75;
+    }
+    .status {
+        margin-top: 16px;
+        max-width: 32em;
+        padding: 14px 16px;
+        border: 1.5px solid var(--ink);
+        border-radius: 12px;
+        background: var(--sheet);
+        line-height: 1.55;
+        font-weight: 500;
+    }
+    .status.bad {
+        border-color: rgba(35, 38, 45, 0.3);
+        font-weight: 400;
+    }
+    .fine {
+        margin-top: 14px;
+        color: var(--soft);
+        font-size: 15px;
+    }
+    .iphone {
+        --w: 280px;
+    }
+
+    @media (max-width: 860px) {
+        .get {
+            grid-template-columns: 1fr;
+            gap: 56px;
+            padding-top: 24px;
+            padding-bottom: 88px;
+        }
+        .iphone {
+            justify-self: center;
+            --w: min(240px, 62vw);
+        }
+    }
+    @media (max-width: 480px) {
+        .row {
+            flex-direction: column;
+        }
+        .row input {
+            flex: none;
+        }
+        h1 {
+            font-size: 34px;
+        }
+    }
+</style>

@@ -1,0 +1,21 @@
+---
+import StoreBadges from "./store-badges.astro";
+
+/** The close of the home page: the logo, one line and both store badges. */
+---
+
+<section class="close wrap rise">
+    <span class="brand stack">
+        <img src="/logo.svg" alt="" width="44" height="44" />
+        <span>Oncesaid</span>
+    </span>
+    <h2>Oncesaid for iPhone and Android</h2>
+    <p>Free for 14 days, with no account needed.</p>
+    <StoreBadges class="center" />
+</section>
+
+<style>
+    .close :global(.stores.center) {
+        justify-content: center;
+    }
+</style>
