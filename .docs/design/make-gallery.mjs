@@ -289,7 +289,6 @@ ${area.items
                     <figcaption>
                         <b>${escape(item.title)}</b>
                         <span>${escape(item.about)}</span>
-                        <a href="shots/${item.file}.png">${item.file}.png</a>
                     </figcaption>
                 </figure>`,
     )

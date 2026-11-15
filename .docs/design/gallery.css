@@ -105,11 +105,6 @@ figcaption b {
 figcaption span {
     color: var(--soft);
 }
-figcaption a {
-    color: var(--soft);
-    font-size: 12px;
-    text-decoration-color: var(--grid);
-}
 
 /* The phone: the screenshot sits inside a dark band with a lighter titanium edge. */
 .iphone {
