@@ -15,7 +15,12 @@
         "./peaks": "./src/peaks.ts",
         "./year": "./src/year.ts",
         "./access": "./src/access.ts",
-        "./archive": "./src/archive.ts"
+        "./archive": "./src/archive.ts",
+        "./sign-in-code": "./src/sign-in-code.ts",
+        "./service-problem": "./src/service-problem.ts",
+        "./account": "./src/account.ts",
+        "./backup": "./src/backup.ts",
+        "./backup-progress": "./src/backup-progress.ts"
     },
     "scripts": {
         "typecheck": "tsc",
