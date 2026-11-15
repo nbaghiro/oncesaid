@@ -1,7 +1,8 @@
 #!/bin/sh
 # Captures every screen with flow/gallery.yaml on the "Oncesaid iPhone 17 Pro" simulator against
-# Metro on 8163, then builds shots/ and index.html. Needs Maestro, cwebp and Node. The flow starts
-# from a fresh install and leaves the sample journal loaded.
+# Metro on 8163 and the API on 8162 (`pnpm api`), then builds shots/ and index.html. Needs Maestro,
+# cwebp and Node. The flow starts from a fresh install and leaves the seeded account's journal
+# restored on the phone, with backup off.
 set -eu
 cd "$(dirname "$0")"
 DEVICE="Oncesaid iPhone 17 Pro"
@@ -13,6 +14,10 @@ fi
 xcrun simctl boot "$UDID" 2>/dev/null || true
 if ! curl -s http://localhost:8163/status | grep -q running; then
     echo "Metro isn't running on 8163. Start it with pnpm --filter app start." >&2
+    exit 1
+fi
+if ! curl -s http://localhost:8162/health | grep -q '"ok":true'; then
+    echo "The API isn't running on 8162. Start it with pnpm api." >&2
     exit 1
 fi
 xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active \

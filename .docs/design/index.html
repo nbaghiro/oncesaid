@@ -11,9 +11,9 @@
             <p class="kicker">Oncesaid, every screen</p>
             <h1>The app, screen by screen</h1>
             <p>
-                Real screenshots from the iPhone 17 Pro simulator with the development sample
-                journal (136 entries since January). Each phone links to its full-size PNG.
-                Regenerate with
+                Real screenshots from the iPhone 17 Pro simulator. The journal is a seeded test
+                account's encrypted backup (136 entries since January), restored through the app's
+                own screens. Each phone links to its full-size PNG. Regenerate with
                 <code>.docs/design/make.sh</code>.
             </p>
         </header>
@@ -278,7 +278,7 @@
                     <a class="iphone" href="shots/16-days-empty.png">
                         <img
                             src="shots/web/16-days-empty.webp"
-                            alt="Days before the first entry."
+                            alt="Days before the first entry, with the way to restore a backup."
                             width="840"
                             height="1826"
                             loading="lazy"
@@ -286,7 +286,7 @@
                     </a>
                     <figcaption>
                         <b>Empty journal</b>
-                        <span>Days before the first entry.</span>
+                        <span>Days before the first entry, with the way to restore a backup.</span>
                         <a href="shots/16-days-empty.png">16-days-empty.png</a>
                     </figcaption>
                 </figure>
@@ -793,12 +793,106 @@
             </div>
         </section>
         <section>
+            <h2>Restore</h2>
+            <div class="screens">
+                <figure>
+                    <a class="iphone" href="shots/46-restore-sign-in.png">
+                        <img
+                            src="shots/web/46-restore-sign-in.webp"
+                            alt="Restoring starts by signing in to the account the backup is in."
+                            width="840"
+                            height="1826"
+                            loading="lazy"
+                        />
+                    </a>
+                    <figcaption>
+                        <b>Sign in</b>
+                        <span>Restoring starts by signing in to the account the backup is in.</span>
+                        <a href="shots/46-restore-sign-in.png">46-restore-sign-in.png</a>
+                    </figcaption>
+                </figure>
+                <figure>
+                    <a class="iphone" href="shots/47-restore-code.png">
+                        <img
+                            src="shots/web/47-restore-code.webp"
+                            alt="The backup's days hatched in the year, waiting for the code from the recovery sheet."
+                            width="840"
+                            height="1826"
+                            loading="lazy"
+                        />
+                    </a>
+                    <figcaption>
+                        <b>Recovery code</b>
+                        <span
+                            >The backup's days hatched in the year, waiting for the code from the
+                            recovery sheet.</span
+                        >
+                        <a href="shots/47-restore-code.png">47-restore-code.png</a>
+                    </figcaption>
+                </figure>
+                <figure>
+                    <a class="iphone" href="shots/48-restore-wrong.png">
+                        <img
+                            src="shots/web/48-restore-wrong.webp"
+                            alt="A dashed field and a plain sentence in ink. Nothing is downloaded."
+                            width="840"
+                            height="1826"
+                            loading="lazy"
+                        />
+                    </a>
+                    <figcaption>
+                        <b>A wrong code</b>
+                        <span
+                            >A dashed field and a plain sentence in ink. Nothing is
+                            downloaded.</span
+                        >
+                        <a href="shots/48-restore-wrong.png">48-restore-wrong.png</a>
+                    </figcaption>
+                </figure>
+                <figure>
+                    <a class="iphone" href="shots/49-restore-progress.png">
+                        <img
+                            src="shots/web/49-restore-progress.webp"
+                            alt="Each day turns from hatched to ink as its entries are opened on the phone."
+                            width="840"
+                            height="1826"
+                            loading="lazy"
+                        />
+                    </a>
+                    <figcaption>
+                        <b>Restoring</b>
+                        <span
+                            >Each day turns from hatched to ink as its entries are opened on the
+                            phone.</span
+                        >
+                        <a href="shots/49-restore-progress.png">49-restore-progress.png</a>
+                    </figcaption>
+                </figure>
+                <figure>
+                    <a class="iphone" href="shots/50-restore-done.png">
+                        <img
+                            src="shots/web/50-restore-done.webp"
+                            alt="All 136 entries are on the phone, and backup carries on."
+                            width="840"
+                            height="1826"
+                            loading="lazy"
+                        />
+                    </a>
+                    <figcaption>
+                        <b>Back</b>
+                        <span>All 136 entries are on the phone, and backup carries on.</span>
+                        <a href="shots/50-restore-done.png">50-restore-done.png</a>
+                    </figcaption>
+                </figure>
+            </div>
+        </section>
+        <section>
             <h2>Backup</h2>
             <div class="screens">
                 <figure>
-                    <a class="iphone" href="shots/46-backup-entry.png">
+                    <a class="iphone" href="shots/51-backup-entry.png">
                         <img
-                            src="shots/web/46-backup-entry.webp"
+                            src="shots/web/51-backup-entry.webp"
                             alt="Under the year on Days: the entries are only on this phone."
                             width="840"
                             height="1826"
@@ -808,14 +902,14 @@
                     <figcaption>
                         <b>The way in</b>
                         <span>Under the year on Days: the entries are only on this phone.</span>
-                        <a href="shots/46-backup-entry.png">46-backup-entry.png</a>
+                        <a href="shots/51-backup-entry.png">51-backup-entry.png</a>
                     </figcaption>
                 </figure>
                 <figure>
-                    <a class="iphone" href="shots/47-backup-sign-in.png">
+                    <a class="iphone" href="shots/52-backup-sign-in.png">
                         <img
-                            src="shots/web/47-backup-sign-in.webp"
-                            alt="An entry becomes a hatched square, then a stored copy. Apple, Google or email."
+                            src="shots/web/52-backup-sign-in.webp"
+                            alt="An entry becomes a hatched square, then a stored copy. Email only until Apple and Google are set up."
                             width="840"
                             height="1826"
                             loading="lazy"
@@ -824,16 +918,16 @@
                     <figcaption>
                         <b>Sign in</b>
                         <span
-                            >An entry becomes a hatched square, then a stored copy. Apple, Google or
-                            email.</span
+                            >An entry becomes a hatched square, then a stored copy. Email only until
+                            Apple and Google are set up.</span
                         >
-                        <a href="shots/47-backup-sign-in.png">47-backup-sign-in.png</a>
+                        <a href="shots/52-backup-sign-in.png">52-backup-sign-in.png</a>
                     </figcaption>
                 </figure>
                 <figure>
-                    <a class="iphone" href="shots/48-backup-stored.png">
+                    <a class="iphone" href="shots/53-backup-stored.png">
                         <img
-                            src="shots/web/48-backup-stored.webp"
+                            src="shots/web/53-backup-stored.webp"
                             alt="What the backup service keeps, and what it never gets."
                             width="840"
                             height="1826"
@@ -843,13 +937,13 @@
                     <figcaption>
                         <b>What's stored</b>
                         <span>What the backup service keeps, and what it never gets.</span>
-                        <a href="shots/48-backup-stored.png">48-backup-stored.png</a>
+                        <a href="shots/53-backup-stored.png">53-backup-stored.png</a>
                     </figcaption>
                 </figure>
                 <figure>
-                    <a class="iphone" href="shots/49-backup-offline.png">
+                    <a class="iphone" href="shots/54-backup-offline.png">
                         <img
-                            src="shots/web/49-backup-offline.webp"
+                            src="shots/web/54-backup-offline.webp"
                             alt="The service couldn't be reached. The journal on the phone is unchanged."
                             width="840"
                             height="1826"
@@ -862,13 +956,13 @@
                             >The service couldn't be reached. The journal on the phone is
                             unchanged.</span
                         >
-                        <a href="shots/49-backup-offline.png">49-backup-offline.png</a>
+                        <a href="shots/54-backup-offline.png">54-backup-offline.png</a>
                     </figcaption>
                 </figure>
                 <figure>
-                    <a class="iphone" href="shots/50-backup-code.png">
+                    <a class="iphone" href="shots/55-backup-code.png">
                         <img
-                            src="shots/web/50-backup-code.webp"
+                            src="shots/web/55-backup-code.webp"
                             alt="The six digits in squares on the grid, with the resend countdown."
                             width="840"
                             height="1826"
@@ -880,13 +974,13 @@
                         <span
                             >The six digits in squares on the grid, with the resend countdown.</span
                         >
-                        <a href="shots/50-backup-code.png">50-backup-code.png</a>
+                        <a href="shots/55-backup-code.png">55-backup-code.png</a>
                     </figcaption>
                 </figure>
                 <figure>
-                    <a class="iphone" href="shots/51-backup-code-wrong.png">
+                    <a class="iphone" href="shots/56-backup-code-wrong.png">
                         <img
-                            src="shots/web/51-backup-code-wrong.webp"
+                            src="shots/web/56-backup-code-wrong.webp"
                             alt="Dashed squares and a plain sentence in ink."
                             width="840"
                             height="1826"
@@ -896,14 +990,33 @@
                     <figcaption>
                         <b>A wrong code</b>
                         <span>Dashed squares and a plain sentence in ink.</span>
-                        <a href="shots/51-backup-code-wrong.png">51-backup-code-wrong.png</a>
+                        <a href="shots/56-backup-code-wrong.png">56-backup-code-wrong.png</a>
                     </figcaption>
                 </figure>
                 <figure>
-                    <a class="iphone" href="shots/52-backup-on.png">
+                    <a class="iphone" href="shots/57-backup-recovery.png">
                         <img
-                            src="shots/web/52-backup-on.webp"
-                            alt="The year fills with hatching as each day's entries are copied."
+                            src="shots/web/57-backup-recovery.webp"
+                            alt="The code that wraps the journal key, shown once to save as an image."
+                            width="840"
+                            height="1826"
+                            loading="lazy"
+                        />
+                    </a>
+                    <figcaption>
+                        <b>Recovery sheet</b>
+                        <span
+                            >The code that wraps the journal key, shown once to save as an
+                            image.</span
+                        >
+                        <a href="shots/57-backup-recovery.png">57-backup-recovery.png</a>
+                    </figcaption>
+                </figure>
+                <figure>
+                    <a class="iphone" href="shots/58-backup-on.png">
+                        <img
+                            src="shots/web/58-backup-on.webp"
+                            alt="The year fills with hatching as each day's entries are encrypted and copied."
                             width="840"
                             height="1826"
                             loading="lazy"
@@ -911,14 +1024,17 @@
                     </a>
                     <figcaption>
                         <b>Backup is on</b>
-                        <span>The year fills with hatching as each day's entries are copied.</span>
-                        <a href="shots/52-backup-on.png">52-backup-on.png</a>
+                        <span
+                            >The year fills with hatching as each day's entries are encrypted and
+                            copied.</span
+                        >
+                        <a href="shots/58-backup-on.png">58-backup-on.png</a>
                     </figcaption>
                 </figure>
                 <figure>
-                    <a class="iphone" href="shots/53-backup-done.png">
+                    <a class="iphone" href="shots/59-backup-done.png">
                         <img
-                            src="shots/web/53-backup-done.webp"
+                            src="shots/web/59-backup-done.webp"
                             alt="Every entry copied. This stays as the backup's status page."
                             width="840"
                             height="1826"
@@ -928,7 +1044,28 @@
                     <figcaption>
                         <b>Up to date</b>
                         <span>Every entry copied. This stays as the backup's status page.</span>
-                        <a href="shots/53-backup-done.png">53-backup-done.png</a>
+                        <a href="shots/59-backup-done.png">59-backup-done.png</a>
+                    </figcaption>
+                </figure>
+                <figure>
+                    <a class="iphone" href="shots/60-backup-delete-confirm.png">
+                        <img
+                            src="shots/web/60-backup-delete-confirm.webp"
+                            alt="Deleting the backup and the account, which leaves the journal on the phone."
+                            width="840"
+                            height="1826"
+                            loading="lazy"
+                        />
+                    </a>
+                    <figcaption>
+                        <b>Delete</b>
+                        <span
+                            >Deleting the backup and the account, which leaves the journal on the
+                            phone.</span
+                        >
+                        <a href="shots/60-backup-delete-confirm.png"
+                            >60-backup-delete-confirm.png</a
+                        >
                     </figcaption>
                 </figure>
             </div>

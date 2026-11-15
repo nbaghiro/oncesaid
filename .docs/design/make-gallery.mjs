@@ -66,7 +66,11 @@ const AREAS = [
     {
         title: "Days",
         screens: [
-            ["days-empty", "Empty journal", "Days before the first entry."],
+            [
+                "days-empty",
+                "Empty journal",
+                "Days before the first entry, with the way to restore a backup.",
+            ],
             [
                 "days",
                 "Days",
@@ -157,6 +161,32 @@ const AREAS = [
         ],
     },
     {
+        title: "Restore",
+        screens: [
+            [
+                "restore-sign-in",
+                "Sign in",
+                "Restoring starts by signing in to the account the backup is in.",
+            ],
+            [
+                "restore-code",
+                "Recovery code",
+                "The backup's days hatched in the year, waiting for the code from the recovery sheet.",
+            ],
+            [
+                "restore-wrong",
+                "A wrong code",
+                "A dashed field and a plain sentence in ink. Nothing is downloaded.",
+            ],
+            [
+                "restore-progress",
+                "Restoring",
+                "Each day turns from hatched to ink as its entries are opened on the phone.",
+            ],
+            ["restore-done", "Back", "All 136 entries are on the phone, and backup carries on."],
+        ],
+    },
+    {
         title: "Backup",
         screens: [
             [
@@ -167,7 +197,7 @@ const AREAS = [
             [
                 "backup-sign-in",
                 "Sign in",
-                "An entry becomes a hatched square, then a stored copy. Apple, Google or email.",
+                "An entry becomes a hatched square, then a stored copy. Email only until Apple and Google are set up.",
             ],
             [
                 "backup-stored",
@@ -186,14 +216,24 @@ const AREAS = [
             ],
             ["backup-code-wrong", "A wrong code", "Dashed squares and a plain sentence in ink."],
             [
+                "backup-recovery",
+                "Recovery sheet",
+                "The code that wraps the journal key, shown once to save as an image.",
+            ],
+            [
                 "backup-on",
                 "Backup is on",
-                "The year fills with hatching as each day's entries are copied.",
+                "The year fills with hatching as each day's entries are encrypted and copied.",
             ],
             [
                 "backup-done",
                 "Up to date",
                 "Every entry copied. This stays as the backup's status page.",
+            ],
+            [
+                "backup-delete-confirm",
+                "Delete",
+                "Deleting the backup and the account, which leaves the journal on the phone.",
             ],
         ],
     },
@@ -274,8 +314,9 @@ writeFileSync(
             <p class="kicker">Oncesaid, every screen</p>
             <h1>The app, screen by screen</h1>
             <p>
-                Real screenshots from the iPhone 17 Pro simulator with the development sample journal
-                (136 entries since January). Each phone links to its full-size PNG. Regenerate with
+                Real screenshots from the iPhone 17 Pro simulator. The journal is a seeded test
+                account's encrypted backup (136 entries since January), restored through the app's own
+                screens. Each phone links to its full-size PNG. Regenerate with
                 <code>.docs/design/make.sh</code>.
             </p>
         </header>

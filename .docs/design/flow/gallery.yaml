@@ -1,5 +1,6 @@
-# Every screen and state of the app, with the development sample journal, for .docs/design.
-# Run with .docs/design/make.sh against Metro on 8163 and the "Oncesaid iPhone 17 Pro" simulator.
+# Every screen and state of the app, for .docs/design. The journal is the seeded test account's
+# backup, restored through the app's own screens. Run with .docs/design/make.sh against Metro on
+# 8163, the API on 8162 (`pnpm api`) and the "Oncesaid iPhone 17 Pro" simulator.
 appId: app.oncesaid
 name: design-gallery
 ---
@@ -49,10 +50,44 @@ name: design-gallery
 - takeScreenshot: kept-empty
 - tapOn: { id: "kept-back" }
 
-# The sample journal
-- runFlow:
-    file: ../../../apps/app/flows/shared/dev.yaml
-    env: { LINK: "run=sample", EXPECT: '"ok": true' }
+# Restoring a backup onto this phone, which fills the journal
+- tapOn: { id: "days-restore" }
+- assertVisible: { id: "backup-screen" }
+- waitForAnimationToEnd
+- takeScreenshot: restore-sign-in
+- tapOn: { id: "backup-email" }
+- tapOn: { id: "backup-email-input" }
+- inputText: "nora.kemp@example.org"
+- tapOn: { id: "backup-send-code" }
+- extendedWaitUntil: { visible: { id: "backup-code-sent" }, timeout: 15000 }
+- inputText: "418207"
+- extendedWaitUntil: { visible: "Open your backup", timeout: 15000 }
+- waitForAnimationToEnd
+- takeScreenshot: restore-code
+- tapOn: { id: "backup-restore-code" }
+- inputText: "XZPT-0ZPW-8ENY-WK26-1KE8-F2FA"
+- pressKey: Enter
+- extendedWaitUntil: { visible: { id: "backup-restore-problem" }, timeout: 15000 }
+- waitForAnimationToEnd
+- takeScreenshot: restore-wrong
+- eraseText: 40
+- inputText: "XZPT-0ZPW-8ENY-WK26-1KE8-F2FE"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      { id: "backup-restore-progress", text: "([3-9]\\d|1[01]\\d) of 136 entries on this phone" }
+    timeout: 120000
+- takeScreenshot: restore-progress
+- extendedWaitUntil: { visible: "Your journal is back", timeout: 240000 }
+- waitForAnimationToEnd
+- takeScreenshot: restore-done
+- tapOn: { id: "backup-restore-done" }
+- tapOn: { id: "days-squares" }
+- tapOn: { id: "days-backup-open" }
+- scrollUntilVisible: { element: { id: "backup-turn-off" } }
+- tapOn: { id: "backup-turn-off" }
+- tapOn: "Turn off"
+- tapOn: { id: "days-squares" }
 
 # Record
 - tapOn: { id: "tab-record" }
@@ -116,7 +151,14 @@ name: design-gallery
     timeout: 180000
 - waitForAnimationToEnd
 - takeScreenshot: share-sheet-clip
-- swipe: { direction: DOWN, duration: 400 }
+- runFlow:
+    when: { visible: { id: "Close" } }
+    commands:
+      - tapOn: { id: "Close" }
+- runFlow:
+    when: { visible: { text: "(Save to Files|Copy|AirDrop)" } }
+    commands:
+      - swipe: { direction: DOWN, duration: 400 }
 - waitForAnimationToEnd
 - tapOn: { id: "share-send-audio" }
 - extendedWaitUntil:
@@ -124,9 +166,16 @@ name: design-gallery
     timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: share-sheet-audio
-- swipe: { direction: DOWN, duration: 400 }
+- runFlow:
+    when: { visible: { id: "Close" } }
+    commands:
+      - tapOn: { id: "Close" }
+- runFlow:
+    when: { visible: { text: "(Save to Files|Copy|AirDrop)" } }
+    commands:
+      - swipe: { direction: DOWN, duration: 400 }
 - waitForAnimationToEnd
-- tapOn: { id: "share-close" }
+- tapOn: { id: "share-close", optional: true }
 - tapOn: { id: "moment-back" }
 
 # Kept: three moments kept from Ask
@@ -189,6 +238,8 @@ name: design-gallery
 - tapOn: { id: "export-close" }
 
 # Plus
+- swipe: { start: "50%, 30%", end: "50%, 90%", duration: 400 }
+- swipe: { start: "50%, 30%", end: "50%, 90%", duration: 400 }
 - tapOn: { id: "settings-plus" }
 - assertVisible: { id: "paywall-screen" }
 - waitForAnimationToEnd
@@ -220,10 +271,7 @@ name: design-gallery
     env: { LINK: "run=access&state=real", EXPECT: '"devAccess": "real"' }
 - tapOn: { id: "tab-record" }
 
-# Backup, on the development fakes
-- runFlow:
-    file: ../../../apps/app/flows/shared/dev.yaml
-    env: { LINK: "run=backup-reset", EXPECT: '"on": false' }
+# Backup with the seeded account that has no backup yet
 - tapOn: { id: "tab-days" }
 - tapOn: { id: "days-squares" }
 - assertVisible: { id: "days-backup" }
@@ -238,44 +286,42 @@ name: design-gallery
 - waitForAnimationToEnd
 - takeScreenshot: backup-stored
 - tapOn: { id: "backup-stored-back" }
+- tapOn: { id: "backup-email" }
+- tapOn: { id: "backup-email-input" }
+- inputText: "theo.marsh@example.org"
 - runFlow:
     file: ../../../apps/app/flows/shared/dev.yaml
     env: { LINK: "run=offline&state=1", EXPECT: '"offline": true' }
-- tapOn: { id: "backup-google" }
-- extendedWaitUntil: { visible: { id: "backup-problem" }, timeout: 10000 }
+- tapOn: { id: "backup-send-code" }
+- extendedWaitUntil: { visible: { id: "backup-email-problem" }, timeout: 10000 }
 - waitForAnimationToEnd
 - takeScreenshot: backup-offline
 - runFlow:
     file: ../../../apps/app/flows/shared/dev.yaml
     env: { LINK: "run=offline&state=0", EXPECT: '"offline": false' }
-- runFlow:
-    file: ../../../apps/app/flows/shared/dev.yaml
-    env: { LINK: "run=backup-hold&state=84", EXPECT: '"hold": 84' }
-- tapOn: { id: "backup-not-now" }
-- tapOn: { id: "days-backup-open" }
-- tapOn: { id: "backup-email" }
-- tapOn: { id: "backup-email-input" }
-- inputText: "nora.k@example.com"
 - tapOn: { id: "backup-send-code" }
-- extendedWaitUntil: { visible: { id: "backup-code-sent" }, timeout: 10000 }
-- inputText: "0000"
+- extendedWaitUntil: { visible: { id: "backup-code-sent" }, timeout: 15000 }
+- inputText: "1111"
 - takeScreenshot: backup-code
 - inputText: "11"
-- extendedWaitUntil: { visible: { id: "backup-code-problem" }, timeout: 10000 }
+- extendedWaitUntil: { visible: { id: "backup-code-problem" }, timeout: 15000 }
 - takeScreenshot: backup-code-wrong
 - eraseText: 6
-- inputText: "000000"
-- extendedWaitUntil:
-    visible: { id: "backup-progress", text: "84 of \\d+ entries copied" }
-    timeout: 30000
+- inputText: "730594"
+- extendedWaitUntil: { visible: { id: "backup-recovery-screen" }, timeout: 15000 }
 - waitForAnimationToEnd
+- takeScreenshot: backup-recovery
+- tapOn: { id: "backup-recovery-done" }
+- extendedWaitUntil:
+    visible: { id: "backup-progress", text: "([3-9]\\d|1[01]\\d) of \\d+ entries copied" }
+    timeout: 120000
 - takeScreenshot: backup-on
-- runFlow:
-    file: ../../../apps/app/flows/shared/dev.yaml
-    env: { LINK: "run=backup-hold&state=go", EXPECT: '"hold": null' }
-- extendedWaitUntil: { visible: "Up to date", timeout: 60000 }
+- extendedWaitUntil: { visible: "Up to date", timeout: 240000 }
+- waitForAnimationToEnd
 - takeScreenshot: backup-done
-- tapOn: { id: "backup-status-close" }
-- runFlow:
-    file: ../../../apps/app/flows/shared/dev.yaml
-    env: { LINK: "run=backup-reset", EXPECT: '"on": false' }
+- scrollUntilVisible: { element: { id: "backup-delete" } }
+- tapOn: { id: "backup-delete" }
+- extendedWaitUntil: { visible: "Delete your backup and account?", timeout: 10000 }
+- takeScreenshot: backup-delete-confirm
+- tapOn: "Delete"
+- extendedWaitUntil: { visible: { id: "days-backup" }, timeout: 15000 }
