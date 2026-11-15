@@ -8,6 +8,7 @@ import { backupRoutes } from "./backup.ts";
 import { migrate, sql } from "./db.ts";
 import { ApiError, errorDetail, isProduction, log, productionProblems } from "./http.ts";
 import { healthy as storageHealthy } from "./storage.ts";
+import { waitlistRoutes } from "./waitlist.ts";
 
 function reachable(): Promise<boolean> {
     return sql`select 1`.then(
@@ -50,6 +51,7 @@ export function createApp(): Hono {
 
     app.route("/", accountRoutes);
     app.route("/", backupRoutes);
+    app.route("/", waitlistRoutes);
 
     app.notFound((c) => c.json({ code: "not-found", message: "Not found." }, 404));
 

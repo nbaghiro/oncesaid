@@ -57,8 +57,8 @@ page.
 
 ## The waitlist endpoint
 
-Oncesaid has no API, so the endpoint lives outside this repo. **It's the one thing needed before
-deploying the site.** It must:
+The endpoint is `POST https://api.oncesaid.app/v1/waitlist` (`apps/api/src/waitlist.ts`), and
+`render.yaml` sets `PUBLIC_WAITLIST_URL` to it for the site's build. It does what this list asks:
 
 - Accept `POST` with `Content-Type: application/json` and this body:
 
@@ -83,8 +83,8 @@ Content-Type`.
 
 ## Before deploying
 
-1. The waitlist endpoint above, and `PUBLIC_WAITLIST_URL` set to it.
-2. oncesaid.app registered and support@oncesaid.app receiving mail.
+1. Done: the waitlist endpoint above, with `PUBLIC_WAITLIST_URL` set to it in `render.yaml`.
+2. Done: oncesaid.app registered. Still to do: and support@oncesaid.app receiving mail.
 3. The legal pages read over: the facts to confirm are in `decisions.md` (2026-11-14, the site).
 4. Once the apps are live, `PUBLIC_APP_STORE_URL` and `PUBLIC_PLAY_STORE_URL`, and a new build.
 

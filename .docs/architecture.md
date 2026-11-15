@@ -62,7 +62,10 @@ LingerCam, and isn't deployed yet.
 - `backup.ts`: the wrapped journal key, the list of entries with versions and sizes, signed PUT
   URLs that fix each file's length, confirming an upload, deletes that leave a marker, and signed
   downloads. The server never sees a key or a plain byte of the journal.
-- `seed.ts`: the test accounts in `.docs/test-accounts.md`.
+- `waitlist.ts`: `POST /v1/waitlist` for the site's `/get/` page, with CORS for oncesaid.app and
+  www (`CORS_ORIGINS`), stored once per address in the `waitlist` table.
+- `seed.ts`: the test accounts in `.docs/test-accounts.md`. Only `pnpm api` runs it; production
+  never does.
 
 `pnpm api` starts Postgres and RustFS (S3-compatible storage standing in for R2) with docker
 compose, seeds, and runs the API with reload. Settings are in `apps/api/.env` (copy

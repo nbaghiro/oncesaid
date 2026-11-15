@@ -81,7 +81,18 @@ export const backupEntries = pgTable(
     (t) => [primaryKey({ columns: [t.accountId, t.entryId] })],
 );
 
-const schema = { accounts, emailCodes, sessions, backupKeys, backupEntries };
+/**
+ * People waiting for Oncesaid on a phone whose store listing isn't live. Each address is kept until
+ * the one message saying it's available has been sent, as the privacy policy says.
+ */
+export const waitlist = pgTable("waitlist", {
+    email: text("email").primaryKey(),
+    platform: text("platform").$type<"iphone" | "android">(),
+    source: text("source").notNull(),
+    createdAt: now("created_at"),
+});
+
+const schema = { accounts, emailCodes, sessions, backupKeys, backupEntries, waitlist };
 
 /**
  * Neon's connection strings carry channel_binding=require. postgres.js would send it to the server
