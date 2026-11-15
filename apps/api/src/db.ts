@@ -109,7 +109,8 @@ export const databaseUrl = connectionUrl(
     process.env.DATABASE_URL ?? "postgres://oncesaid:oncesaid@localhost:8164/oncesaid",
 );
 
-export const sql = postgres(databaseUrl, { max: 10, onnotice: () => {} });
+// Idle connections close after a minute, so a quiet API lets Neon's compute suspend.
+export const sql = postgres(databaseUrl, { max: 10, idle_timeout: 60, onnotice: () => {} });
 export const db = drizzle(sql, { schema });
 
 export async function migrate(): Promise<void> {

@@ -23,7 +23,7 @@ export function createApp(): Hono {
     app.use("*", async (c, next) => {
         const started = performance.now();
         await next();
-        if (c.req.path === "/health") return;
+        if (c.req.path.startsWith("/health")) return;
         log("info", "request", {
             method: c.req.method,
             path: c.req.path,
@@ -42,7 +42,10 @@ export function createApp(): Hono {
         }),
     );
 
-    app.get("/health", async (c) => {
+    // Render checks this one often, so it leaves the database alone and Neon can scale to zero.
+    app.get("/health", (c) => c.json({ ok: true }));
+
+    app.get("/health/deep", async (c) => {
         const database = await reachable();
         const storage = await storageHealthy();
         const ok = database && storage;

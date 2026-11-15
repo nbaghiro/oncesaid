@@ -53,7 +53,7 @@ nodemailer, and Vitest integration tests against the docker compose services. Er
 `{ code, message }` JSON. It's planned for Render with Neon Postgres and Cloudflare R2, like
 LingerCam, and isn't deployed yet.
 
-- `server.ts` (the app, `/health`, error JSON; migrates on start), `http.ts` (errors, logging,
+- `server.ts` (the app, `/health` and `/health/deep` for the database and storage, error JSON; migrates on start), `http.ts` (errors, logging,
   limits, production settings, `REVIEW_ACCOUNTS`), `db.ts` (schema), `storage.ts` (keys and
   signed URLs), `mail.ts` (SMTP, or the API's log when `SMTP_URL` is empty outside production).
 - `accounts.ts`: email codes (6 digits, 10 minutes, five tries, a new one after 30 seconds),
