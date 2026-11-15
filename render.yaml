@@ -1,0 +1,80 @@
+# Render blueprint. Secrets marked sync: false are entered in the dashboard.
+# Postgres is on Neon (AWS us-east-2, next to Render's Ohio region); sealed backups are on
+# Cloudflare R2. The steps and the IDs are in .docs/deployment.md.
+# Production is created with the Render CLI and API from this file, not as a Blueprint, so Render
+# doesn't sync it: a change here is applied with `render services update` or the API too.
+envVarGroups:
+  - name: oncesaid-backend
+    envVars:
+      - key: NODE_VERSION
+        value: "26"
+      - key: NODE_ENV
+        value: production
+      # Neon's direct connection string (the host without "-pooler"), with sslmode=require.
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      # https://<account id>.r2.cloudflarestorage.com
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: S3_BUCKET
+        value: oncesaid
+      - key: S3_FORCE_PATH_STYLE
+        value: "true"
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      # smtp://resend:<api key>@smtp.resend.com:587
+      - key: SMTP_URL
+        sync: false
+      - key: MAIL_FROM
+        value: Oncesaid <hello@oncesaid.app>
+      # The App Review login only, as one email:code pair. Production never runs the seed.
+      - key: REVIEW_ACCOUNTS
+        sync: false
+
+services:
+  # One instance: the rate limits are in memory.
+  - type: web
+    name: oncesaid-api
+    runtime: node
+    region: ohio
+    plan: starter
+    buildCommand: pnpm install --frozen-lockfile --prod=false --filter api...
+    preDeployCommand: pnpm --filter api db:migrate
+    startCommand: pnpm --filter api start
+    healthCheckPath: /health
+    domains:
+      - api.oncesaid.app
+    envVars:
+      - fromGroup: oncesaid-backend
+      - key: TRUST_PROXY
+        value: "1"
+      - key: CORS_ORIGINS
+        value: https://oncesaid.app,https://www.oncesaid.app
+
+  - type: web
+    name: oncesaid-site
+    runtime: static
+    rootDir: apps/site
+    buildCommand: >-
+      pnpm install --frozen-lockfile --prod=false --filter site... &&
+      pnpm --filter site build
+    staticPublishPath: dist
+    domains:
+      - oncesaid.app
+      - www.oncesaid.app
+    envVars:
+      - key: NODE_VERSION
+        value: "26"
+      - key: PUBLIC_WAITLIST_URL
+        value: https://api.oncesaid.app/v1/waitlist
+      # Until a listing exists, its badges link to /get/.
+      - key: PUBLIC_APP_STORE_URL
+        sync: false
+      - key: PUBLIC_PLAY_STORE_URL
+        sync: false
