@@ -323,3 +323,19 @@ API's $7 a month. `deployment.md` has the IDs, the DNS records and what's left.
   Launch), and the Render services wait on Render's GitHub app getting access to the private
   repository. R2 access keys, the Resend domain and key, the review login and the DNS records are
   Naib's steps.
+
+## 2026-11-15: backend plan, proposed
+
+A proposal awaiting Naib's decision, not a decision yet. `.docs/backend-plan.md` compares
+on-device, hosted and confidential transcription and designs the backend around the result.
+
+- **Proposed:** transcription stays on the phone by default (`SpeechTranscriber` on iPhone, a
+  Parakeet or Whisper model through sherpa-onnx on Android), with WhisperKit as a fallback for the
+  A13 iPhones that have no Apple model. Server transcription comes last and only if wanted: opt
+  in, Plus only, Groq with zero retention, audio streamed through and nothing stored.
+- Everything else stays end-to-end encrypted: search, clips and moments on the phone; the server
+  holds accounts, wrapped keys, sealed files, entitlements and quotas.
+- Proposed changes before the first production upload: R2 keys under `records/` and `audio/`
+  rather than one prefix per entry, so lifecycle rules can treat audio separately.
+- Open questions for Naib are listed at the end of the plan, starting with whether server
+  transcription is wanted at all.
