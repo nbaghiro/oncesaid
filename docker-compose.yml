@@ -1,0 +1,65 @@
+# Oncesaid's local services for the API. Host ports are in Oncesaid's 8160 block (see
+# .docs/architecture.md) and bind to loopback because the local passwords are in this file.
+name: oncesaid
+
+services:
+  postgres:
+    image: postgres:18@sha256:979bccfde35445db618c65107d27d08c6c21339d8dc3ad4c830c6633947be0e4
+    container_name: oncesaid-pg
+    ports:
+      - "127.0.0.1:8164:5432"
+    environment:
+      POSTGRES_USER: oncesaid
+      POSTGRES_PASSWORD: oncesaid
+      POSTGRES_DB: oncesaid
+    volumes:
+      # The 18 image keeps a major-version subdirectory under this mount.
+      - pgdata:/var/lib/postgresql
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oncesaid -d oncesaid_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # S3-compatible storage standing in for Cloudflare R2: RustFS, pinned to the digest LingerCam
+  # uses. The phone talks to it straight, through signed URLs, so it needs no CORS rules.
+  storage:
+    image: rustfs/rustfs@sha256:1803faef57627e2d9c2e7d89d655d712ddded5389040054987163043fecb6a3c
+    container_name: oncesaid-s3
+    ports:
+      - "127.0.0.1:8165:9000"
+    environment:
+      RUSTFS_ACCESS_KEY: oncesaid
+      RUSTFS_SECRET_KEY: oncesaid-local
+    volumes:
+      - s3data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/health || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Creates the buckets, then exits.
+  storage-init:
+    image: amazon/aws-cli:2.31.6
+    depends_on:
+      storage:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: oncesaid
+      AWS_SECRET_ACCESS_KEY: oncesaid-local
+      AWS_DEFAULT_REGION: auto
+      AWS_ENDPOINT_URL: http://storage:9000
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -e
+        for bucket in oncesaid oncesaid-test; do
+          aws s3api head-bucket --bucket "$$bucket" 2>/dev/null || aws s3api create-bucket --bucket "$$bucket"
+        done
+        aws s3api list-buckets --query "Buckets[].Name" --output text
+
+volumes:
+  pgdata:
+  s3data:
