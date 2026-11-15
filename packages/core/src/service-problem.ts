@@ -1,5 +1,5 @@
 /**
- * The one error the account and backup services reject with, real or fake. Screens choose their
+ * The one error the account and backup services reject with. Screens choose their
  * words from `code`, so a service never writes copy.
  */
 
@@ -12,6 +12,10 @@ export type ProblemCode =
     | "too_many_tries"
     /** A code was asked for too soon after the last one. `retryAfter` says how long to wait. */
     | "too_soon"
+    /** The recovery code doesn't open this account's backup. */
+    | "wrong_recovery_code"
+    /** The session ended on the server, so the phone has to sign in again. */
+    | "signed_out"
     /** The person closed the Apple or Google sheet. Not shown as a problem. */
     | "cancelled"
     /** This build has no account service. */

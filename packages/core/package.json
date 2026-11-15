@@ -20,7 +20,12 @@
         "./service-problem": "./src/service-problem.ts",
         "./account": "./src/account.ts",
         "./backup": "./src/backup.ts",
-        "./backup-progress": "./src/backup-progress.ts"
+        "./backup-progress": "./src/backup-progress.ts",
+        "./base64": "./src/base64.ts",
+        "./sealed": "./src/sealed.ts",
+        "./recovery-code": "./src/recovery-code.ts",
+        "./backup-record": "./src/backup-record.ts",
+        "./backup-api": "./src/backup-api.ts"
     },
     "scripts": {
         "typecheck": "tsc",
@@ -29,5 +34,9 @@
     "devDependencies": {
         "typescript": "catalog:",
         "vitest": "catalog:"
+    },
+    "dependencies": {
+        "@noble/ciphers": "2.4.0",
+        "@noble/hashes": "2.4.0"
     }
 }

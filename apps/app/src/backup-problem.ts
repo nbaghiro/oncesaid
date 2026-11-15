@@ -39,6 +39,16 @@ export function backupProblemText(
                         ? "Please wait a little before sending another."
                         : `You can send another in ${retryAfter} seconds.`,
             };
+        case "wrong_recovery_code":
+            return {
+                title: "That recovery code doesn't open this backup.",
+                detail: "Check it against your recovery sheet. Letters and numbers both count, but dashes and spaces don't.",
+            };
+        case "signed_out":
+            return {
+                title: "You've been signed out of the backup.",
+                detail: "Your journal is unchanged and still on this phone. Sign in again to carry on copying.",
+            };
         case "unavailable":
             return {
                 title: "Backup isn't available in this version yet.",
