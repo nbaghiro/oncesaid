@@ -3,9 +3,12 @@ import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 
+import { copiedCount } from "@oncesaid/core/backup-progress";
+
 import { applyPlusStatus, useAccess, usePlusStatus } from "./access.ts";
+import { backend, useBackupState, useSession } from "./backend.ts";
 import { IconButton } from "./icon-button.tsx";
-import { useEntryStats } from "./journal.ts";
+import { useEntries, useEntryStats } from "./journal.ts";
 import { openPage, PRIVACY_URL, SUBSCRIPTIONS_URL, TERMS_URL } from "./legal-links.ts";
 import { languageName } from "./language-name.ts";
 import { PageHeader } from "./page-header.tsx";
@@ -87,6 +90,9 @@ export function Settings() {
     const access = useAccess();
     const plus = usePlusStatus();
     const stats = useEntryStats();
+    const entries = useEntries();
+    const session = useSession();
+    const backup = useBackupState();
     const [restoring, setRestoring] = useState(false);
     const [restoreNote, setRestoreNote] = useState<string | null>(null);
 
@@ -120,6 +126,8 @@ export function Settings() {
     }
 
     const count = stats?.count ?? 0;
+    const backupOn = session !== null && backup.on;
+    const copied = copiedCount(entries ?? [], new Set(backup.copied));
     const version = Constants.expoConfig?.version ?? "";
 
     return (
@@ -136,6 +144,22 @@ export function Settings() {
                     />
                 }
             />
+
+            {backend ? (
+                <Section title="Backup">
+                    <Row
+                        label={backupOn ? "Encrypted backup" : "Back up your journal"}
+                        detail={
+                            backupOn
+                                ? `On, signed in as ${session.email}. ${copied.copied} of ${copied.total} entries copied.`
+                                : "Off. Your journal is only on this phone."
+                        }
+                        testID="settings-backup"
+                        last
+                        onPress={() => router.push(backupOn ? "/backup-status" : "/backup")}
+                    />
+                </Section>
+            ) : null}
 
             <Section title="Oncesaid Plus">
                 <Row

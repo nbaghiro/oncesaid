@@ -1,10 +1,12 @@
 import type { DayCell, DayLevel } from "@oncesaid/core/year";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { Hatch } from "./hatch.tsx";
 import { PAPER, SCALE, TYPE } from "./paper.ts";
 
 type SquaresProps = {
-    cells: readonly DayCell[];
+    /** `copied` days are hatched, on the backup status page. */
+    cells: readonly (DayCell & { copied?: boolean })[];
     columns?: number;
     onPress?: () => void;
     accessibilityLabel?: string;
@@ -20,7 +22,7 @@ const FILL: Record<DayLevel, string | undefined> = {
     4: PAPER.ink,
 };
 
-/** Days as squares, darker the more entries a day has, today in red. */
+/** Days as squares, darker the more entries a day has, today in red, copied days hatched. */
 export function Squares({
     cells,
     columns = 14,
@@ -28,7 +30,7 @@ export function Squares({
     accessibilityLabel,
     testID,
 }: SquaresProps) {
-    const rows: DayCell[][] = [];
+    const rows: (DayCell & { copied?: boolean })[][] = [];
     for (let index = 0; index < cells.length; index += columns) {
         rows.push(cells.slice(index, index + columns));
     }
@@ -53,8 +55,11 @@ export function Squares({
                                     styles.cell,
                                     { backgroundColor: FILL[cell.level] },
                                     cell.today && styles.today,
+                                    cell.copied && styles.copied,
                                 ]}
-                            />
+                            >
+                                {cell.copied ? <Hatch pitch={3.4} thickness={1.1} /> : null}
+                            </View>
                         );
                     })}
                 </View>
@@ -102,6 +107,7 @@ const styles = StyleSheet.create({
     },
     empty: { flex: 1, aspectRatio: 1 },
     today: { backgroundColor: PAPER.signal, borderColor: PAPER.signal },
+    copied: { backgroundColor: PAPER.sheet, overflow: "hidden" },
     key: {
         flexDirection: "row",
         alignItems: "center",

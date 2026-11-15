@@ -1,3 +1,4 @@
+import type { Session } from "@oncesaid/core/account";
 import { useSyncExternalStore } from "react";
 
 import { database } from "./database.ts";
@@ -21,6 +22,12 @@ export type Settings = {
     devAccess: DevAccess;
     /** The purchase stub's subscription, used only without a RevenueCat key. */
     stubPlus: StubPlus | null;
+    /** The fake account's session, in development builds until the account service exists. */
+    devSession: Session | null;
+    /** The fake backup: which entries it has marked copied. Null while backup is off. */
+    devBackup: { copied: string[] } | null;
+    /** Development builds: the fake account and backup act as if there's no connection. */
+    devOffline: boolean;
 };
 
 const DEFAULTS: Settings = {
@@ -29,6 +36,9 @@ const DEFAULTS: Settings = {
     locale: "",
     devAccess: "real",
     stubPlus: null,
+    devSession: null,
+    devBackup: null,
+    devOffline: false,
 };
 
 let values: Settings = { ...DEFAULTS };

@@ -1,0 +1,1777 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Oncesaid backup sign-in</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Schibsted+Grotesk:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            /* The explorer's own page stays neutral, so the phones carry the colour. */
+            :root {
+                --page: #ecebe7;
+                --page-ink: #23231f;
+                --page-soft: #64635c;
+                --page-line: #d5d3cc;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                background: var(--page);
+                color: var(--page-ink);
+                font:
+                    15px/1.55 "Instrument Sans",
+                    system-ui,
+                    sans-serif;
+                padding: 40px 16px 80px;
+            }
+            .intro {
+                max-width: 760px;
+                margin: 0 auto 36px;
+            }
+            .intro h1 {
+                font:
+                    600 28px/1.2 "Instrument Sans",
+                    sans-serif;
+                letter-spacing: -0.01em;
+                margin-bottom: 10px;
+            }
+            .intro p {
+                color: var(--page-soft);
+                margin-bottom: 8px;
+            }
+            .intro p b {
+                color: var(--page-ink);
+                font-weight: 600;
+            }
+            .facts {
+                margin: 18px 0 4px;
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+                gap: 10px 24px;
+                font-size: 14px;
+                border-top: 1px solid var(--page-line);
+                padding-top: 16px;
+            }
+            .facts b {
+                display: block;
+                font-weight: 600;
+            }
+            .facts span {
+                color: var(--page-soft);
+            }
+            .tabs {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                margin-top: 22px;
+            }
+            .tabs button {
+                font:
+                    500 14px "Instrument Sans",
+                    sans-serif;
+                border: 1px solid var(--page-line);
+                background: #f7f6f2;
+                color: var(--page-ink);
+                padding: 8px 14px;
+                border-radius: 999px;
+                cursor: pointer;
+            }
+            .tabs button[aria-pressed="true"] {
+                background: var(--page-ink);
+                color: #f7f6f2;
+                border-color: var(--page-ink);
+            }
+
+            section.dir {
+                max-width: 2200px;
+                margin: 0 auto 72px;
+            }
+            section.dir header {
+                max-width: 760px;
+                margin: 0 auto 22px;
+            }
+            section.dir h2 {
+                font:
+                    600 22px/1.25 "Instrument Sans",
+                    sans-serif;
+                margin-bottom: 6px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+            .badge {
+                font:
+                    600 12px "Instrument Sans",
+                    sans-serif;
+                background: var(--page-ink);
+                color: #f7f6f2;
+                border-radius: 999px;
+                padding: 3px 10px;
+            }
+            section.dir header > p {
+                color: var(--page-soft);
+            }
+            .notes {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                gap: 12px 24px;
+                margin-top: 14px;
+                font-size: 14px;
+            }
+            .notes b {
+                display: block;
+                font-weight: 600;
+            }
+            .notes span {
+                color: var(--page-soft);
+            }
+            .why {
+                margin-top: 14px;
+                font-size: 14px;
+                border-left: 3px solid var(--page-ink);
+                padding: 2px 0 2px 12px;
+            }
+            .row {
+                display: flex;
+                gap: 26px;
+                overflow-x: auto;
+                padding: 8px 4px 20px;
+                justify-content: safe center;
+            }
+            .shot {
+                flex: 0 0 auto;
+                width: 362px;
+            }
+            .shot figcaption {
+                font:
+                    500 13px/1.45 "Instrument Sans",
+                    sans-serif;
+                color: var(--page-soft);
+                margin-top: 12px;
+                text-align: center;
+                padding: 0 6px;
+            }
+            .shot figcaption b {
+                display: block;
+                color: var(--page-ink);
+                font-weight: 600;
+            }
+            .closing {
+                max-width: 760px;
+                margin: 0 auto;
+                border-top: 1px solid var(--page-line);
+                padding-top: 24px;
+            }
+            .closing h2 {
+                font:
+                    600 22px/1.25 "Instrument Sans",
+                    sans-serif;
+                margin-bottom: 8px;
+            }
+            .closing p,
+            .closing li {
+                color: var(--page-soft);
+                margin-bottom: 8px;
+            }
+            .closing ul {
+                padding-left: 20px;
+            }
+            .closing b {
+                color: var(--page-ink);
+                font-weight: 600;
+            }
+
+            /* Phone: drawn at iPhone 17 Pro points (402 by 874), shown at 0.84. */
+            .phone {
+                zoom: 0.84;
+                width: 426px;
+                height: 898px;
+                border-radius: 66px;
+                padding: 12px;
+                background: #111;
+                box-shadow:
+                    0 34px 70px -34px #0007,
+                    0 0 0 1px #0000002e;
+            }
+            .screen {
+                position: relative;
+                width: 402px;
+                height: 874px;
+                border-radius: 54px;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+            }
+            .status {
+                height: 54px;
+                flex: none;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 4px 34px 0 46px;
+                font:
+                    600 17px/1 -apple-system,
+                    "SF Pro Text",
+                    system-ui,
+                    sans-serif;
+                position: relative;
+                z-index: 6;
+                color: #000;
+            }
+            .status .island {
+                position: absolute;
+                left: 50%;
+                top: 11px;
+                width: 125px;
+                height: 37px;
+                margin-left: -62.5px;
+                background: #000;
+                border-radius: 20px;
+            }
+            .status .sys {
+                display: flex;
+                gap: 6px;
+                align-items: center;
+            }
+            .home {
+                position: absolute;
+                bottom: 8px;
+                left: 50%;
+                width: 140px;
+                margin-left: -70px;
+                height: 5px;
+                border-radius: 3px;
+                background: #111;
+                z-index: 9;
+            }
+            .body {
+                position: relative;
+                z-index: 1;
+                flex: 1;
+                min-height: 0;
+                padding: 10px 22px 34px;
+                display: flex;
+                flex-direction: column;
+            }
+            .spacer {
+                flex: 1;
+            }
+
+            /* Squared paper, direction A */
+            .paper {
+                --bg: #fbfaf6;
+                --grid: #dbe3ea;
+                --ink: #23262d;
+                --soft: #5d6370;
+                --faint: #9aa1ad;
+                --signal: #c43d22;
+                --wash: #fbe3dc;
+                --hand: "Kalam", cursive;
+                --text: "Schibsted Grotesk", system-ui, sans-serif;
+                background-color: var(--bg);
+                color: var(--ink);
+                font-family: var(--text);
+            }
+            .grid,
+            .paper {
+                background-image:
+                    linear-gradient(var(--grid) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+                background-size: 20px 20px;
+                background-position: -1px 9px;
+            }
+            .k {
+                font: 500 12px var(--text);
+                letter-spacing: 0.02em;
+                color: var(--soft);
+            }
+            .t {
+                font: 700 30px/40px var(--hand);
+                margin: -1px 0 5px;
+            }
+            .lead {
+                font: 400 16px/23px var(--text);
+                color: var(--ink);
+                margin-top: 8px;
+            }
+            .small {
+                font: 400 13px/18px var(--text);
+                color: var(--soft);
+            }
+            .said {
+                font: 400 17px/24px var(--hand);
+            }
+            .center {
+                text-align: center;
+            }
+            .hdr {
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+                margin-bottom: 8px;
+            }
+            .hdr .w {
+                flex: 1;
+            }
+            .lead-row {
+                display: flex;
+                margin-bottom: 10px;
+            }
+            .ib {
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                border: 1.5px solid var(--ink);
+                background: var(--bg);
+                display: grid;
+                place-items: center;
+                flex: none;
+                color: var(--ink);
+            }
+            .ib svg {
+                width: 19px;
+                height: 19px;
+            }
+
+            /* Buttons */
+            .btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 9px;
+                height: 50px;
+                border-radius: 14px;
+                font: 600 16px var(--text);
+                background: var(--ink);
+                color: var(--bg);
+                border: 1.5px solid var(--ink);
+            }
+            .btn.apple {
+                background: #000;
+                border-color: #000;
+                color: #fff;
+                font-family: -apple-system, "SF Pro Text", system-ui, sans-serif;
+                font-size: 17px;
+            }
+            .btn.line {
+                background: var(--bg);
+                color: var(--ink);
+            }
+            .btn + .btn {
+                margin-top: 10px;
+            }
+            .pill {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                border: 1.5px solid var(--ink);
+                border-radius: 999px;
+                padding: 7px 13px;
+                font: 600 13px var(--text);
+                background: var(--bg);
+                color: var(--ink);
+                white-space: nowrap;
+            }
+            .pill.solid {
+                background: var(--ink);
+                color: var(--bg);
+            }
+            .link {
+                font: 600 14px var(--text);
+                color: var(--ink);
+                text-decoration: underline;
+                text-underline-offset: 3px;
+                text-decoration-thickness: 1.5px;
+            }
+
+            /* Settings rows */
+            .sec {
+                margin-top: 20px;
+            }
+            .sec > .k {
+                margin-bottom: 6px;
+            }
+            .rows {
+                border: 1.5px solid var(--ink);
+                border-radius: 14px;
+                background: var(--bg);
+                padding: 0 14px;
+            }
+            .r {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 12px 0;
+                border-bottom: 1.5px solid var(--ink);
+            }
+            .r:last-child {
+                border-bottom: 0;
+            }
+            .r .w {
+                flex: 1;
+            }
+            .r .l {
+                font: 600 15px/20px var(--text);
+            }
+            .r .d {
+                font: 400 13px/18px var(--text);
+                color: var(--soft);
+                margin-top: 2px;
+            }
+            .chev {
+                font: 400 22px var(--text);
+                color: var(--soft);
+                margin-top: -2px;
+            }
+            .sw {
+                width: 51px;
+                height: 31px;
+                border-radius: 16px;
+                border: 1.5px solid var(--ink);
+                background: var(--bg);
+                position: relative;
+                flex: none;
+            }
+            .sw::after {
+                content: "";
+                position: absolute;
+                top: 2.5px;
+                left: 2.5px;
+                width: 23px;
+                height: 23px;
+                border-radius: 50%;
+                background: var(--ink);
+            }
+            .sw.on {
+                background: var(--ink);
+            }
+            .sw.on::after {
+                left: 22.5px;
+                background: var(--bg);
+            }
+            .newtag {
+                font: 600 10.5px var(--text);
+                border: 1.5px dashed var(--ink);
+                border-radius: 999px;
+                padding: 1px 7px;
+                margin-left: 6px;
+                letter-spacing: 0.02em;
+                color: var(--ink);
+                vertical-align: 1px;
+            }
+
+            /* Squares */
+            .sq {
+                display: grid;
+                gap: 4px;
+            }
+            .sq i {
+                aspect-ratio: 1;
+                border: 1.2px solid var(--ink);
+                border-radius: 2px;
+                display: block;
+            }
+            .sq i.l1 {
+                background: #23262d40;
+            }
+            .sq i.l2 {
+                background: #23262d80;
+            }
+            .sq i.l3 {
+                background: #23262dbf;
+            }
+            .sq i.l4 {
+                background: var(--ink);
+            }
+            .sq i.today {
+                background: var(--signal);
+                border-color: var(--signal);
+            }
+            .sq i.pre {
+                border-color: var(--grid);
+            }
+            .sq i.sealed,
+            .seal {
+                background: repeating-linear-gradient(
+                    -45deg,
+                    var(--ink) 0 1.3px,
+                    var(--bg) 1.3px 3.4px
+                );
+            }
+            .sq.tight {
+                gap: 3px;
+            }
+            .sq.tight i {
+                border-width: 1px;
+                border-radius: 1.5px;
+            }
+            .key {
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 4px;
+                font: 500 12px var(--text);
+                color: var(--soft);
+                margin-top: 8px;
+            }
+            .key i {
+                width: 11px;
+                height: 11px;
+                border: 1.2px solid var(--ink);
+                border-radius: 2px;
+            }
+
+            /* Entries on Days */
+            .entry {
+                padding: 10px 0 12px;
+                border-bottom: 1.5px solid var(--ink);
+            }
+            .entry:last-child {
+                border-bottom: 0;
+            }
+            .entry .meta {
+                display: flex;
+                justify-content: space-between;
+                font: 500 12px var(--text);
+                color: var(--soft);
+            }
+            .entry .said {
+                margin: 3px 0 1px;
+            }
+
+            /* Tab bar */
+            .tabbar {
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 104px;
+                display: flex;
+                justify-content: space-around;
+                padding: 10px 30px 0;
+                font: 500 11px var(--text);
+                color: var(--soft);
+                background: linear-gradient(#fbfaf600, var(--bg) 22px);
+                z-index: 3;
+            }
+            .tabbar span {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 5px;
+            }
+            .tabbar .ib {
+                width: 46px;
+                height: 46px;
+            }
+            .tabbar .ib svg {
+                width: 22px;
+                height: 22px;
+            }
+            .tabbar .on {
+                color: var(--ink);
+                font-weight: 600;
+            }
+            .tabbar .on .ib {
+                background: var(--ink);
+                color: var(--bg);
+            }
+            .rec-dot {
+                fill: var(--signal);
+            }
+
+            /* Code boxes */
+            .codes {
+                display: flex;
+                gap: 8px;
+                margin: 22px 0 14px;
+            }
+            .codes .gap {
+                width: 10px;
+            }
+            .codes b {
+                width: 47px;
+                height: 58px;
+                border: 1.5px solid var(--ink);
+                border-radius: 12px;
+                background: var(--bg);
+                display: grid;
+                place-items: center;
+                font: 600 26px var(--text);
+                font-variant-numeric: tabular-nums;
+                position: relative;
+            }
+            .codes b.cur {
+                border-width: 2.5px;
+            }
+            .codes b.cur::after {
+                content: "";
+                width: 2px;
+                height: 28px;
+                background: var(--ink);
+                animation: blink 1.1s steps(1) infinite;
+            }
+            @keyframes blink {
+                50% {
+                    opacity: 0;
+                }
+            }
+            .codes.bad b {
+                border-width: 2.5px;
+                border-style: dashed;
+            }
+            .codes.off b {
+                border-color: var(--faint);
+                color: var(--faint);
+            }
+            .codes.sq40 {
+                gap: 0;
+                justify-content: space-between;
+                margin: 20px 0 12px;
+            }
+            .codes.sq40 b {
+                width: 40px;
+                height: 40px;
+                border-radius: 6px;
+                font-size: 22px;
+            }
+            .codes.sq40 b.cur::after {
+                height: 20px;
+            }
+            .problem {
+                display: flex;
+                gap: 10px;
+                align-items: flex-start;
+                font: 600 14.5px/20px var(--text);
+                color: var(--ink);
+                border: 1.5px solid var(--ink);
+                border-radius: 14px;
+                padding: 11px 13px;
+                background: var(--bg);
+            }
+            .problem .bang {
+                flex: none;
+                width: 20px;
+                height: 20px;
+                border-radius: 5px;
+                background: var(--ink);
+                color: var(--bg);
+                display: grid;
+                place-items: center;
+                font: 700 13px var(--text);
+                margin-top: 0;
+            }
+            .problem small {
+                display: block;
+                font: 400 13.5px/19px var(--text);
+                color: var(--soft);
+                margin-top: 2px;
+            }
+            .addr {
+                font: 600 16px var(--text);
+                color: var(--ink);
+            }
+            .wait {
+                font: 500 13.5px var(--text);
+                color: var(--soft);
+            }
+
+            /* The key note: the share card's shape, a hard offset shadow */
+            .keynote {
+                border: 2px solid var(--ink);
+                border-radius: 18px;
+                background: var(--bg);
+                box-shadow: 5px 5px 0 var(--ink);
+                padding: 15px 16px 16px;
+            }
+            .keynote .kt {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font: 600 15px/20px var(--text);
+            }
+            .keynote p {
+                font: 400 14px/20px var(--text);
+                color: var(--soft);
+                margin-top: 6px;
+            }
+            .keynote p b {
+                color: var(--ink);
+                font-weight: 600;
+            }
+            .field {
+                border: 1.5px solid var(--ink);
+                border-radius: 14px;
+                background: var(--bg);
+                height: 50px;
+                display: flex;
+                align-items: center;
+                padding: 0 14px;
+                font: 400 16px var(--text);
+                gap: 8px;
+            }
+            .field .ph {
+                color: var(--faint);
+            }
+
+            /* The iOS number pad, drawn plainly */
+            .kb {
+                margin: 0 -22px -34px;
+                background: #d2d5db;
+                padding: 0 6px 34px;
+                flex: none;
+                font-family: -apple-system, "SF Pro Text", system-ui, sans-serif;
+                color: #000;
+                position: relative;
+                z-index: 4;
+            }
+            .kb .qt {
+                height: 44px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-direction: column;
+                font-size: 13px;
+                line-height: 1.2;
+                color: #3c3c43;
+            }
+            .kb .qt b {
+                font-size: 16px;
+                font-weight: 600;
+                color: #000;
+                letter-spacing: 0.04em;
+            }
+            .kb .keys {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 7px 6px;
+                padding-bottom: 6px;
+            }
+            .kb .keys span {
+                height: 47px;
+                border-radius: 8px;
+                background: #fff;
+                box-shadow: 0 1px 0 #898a8d;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                font-size: 25px;
+                line-height: 1;
+            }
+            .kb .keys span small {
+                font-size: 9.5px;
+                font-weight: 600;
+                letter-spacing: 0.14em;
+                margin-top: 1px;
+            }
+            .kb .keys span.blank {
+                background: none;
+                box-shadow: none;
+            }
+
+            /* Bottom sheet over Days */
+            .under {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                flex-direction: column;
+            }
+            .scrim {
+                position: absolute;
+                inset: 0;
+                background: #23262d66;
+                z-index: 5;
+            }
+            .bsheet {
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 7;
+                border-radius: 32px 32px 0 0;
+                padding: 8px 22px 34px;
+                display: flex;
+                flex-direction: column;
+                border-top: 1.5px solid var(--ink);
+                background-color: var(--bg);
+            }
+            .grab {
+                width: 38px;
+                height: 5px;
+                border-radius: 3px;
+                background: var(--faint);
+                margin: 0 auto 14px;
+            }
+            .sheet-top {
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            .sheet-top .w {
+                flex: 1;
+            }
+            .sheet-top .ib {
+                width: 34px;
+                height: 34px;
+            }
+            .sheet-top .ib svg {
+                width: 16px;
+                height: 16px;
+            }
+
+            /* Mark animation, after launch.tsx: recorded days fill in reading order, then today */
+            .mark rect.f {
+                transform-box: fill-box;
+                transform-origin: center;
+                animation: fillsq 5.2s ease-out infinite both;
+            }
+            @keyframes fillsq {
+                0% {
+                    opacity: 0;
+                    transform: scale(0.6);
+                }
+                5% {
+                    opacity: 1;
+                }
+                9%,
+                100% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+            }
+            /* Sealing: hatch passes over the squares one by one */
+            .sq.tight i.sealed {
+                background: repeating-linear-gradient(
+                    -45deg,
+                    var(--ink) 0 1px,
+                    var(--bg) 1px 3.6px
+                );
+            }
+            .sealrun i.sealed {
+                animation: seal 6s linear infinite both;
+            }
+            @keyframes seal {
+                0% {
+                    background: var(--bg);
+                }
+                1%,
+                100% {
+                    background: repeating-linear-gradient(
+                        -45deg,
+                        var(--ink) 0 1.3px,
+                        var(--bg) 1.3px 3.4px
+                    );
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .mark rect.f,
+                .sealrun i,
+                .codes b.cur::after {
+                    animation: none;
+                }
+            }
+
+            .flow {
+                display: grid;
+                grid-template-columns: 1fr 22px 64px 22px 64px;
+                align-items: center;
+                gap: 0;
+                margin: 18px 0 6px;
+            }
+            .flow .card {
+                border: 1.5px solid var(--ink);
+                border-radius: 12px;
+                background: var(--bg);
+                padding: 8px 10px 8px;
+            }
+            .flow .arrow {
+                justify-self: center;
+                color: var(--ink);
+            }
+            .flow .cap {
+                font: 500 11.5px/15px var(--text);
+                color: var(--soft);
+                text-align: center;
+                margin-top: 7px;
+            }
+            .flow .one {
+                width: 44px;
+                height: 44px;
+                border: 1.5px solid var(--ink);
+                border-radius: 6px;
+                margin: 0 auto;
+            }
+            .flow .stack {
+                position: relative;
+                width: 48px;
+                height: 48px;
+                margin: 0 auto;
+            }
+            .flow .stack i {
+                position: absolute;
+                width: 36px;
+                height: 36px;
+                border: 1.5px solid var(--ink);
+                border-radius: 5px;
+            }
+            .ledger {
+                border: 1.5px solid var(--ink);
+                border-radius: 14px;
+                background: var(--bg);
+                padding: 0 14px;
+                margin-top: 12px;
+            }
+            .ledger > div {
+                padding: 11px 0 12px;
+                border-bottom: 1.5px solid var(--ink);
+            }
+            .ledger > div:last-child {
+                border-bottom: 0;
+            }
+            .ledger h4 {
+                font: 600 14.5px/19px var(--text);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .ledger h4 i {
+                width: 14px;
+                height: 14px;
+                border: 1.5px solid var(--ink);
+                border-radius: 3px;
+                flex: none;
+            }
+            .ledger ul {
+                list-style: none;
+                margin-top: 4px;
+                padding-left: 22px;
+            }
+            .ledger li {
+                font: 400 13.5px/19px var(--text);
+                color: var(--soft);
+            }
+            .scroll {
+                flex: 1;
+                min-height: 0;
+                overflow: hidden;
+                margin: 0 -22px;
+                padding: 0 22px;
+                -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+                mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+            }
+            .progress {
+                font: 500 13px/18px var(--text);
+                color: var(--soft);
+                display: flex;
+                justify-content: space-between;
+                gap: 10px;
+                margin-top: 8px;
+            }
+            .progress b {
+                color: var(--ink);
+                font-weight: 600;
+            }
+            .legend {
+                display: flex;
+                gap: 14px;
+                font: 500 12px var(--text);
+                color: var(--soft);
+                margin-top: 8px;
+            }
+            .legend span {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+            }
+            .legend i {
+                width: 11px;
+                height: 11px;
+                border: 1.2px solid var(--ink);
+                border-radius: 2px;
+                display: inline-block;
+            }
+            .sending {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font: 600 12px var(--text);
+                border: 1.5px solid var(--ink);
+                border-radius: 999px;
+                padding: 4px 10px 4px 8px;
+                background: var(--bg);
+                white-space: nowrap;
+            }
+            .sending i {
+                width: 10px;
+                height: 10px;
+                border: 1.2px solid var(--ink);
+                border-radius: 2px;
+            }
+
+            @media (max-width: 480px) {
+                .phone {
+                    zoom: 0.76;
+                }
+                .shot {
+                    width: 330px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="intro">
+            <h1>Oncesaid: signing in for backup</h1>
+            <p>
+                Four directions for the one place Oncesaid asks for an account: turning on the
+                encrypted cloud backup. Recording, Days and Ask never need one, so sign-in only ever
+                appears when someone asks for a copy of their journal. Each direction shows the same
+                five steps: where backup is turned on, the choice of Apple, Google or an email code,
+                the code step, a problem, and the screen that says backup is on.
+            </p>
+            <p>
+                Every confirmation states the limitation from
+                <code>.docs/recording-and-storage.md</code>: the journal key lives only on the
+                person's devices and their recovery sheet, so if all of those are lost, nobody can
+                read the backup, us included. The phones are iPhone 17 Pro at real point sizes, with
+                the sample journal's text. The address is made up.
+            </p>
+            <div class="facts">
+                <div>
+                    <b>Shared by all four</b
+                    ><span
+                        >Apple first and black, as Apple asks for when other sign-in options sit
+                        beside it. Google's button keeps its full-colour G, which is the one small
+                        mark of another red on these screens.</span
+                    >
+                </div>
+                <div>
+                    <b>The code step</b
+                    ><span
+                        >LingerCam's sign-in as built: 6 digits, valid for 10 minutes, 5 tries, a
+                        new code after 30 seconds. Its error sentences are reused.</span
+                    >
+                </div>
+                <div>
+                    <b>No red for problems</b
+                    ><span
+                        >Errors use the ink: a dashed outline, a small ink square with "!", and a
+                        sentence saying what happened and what to do next.</span
+                    >
+                </div>
+                <div>
+                    <b>Not built yet</b
+                    ><span
+                        >There's no account backend. <code>apps/api</code> is planned on LingerCam's
+                        stack (Hono on Render, Neon Postgres, R2), and every direction depends on
+                        it.</span
+                    >
+                </div>
+            </div>
+            <div class="tabs" role="group" aria-label="Show direction">
+                <button data-show="all" aria-pressed="true">All four</button>
+                <button data-show="mark" aria-pressed="false">A. The mark</button>
+                <button data-show="over" aria-pressed="false">B. Over Days</button>
+                <button data-show="sealed" aria-pressed="false">C. Sealed squares</button>
+                <button data-show="plain" aria-pressed="false">D. What's stored</button>
+            </div>
+        </div>
+
+        <div id="dirs"></div>
+
+        <div class="closing">
+            <h2>Recommendation: C, Sealed squares</h2>
+            <p>
+                C is the only direction where the screens explain the mechanism rather than
+                describing it in a paragraph. A hatched square means a day's entries were encrypted
+                on the phone and copied, and people already read the squares on Days, so the idea
+                arrives in a form they know. The confirmation is the first upload drawn as the year
+                filling with hatching, which is also the backup's status screen afterwards, so the
+                work isn't thrown away once someone has signed in.
+            </p>
+            <p>
+                Two things from the others are worth taking: D's list of what's stored, behind the
+                "What's stored and what isn't" link on C's sign-in page, and A's plain Settings row
+                as a second way in, since the year view on Days is easy to miss.
+            </p>
+            <p>
+                It costs more than A or D, mainly the progress view, which needs per-day counts from
+                the outbox. That outbox is part of backup anyway, so the extra work is in
+                <code>squares.tsx</code> and one screen. If backup has to ship sooner, A is the
+                fallback: the same auth screens with a lighter confirmation, and C's progress view
+                added later.
+            </p>
+            <h2 style="margin-top: 22px">What every direction needs first</h2>
+            <ul>
+                <li>
+                    <b>An API.</b> Accounts, LingerCam's email codes, Apple and Google token checks,
+                    sessions, encrypted records in Postgres, signed R2 uploads for audio, and
+                    deleting an account.
+                </li>
+                <li>
+                    <b>In the app.</b> Sign in with Apple (<code>expo-apple-authentication</code>),
+                    a Google sign-in library with iOS and Android client ids, a random 256-bit
+                    journal key, a maintained native crypto library, the outbox table and its upload
+                    job, and the recovery sheet.
+                </li>
+                <li>
+                    <b>To verify.</b> Whether <code>expo-secure-store</code> can store the key so
+                    iCloud Keychain syncs it (if not, a small Swift module does), and how Apple's
+                    privacy label treats end-to-end encrypted audio, as noted in the storage plan.
+                </li>
+                <li>
+                    <b>On Android.</b> Google goes first and Sign in with Apple opens a web page.
+                    The key would be kept with Block Store, which still needs checking.
+                </li>
+            </ul>
+        </div>
+
+        <script>
+            const EMAIL = "nora.k@example.com";
+            const ENTRY_COUNT = 136;
+
+            const ICON = {
+                back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>`,
+                close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+                keep: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4h10v16l-5-4-5 4z"/></svg>`,
+                gear: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>`,
+                mail: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg>`,
+                key: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2"/></svg>`,
+                check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+                arrow: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 7l5 5-5 5"/></svg>`,
+                apple: `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.62 1.11 8.79.73 1.06 1.6 2.25 2.75 2.21 1.1-.04 1.52-.71 2.85-.71 1.33 0 1.71.71 2.88.69 1.19-.02 1.94-1.08 2.67-2.14.84-1.23 1.19-2.42 1.21-2.48-.03-.01-2.32-.89-2.35-3.55zM14.18 6.13c.61-.74 1.02-1.76.91-2.78-.88.04-1.94.59-2.57 1.32-.56.65-1.06 1.69-.93 2.69.98.08 1.98-.5 2.59-1.23z"/></svg>`,
+                google: `<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`,
+            };
+            const TAB = {
+                Record: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle class="rec-dot" cx="12" cy="12" r="4.2" stroke="none"/></svg>`,
+                Days: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3.5v3M15 3.5v3"/><path d="M8 14h2M14 14h2M8 17h2" stroke-linecap="round"/></svg>`,
+                Ask: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M7.8 10.5l1.2-2 1.4 4 1.4-3 1 1" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+            };
+
+            const status = () =>
+                `<div class="status"><span>9:41</span><span class="island"></span><span class="sys"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="#000" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2"/><rect x="24.6" y="4.5" width="1.6" height="4" rx=".8" opacity=".4"/></svg></span></div>`;
+
+            // The mark from brand/render.mjs: 1 a recorded day, 0 an empty one, 2 today.
+            const DAYS = [1, 0, 1, 1, 1, 0, 0, 1, 2];
+            function mark(size, { animate = false } = {}) {
+                let step = 0;
+                const rects = DAYS.map((day, index) => {
+                    const x = 16 + (index % 3) * 25;
+                    const y = 16 + Math.floor(index / 3) * 25;
+                    const outline = `<rect x="${x}" y="${y}" width="18" height="18" rx="3.5" fill="none" stroke="#23262d" stroke-width="3.5"/>`;
+                    if (day === 0) return outline;
+                    const colour = day === 2 ? "#c43d22" : "#23262d";
+                    const delay = animate ? step++ * 0.07 + (day === 2 ? 0.08 : 0) : 0;
+                    return `${outline}<rect class="${animate ? "f" : ""}" style="animation-delay:${delay}s" x="${x}" y="${y}" width="18" height="18" rx="3.5" fill="${colour}" stroke="${colour}" stroke-width="3.5"/>`;
+                }).join("");
+                return `<svg class="mark" width="${size}" height="${size}" viewBox="14.25 14.25 71.5 71.5">${rects}</svg>`;
+            }
+
+            // Seeded numbers so every phone draws the same journal.
+            function rand(seed) {
+                let s = seed;
+                return () => {
+                    s = (s * 9301 + 49297) % 233280;
+                    return s / 233280;
+                };
+            }
+            function levels(count, seed, { start = 0 } = {}) {
+                const r = rand(seed);
+                return Array.from({ length: count }, (_, i) => {
+                    if (i < start) return -1;
+                    if (i === count - 1) return 5;
+                    const v = r();
+                    return v < 0.38 ? 0 : v < 0.7 ? 1 : v < 0.86 ? 2 : v < 0.95 ? 3 : 4;
+                });
+            }
+            function squares(cells, columns, { cls = "", sealedUpTo = -1, run = false } = {}) {
+                const html = cells
+                    .map((level, i) => {
+                        if (level === -1) return `<i class="pre"></i>`;
+                        if (level === 5) return `<i class="today"></i>`;
+                        if (level === 0) return `<i></i>`;
+                        if (i <= sealedUpTo) {
+                            const style = run
+                                ? ` style="animation-delay:${(i / sealedUpTo) * 2.4}s"`
+                                : "";
+                            return `<i class="sealed"${style}></i>`;
+                        }
+                        return `<i class="l${level}"></i>`;
+                    })
+                    .join("");
+                return `<div class="sq ${cls}${run ? " sealrun" : ""}" style="grid-template-columns:repeat(${columns},1fr)">${html}</div>`;
+            }
+
+            // The pen line, one ink stroke; red where it's been played, faint where it hasn't.
+            function pen(seed, w, h, played = 0) {
+                const n = Math.round(w / 2.5);
+                const r = rand(seed);
+                const pts = [];
+                for (let i = 0; i < n; i++) {
+                    const env = 0.3 + 0.7 * Math.abs(Math.sin(i / 7.1 + seed));
+                    const pause = Math.sin(i / 3.3 + seed * 2) > 0.86;
+                    const v = pause ? 0 : Math.max(0.06, r() * env);
+                    pts.push([(i * w) / (n - 1), h / 2 + (i % 2 ? 1 : -1) * v * (h / 2 - 1.5)]);
+                }
+                const path = (ps) =>
+                    ps
+                        .map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1))
+                        .join(" ");
+                const cut = Math.round(n * played);
+                const done = pts.slice(0, cut + 1);
+                const rest = pts.slice(Math.max(0, cut));
+                return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" stroke-linejoin="round" stroke-linecap="round" style="display:block">${rest.length > 1 ? `<path d="${path(rest)}" stroke="#9aa1ad" stroke-width="1.3"/>` : ""}${done.length > 1 ? `<path d="${path(done)}" stroke="#c43d22" stroke-width="1.5"/>` : ""}</svg>`;
+            }
+
+            const ENTRIES = [
+                [
+                    "Today, 7:52 am",
+                    "2 min",
+                    5,
+                    "Coffee on the step before anyone was up. I want to remember how quiet the street was.",
+                ],
+                [
+                    "Thursday 13 November, 10:42 pm",
+                    "4 min",
+                    3,
+                    "Long day at the studio. I think I finally know what I want to say to Sam about spring.",
+                ],
+                [
+                    "Wednesday 12 November, 7:15 am",
+                    "1 min",
+                    7,
+                    "Walked the long way round the lake. Cold, but the light on the water was something else.",
+                ],
+                [
+                    "Monday 10 November, 9:58 pm",
+                    "6 min",
+                    11,
+                    "Mum called about the garden again. She wants the tomatoes against the east wall next year.",
+                ],
+            ];
+            const entries = (count = 3) =>
+                ENTRIES.slice(0, count)
+                    .map(
+                        ([when, len, seed, line]) =>
+                            `<div class="entry"><div class="meta"><span>${when}</span><span>${len}</span></div><p class="said">${line}</p>${pen(seed, 358, 18)}</div>`,
+                    )
+                    .join("");
+
+            const tabbar = (on) =>
+                `<div class="tabbar">${["Record", "Days", "Ask"].map((t) => `<span class="${t === on ? "on" : ""}"><i class="ib">${TAB[t]}</i>${t}</span>`).join("")}</div>`;
+
+            const header = (kicker, title, { leading = "", actions = "" } = {}) =>
+                `${leading ? `<div class="lead-row">${leading}</div>` : ""}<div class="hdr"><div class="w"><div class="k">${kicker}</div><div class="t">${title}</div></div>${actions}</div>`;
+            const iconBtn = (name) => `<span class="ib">${ICON[name]}</span>`;
+
+            const signInButtons = (third = "Continue with email") => `
+                <div class="btn apple">${ICON.apple}Continue with Apple</div>
+                <div class="btn line">${ICON.google}Continue with Google</div>
+                <div class="btn line">${ICON.mail}${third}</div>`;
+
+            function codes(digits, { state = "", cls = "", split = true } = {}) {
+                const boxes = Array.from({ length: 6 }, (_, i) => {
+                    const d = digits[i] ?? "";
+                    const cur = state === "" && i === digits.length;
+                    return `<b class="${cur ? "cur" : ""}">${d}</b>${split && i === 2 ? `<span class="gap"></span>` : ""}`;
+                }).join("");
+                return `<div class="codes ${state} ${cls}">${boxes}</div>`;
+            }
+
+            const keyboard = (code = "482 913") => {
+                const keys = [
+                    ["1", ""],
+                    ["2", "ABC"],
+                    ["3", "DEF"],
+                    ["4", "GHI"],
+                    ["5", "JKL"],
+                    ["6", "MNO"],
+                    ["7", "PQRS"],
+                    ["8", "TUV"],
+                    ["9", "WXYZ"],
+                    ["", ""],
+                    ["0", ""],
+                    ["⌫", ""],
+                ];
+                return `<div class="kb"><div class="qt">From Mail<b>${code}</b></div><div class="keys">${keys
+                    .map(([n, l], i) =>
+                        i === 9
+                            ? `<span class="blank"></span>`
+                            : i === 11
+                              ? `<span class="blank" style="font-size:22px">⌫</span>`
+                              : `<span>${n}${l ? `<small>${l}</small>` : ""}</span>`,
+                    )
+                    .join("")}</div></div>`;
+            };
+
+            const problem = (title, detail) =>
+                `<div class="problem"><span class="bang">!</span><div>${title}<small>${detail}</small></div></div>`;
+
+            const settingsHeader = header("Oncesaid", "Settings", { leading: iconBtn("back") });
+            const row = (label, detail = "", tail = "chev") =>
+                `<div class="r"><div class="w"><div class="l">${label}</div>${detail ? `<div class="d">${detail}</div>` : ""}</div>${tail === "chev" ? `<span class="chev">›</span>` : tail}</div>`;
+            const plusAndJournal = `
+                <div class="sec"><div class="k">Oncesaid Plus</div><div class="rows">
+                    ${row("Oncesaid Plus", "Renews on 2 December 2026.")}
+                    ${row("Restore purchases")}
+                </div></div>
+                <div class="sec"><div class="k">Your journal</div><div class="rows">
+                    ${row("Export everything", `${ENTRY_COUNT} entries as audio files with their transcripts, in one zip.`)}
+                    ${row("Transcription language", "English, the same as your phone.", "")}
+                </div></div>`;
+
+            const daysHeader = header(`${ENTRY_COUNT} entries since 3 January`, "Days", {
+                actions: `<div style="display:flex;gap:8px;padding-top:2px">${iconBtn("keep")}${iconBtn("gear")}</div>`,
+            });
+            const recent = squares(levels(70, 4), 14);
+
+            const keyNote = (title = "Only your devices can open this backup") => `
+                <div class="keynote">
+                    <div class="kt">${ICON.key}${title}</div>
+                    <p>The key is kept in your iCloud Keychain and on your recovery sheet. <b>If you lose every device signed in to Oncesaid and the recovery sheet, nobody can read this backup, including us.</b> The encrypted files would still exist, but they couldn't be opened.</p>
+                </div>`;
+
+            /* ---------- A. The mark ---------- */
+            const A = [
+                [
+                    "Where it starts",
+                    "A Backup section at the top of Settings, off by default.",
+                    `<div class="body">${settingsHeader}
+                        <div class="sec"><div class="k">Backup <span class="newtag">new</span></div><div class="rows">
+                            ${row("Back up your journal", "Off. Your journal is only on this phone. An encrypted copy lets a new phone restore it.")}
+                        </div></div>
+                        ${plusAndJournal}
+                    </div>`,
+                ],
+                [
+                    "Choosing how to sign in",
+                    "A full page with the year in squares, filling in as it does at launch.",
+                    `<div class="body">
+                        <div class="lead-row" style="justify-content:flex-end">${iconBtn("close")}</div>
+                        <div style="display:flex;justify-content:center;margin:30px 0 26px">${mark(116, { animate: true })}</div>
+                        <div class="k center">Encrypted backup</div>
+                        <div class="t center">Keep a copy of your journal</div>
+                        <p class="lead center" style="padding:0 6px">Each entry is encrypted on this phone before it's sent, with a key only your devices hold. We store the copy, but we can't read it or play it.</p>
+                        <div class="spacer"></div>
+                        ${signInButtons()}
+                        <p class="small center" style="margin-top:14px">Recording and Ask work the same without an account.</p>
+                    </div>`,
+                ],
+                [
+                    "The code step",
+                    "The address in full, the code in two groups of three, iOS offering it from Mail.",
+                    `<div class="body">
+                        <div class="lead-row" style="justify-content:space-between;align-items:center">${iconBtn("back")}${mark(34)}</div>
+                        <div class="k">Sign in with email</div>
+                        <div class="t">Check your email</div>
+                        <p class="lead">Enter the 6-digit code we sent to</p>
+                        <p class="addr" style="margin-top:2px">${EMAIL}</p>
+                        ${codes("4829")}
+                        <div style="display:flex;justify-content:space-between;align-items:center">
+                            <span class="wait">Send a new code in 24s</span>
+                            <span class="link">Use a different email</span>
+                        </div>
+                        <div class="spacer"></div>
+                        ${keyboard()}
+                    </div>`,
+                ],
+                [
+                    "A wrong code",
+                    "Dashed ink boxes and a plain sentence. The resend button has come back.",
+                    `<div class="body">
+                        <div class="lead-row" style="justify-content:space-between;align-items:center">${iconBtn("back")}${mark(34)}</div>
+                        <div class="k">Sign in with email</div>
+                        <div class="t">Check your email</div>
+                        <p class="lead">Enter the 6-digit code we sent to</p>
+                        <p class="addr" style="margin-top:2px">${EMAIL}</p>
+                        ${codes("482931", { state: "bad" })}
+                        ${problem("That code doesn't match.", "Check the email and try again. The newest code is the one that works.")}
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px">
+                            <span class="pill">${ICON.mail}Send a new code</span>
+                            <span class="link">Use a different email</span>
+                        </div>
+                        <div class="spacer"></div>
+                        ${keyboard()}
+                    </div>`,
+                ],
+                [
+                    "Backup is on",
+                    "The mark again, then the key note in the share card's shape.",
+                    `<div class="body">
+                        <div style="display:flex;justify-content:center;margin:26px 0 20px">${mark(84)}</div>
+                        <div class="k center">Signed in as ${EMAIL}</div>
+                        <div class="t center">Backup is on</div>
+                        <p class="lead center">Your ${ENTRY_COUNT} entries are encrypted and on their way. Their words go first, and the audio follows on Wi-Fi.</p>
+                        <div style="height:24px"></div>
+                        ${keyNote()}
+                        <div class="spacer"></div>
+                        <div class="btn">Save recovery sheet</div>
+                        <div class="btn line">Done</div>
+                    </div>`,
+                ],
+            ];
+
+            /* ---------- B. Over Days ---------- */
+            const daysUnder = (extra = "") => `
+                <div class="under paper">${status()}<div class="body">${daysHeader}<div style="margin:6px 0 14px">${recent}</div>${extra}${entries(3)}</div>${tabbar("Days")}</div>`;
+            const B = [
+                [
+                    "Where it starts",
+                    "A note under the squares on Days, once the journal has some entries. It can be closed for good.",
+                    `<div class="body">${daysHeader}<div style="margin:6px 0 14px">${recent}</div>
+                        <div class="rows" style="padding:12px 14px 13px;margin-bottom:6px">
+                            <div style="display:flex;gap:10px;align-items:flex-start">
+                                <div style="flex:1">
+                                    <div class="l" style="font:600 15px/20px var(--text)">Only on this phone</div>
+                                    <div class="d" style="font:400 13px/18px var(--text);color:var(--soft);margin-top:2px">Your ${ENTRY_COUNT} entries aren't backed up anywhere. An encrypted copy lets a new phone restore them.</div>
+                                </div>
+                                <span style="color:var(--soft);width:18px;height:18px;display:block">${ICON.close}</span>
+                            </div>
+                            <div style="display:flex;gap:8px;margin-top:10px"><span class="pill solid">Turn on backup</span><span class="pill">Not now</span></div>
+                        </div>
+                        ${entries(2)}
+                    </div>${tabbar("Days")}`,
+                ],
+                [
+                    "Choosing how to sign in",
+                    "A sheet over Days. The entries stay in view behind it.",
+                    `${daysUnder()}<div class="scrim"></div>
+                    <div class="bsheet grid"><div class="grab"></div>
+                        <div class="sheet-top"><div class="w"><div class="k">Encrypted backup</div><div class="t">Back up this journal</div></div>${iconBtn("close")}</div>
+                        <p class="lead" style="margin-top:2px">Entries are encrypted on this phone before they're sent. Sign in so a new phone can find your copy.</p>
+                        <div style="height:20px"></div>
+                        ${signInButtons()}
+                        <p class="small center" style="margin-top:14px">Recording and Ask never need an account.</p>
+                    </div>`,
+                ],
+                [
+                    "The code step",
+                    "The sheet rises with the keyboard. The address is one tap from changing.",
+                    `${daysUnder()}<div class="scrim"></div>
+                    <div class="bsheet grid" style="padding-bottom:0"><div class="grab"></div>
+                        <div class="sheet-top"><div class="w"><div class="k">Sign in with email</div><div class="t">Enter the code</div></div>${iconBtn("close")}</div>
+                        <p class="lead" style="margin-top:2px">Sent to <b style="font-weight:600">${EMAIL}</b>. <span class="link">Change</span></p>
+                        ${codes("48")}
+                        <p class="wait" style="margin-bottom:14px">The code works for 10 minutes. Send a new one in 18s.</p>
+                        ${keyboard()}
+                    </div>`,
+                ],
+                [
+                    "An expired code",
+                    "The boxes clear, and sending a new code becomes the main action.",
+                    `${daysUnder()}<div class="scrim"></div>
+                    <div class="bsheet grid"><div class="grab"></div>
+                        <div class="sheet-top"><div class="w"><div class="k">Sign in with email</div><div class="t">Enter the code</div></div>${iconBtn("close")}</div>
+                        <p class="lead" style="margin-top:2px">Sent to <b style="font-weight:600">${EMAIL}</b>. <span class="link">Change</span></p>
+                        ${codes("", { state: "off" })}
+                        ${problem("That code has expired.", "Codes work for 10 minutes. Send a new one and it will arrive in the same inbox.")}
+                        <div style="height:18px"></div>
+                        <div class="btn">Send a new code</div>
+                    </div>`,
+                ],
+                [
+                    "Backup is on",
+                    "The sheet says so and holds the key note. Days gains a small status mark.",
+                    `<div class="under paper">${status()}<div class="body">${header(
+                        `${ENTRY_COUNT} entries since 3 January`,
+                        "Days",
+                        {
+                            actions: `<div style="display:flex;gap:8px;padding-top:2px;align-items:center">${iconBtn("keep")}${iconBtn("gear")}</div>`,
+                        },
+                    )}<div style="display:flex;margin:-2px 0 10px"><span class="sending"><i class="seal"></i>Backing up, 84 of ${ENTRY_COUNT}</span></div><div style="margin:0 0 14px">${recent}</div>${entries(3)}</div>${tabbar("Days")}</div>
+                    <div class="scrim"></div>
+                    <div class="bsheet grid"><div class="grab"></div>
+                        <div class="sheet-top"><div class="w"><div class="k">Signed in as ${EMAIL}</div><div class="t">Backup is on</div></div>${iconBtn("close")}</div>
+                        <p class="lead" style="margin:2px 0 18px">Words go first. The audio follows on Wi-Fi, and you can keep using the app while it does.</p>
+                        ${keyNote()}
+                        <div style="height:20px"></div>
+                        <div style="display:flex;gap:10px"><div class="btn" style="flex:1.4">Save recovery sheet</div><div class="btn line" style="flex:1;margin-top:0">Done</div></div>
+                    </div>`,
+                ],
+            ];
+
+            /* ---------- C. Sealed squares ---------- */
+            const yearCells = levels(378, 9, { start: 63 });
+            const C = [
+                [
+                    "Where it starts",
+                    "The year view on Days, under its key: the one place the whole journal is in sight.",
+                    `<div class="body">${daysHeader}
+                        <div style="margin:6px 0 0">${squares(yearCells, 21, { cls: "tight" })}</div>
+                        <div class="key">Fewer<i></i><i class="" style="background:#23262d40"></i><i style="background:#23262d80"></i><i style="background:#23262dbf"></i><i style="background:#23262d"></i>More</div>
+                        <div style="display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1.5px solid var(--ink)">
+                            <p class="small" style="flex:1;color:var(--ink);font-size:14px;line-height:19px">These ${ENTRY_COUNT} entries are only on this phone.</p>
+                            <span class="pill">Back them up</span>
+                        </div>
+                    </div>${tabbar("Days")}`,
+                ],
+                [
+                    "Choosing how to sign in",
+                    "What happens to an entry, drawn with the journal's own pieces, then the three choices.",
+                    `<div class="body">${header("Encrypted backup", "Back up your journal", { leading: iconBtn("back") })}
+                        <div class="flow">
+                            <div><div class="card"><div class="k" style="font-size:11px">Thursday, 10:42 pm</div><p class="said" style="font-size:14.5px;line-height:19px;margin:2px 0 4px">Long day at the studio. I think I finally know</p>${pen(3, 120, 14, 1)}</div><div class="cap">Your entry</div></div>
+                            <span class="arrow">${ICON.arrow}</span>
+                            <div><div class="one seal"></div><div class="cap">Encrypted<br>on this phone</div></div>
+                            <span class="arrow">${ICON.arrow}</span>
+                            <div><div class="stack"><i class="seal" style="left:0;top:12px"></i><i class="seal" style="left:6px;top:6px;background-color:var(--bg)"></i><i class="seal" style="left:12px;top:0"></i></div><div class="cap">Stored<br>as a copy</div></div>
+                        </div>
+                        <p class="lead" style="margin-top:14px">We keep the encrypted copy and your email address. We can't read your words or play your voice.</p>
+                        <p style="margin-top:10px"><span class="link">What's stored and what isn't</span></p>
+                        <div class="spacer"></div>
+                        ${signInButtons()}
+                        <p class="small center" style="margin-top:14px">Recording and Ask never need an account.</p>
+                    </div>`,
+                ],
+                [
+                    "The code step",
+                    "The six digits sit in squares on the grid, two squares wide each.",
+                    `<div class="body">${header("Sign in with email", "Check your email", { leading: iconBtn("back") })}
+                        <p class="lead">We sent a 6-digit code to <b style="font-weight:600">${EMAIL}</b>. It works for 10 minutes.</p>
+                        ${codes("4829", { cls: "sq40", split: false })}
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+                            <span class="wait">Send a new code in 24s</span>
+                            <span class="link">Use a different email</span>
+                        </div>
+                        <div class="spacer"></div>
+                        ${keyboard()}
+                    </div>`,
+                ],
+                [
+                    "No connection",
+                    "Signing in needs the network. The message says nothing on the phone has changed.",
+                    `<div class="body">${header("Encrypted backup", "Back up your journal", { leading: iconBtn("back") })}
+                        <div class="flow" style="opacity:.45">
+                            <div><div class="card"><div class="k" style="font-size:11px">Thursday, 10:42 pm</div><p class="said" style="font-size:14.5px;line-height:19px;margin:2px 0 4px">Long day at the studio. I think I finally know</p>${pen(3, 120, 14, 1)}</div><div class="cap">Your entry</div></div>
+                            <span class="arrow">${ICON.arrow}</span>
+                            <div><div class="one seal"></div><div class="cap">Encrypted<br>on this phone</div></div>
+                            <span class="arrow">${ICON.arrow}</span>
+                            <div><div class="stack"><i style="left:0;top:12px;border-style:dashed"></i><i style="left:6px;top:6px;border-style:dashed;background:var(--bg)"></i><i style="left:12px;top:0;border-style:dashed;background:var(--bg)"></i></div><div class="cap">Stored<br>as a copy</div></div>
+                        </div>
+                        <div style="height:18px"></div>
+                        ${problem("Oncesaid couldn't reach the backup service.", "Your journal is unchanged and still on this phone. Try again when you're online.")}
+                        <div class="spacer"></div>
+                        <div class="btn">Try again</div>
+                        <div class="btn line">Not now</div>
+                    </div>`,
+                ],
+                [
+                    "Backup is on",
+                    "The year fills with hatching as each day's entries are copied. Later this is the backup's status page.",
+                    `<div class="body">${header(`Signed in as ${EMAIL}`, "Backup is on", { leading: iconBtn("close") })}
+                        ${squares(levels(273, 9, { start: 0 }), 21, { cls: "tight", sealedUpTo: 190, run: true })}
+                        <div class="legend"><span><i class="seal"></i>Copied</span><span><i style="background:#23262d80"></i>Waiting</span></div>
+                        <div class="progress"><span><b>84 of ${ENTRY_COUNT}</b> entries copied</span><span>Audio waits for Wi-Fi</span></div>
+                        <div style="height:18px"></div>
+                        ${keyNote()}
+                        <div class="spacer"></div>
+                        <div class="btn">Save recovery sheet</div>
+                    </div>`,
+                ],
+            ];
+
+            /* ---------- D. What's stored ---------- */
+            const ledger = `
+                <div class="ledger">
+                    <div><h4><i></i>Stored, and readable by us</h4><ul><li>Your email address</li><li>How many entries you have, and their sizes</li></ul></div>
+                    <div><h4><i class="seal"></i>Stored, encrypted with your key</h4><ul><li>Recordings, transcripts and kept moments</li><li>Your settings</li></ul></div>
+                    <div><h4><i style="border-style:dashed"></i>Never sent</h4><ul><li>The key itself</li><li>The search index, which each phone builds again</li></ul></div>
+                </div>`;
+            const D = [
+                [
+                    "Where it starts",
+                    "A switch in Settings with a sentence under it. The switch opens the page, it doesn't sign in.",
+                    `<div class="body">${settingsHeader}
+                        <div class="sec"><div class="k">Backup <span class="newtag">new</span></div><div class="rows">
+                            ${row("Encrypted backup", "Off", `<span class="sw"></span>`)}
+                        </div>
+                        <p class="small" style="margin:8px 2px 0">A copy of your journal that only your devices can read, so a new phone can restore it. Recording and Ask never need an account.</p></div>
+                        ${plusAndJournal}
+                    </div>`,
+                ],
+                [
+                    "Choosing how to sign in",
+                    "What the server keeps, what it can't read, and the limitation, all before the buttons.",
+                    `<div class="body">${header("Before you turn it on", "What backup keeps", { leading: iconBtn("back") })}
+                        <div class="scroll">
+                            ${ledger}
+                            <p class="lead" style="margin-top:14px;font-size:15px;line-height:21px">Only your devices hold the key. If you lose all of them and your recovery sheet, nobody can read the backup, including us.</p>
+                        </div>
+                        <div style="height:10px"></div>
+                        ${signInButtons("Email me a code")}
+                    </div>`,
+                ],
+                [
+                    "The code step",
+                    "The address stays in its field above the code, so a typo is easy to see.",
+                    `<div class="body">${header("Sign in with email", "Enter the code", { leading: iconBtn("back") })}
+                        <div class="field" style="margin-top:8px">${ICON.mail}<span style="flex:1">${EMAIL}</span><span class="link" style="font-size:13px">Change</span></div>
+                        ${codes("482")}
+                        <p class="wait">Didn't arrive? Send a new code in 41s. Check junk mail too.</p>
+                        <div class="spacer"></div>
+                        ${keyboard()}
+                    </div>`,
+                ],
+                [
+                    "Too many tries",
+                    "After five wrong codes the boxes lock, and the only way on is a new code.",
+                    `<div class="body">${header("Sign in with email", "Enter the code", { leading: iconBtn("back") })}
+                        <div class="field" style="margin-top:8px">${ICON.mail}<span style="flex:1">${EMAIL}</span><span class="link" style="font-size:13px">Change</span></div>
+                        ${codes("", { state: "off" })}
+                        ${problem("Too many tries.", "This code can't be used any more. Send a new one, and the newest code is the one that works.")}
+                        <div class="spacer"></div>
+                        <div class="btn">Send a new code</div>
+                    </div>`,
+                ],
+                [
+                    "Backup is on",
+                    "Back in Settings, with the whole state of backup in one section and the key note above it.",
+                    `<div class="body">${settingsHeader}
+                        <div style="margin-top:12px">${keyNote("Backup is on. Only your devices can open it.")}</div>
+                        <div class="sec" style="margin-top:22px"><div class="k">Backup</div><div class="rows">
+                            ${row("Encrypted backup", `Signed in as ${EMAIL}`, `<span class="sw on"></span>`)}
+                            ${row("Copying now", `84 of ${ENTRY_COUNT} entries. Audio waits for Wi-Fi.`, "")}
+                            ${row("Use mobile data for audio", "Off", `<span class="sw"></span>`)}
+                            ${row("Recovery sheet", "Not saved yet. You need it if you lose every signed-in device.")}
+                        </div></div>
+                    </div>`,
+                ],
+            ];
+
+            const DIRS = [
+                {
+                    id: "mark",
+                    name: "A. The mark",
+                    idea: "Turning on backup reads as part of the app's own front door. The sign-in page leads with the year in squares, filling in as it does at launch, and the confirmation brings it back. The structure is the familiar one, a page with a title, a sentence and three buttons, made calm by the mark and the grid.",
+                    notes: [
+                        [
+                            "What it changes",
+                            "A Backup section at the top of Settings, and one full-screen page that carries the launch mark. Nothing on Record, Days or Ask changes.",
+                        ],
+                        [
+                            "Building it",
+                            "One screen on the existing Sheet, PageHeader and InkButton. The mark is drawn inside launch.tsx today, so it moves to its own file to be shared. The code step and its errors are state on the same screen. Second least work, after D.",
+                        ],
+                        [
+                            "Weak at",
+                            "The mark says Oncesaid, not encrypted. The explanation rests on one sentence, and the key note arrives only once the person has signed in.",
+                        ],
+                    ],
+                },
+                {
+                    id: "over",
+                    name: "B. Over Days",
+                    idea: "Backup is offered where the journal is. A note under the squares on Days says the entries are only on this phone, and the whole sign-in happens in a sheet over the list, so the entries being protected stay in view the whole time.",
+                    notes: [
+                        [
+                            "What it changes",
+                            "Days gets a note that can be closed for good, and a small status pill while the first copy uploads. Settings would still need a row for people who closed the note.",
+                        ],
+                        [
+                            "Building it",
+                            "A form-sheet route with detents (to check on Expo SDK 58), keyboard handling inside the sheet, and the note's state in settings. When the note first appears, for example after the tenth entry, is a product decision.",
+                        ],
+                        [
+                            "Weak at",
+                            "Days has never asked for anything, and this makes it ask. A sheet is tight for the key limitation, which is the copy that most needs room.",
+                        ],
+                    ],
+                },
+                {
+                    id: "sealed",
+                    name: "C. Sealed squares",
+                    recommended: true,
+                    idea: "Encryption is drawn with the journal's own pieces. An entry, with its red pen line, becomes a hatched square on the phone before it's copied, and the confirmation shows the year filling with hatching as each day's entries arrive. The code itself sits in squares on the grid.",
+                    notes: [
+                        [
+                            "What it changes",
+                            "A way in from the year view on Days, a sign-in page with the three-step drawing, and a progress view that stays on as the backup's status. A hatched square becomes a new, single meaning: copied.",
+                        ],
+                        [
+                            "Building it",
+                            "A hatched state in squares.tsx, per-day counts of copied entries from the outbox, and the drawing as a fixed SVG. The auth screens are A's. The most work of the four, mostly the progress view, and it needs the outbox to exist first.",
+                        ],
+                        [
+                            "Weak at",
+                            "Hatching is new and needs its small key the first few times. At 13 points in the year view it needs checking on a real phone, and with Reduce Motion the squares should appear hatched without sweeping.",
+                        ],
+                    ],
+                    why: "Recommended: it's the only direction that shows how backup works rather than telling it, using squares people already read on Days, and its confirmation becomes the backup status page, so the extra work is kept.",
+                },
+                {
+                    id: "plain",
+                    name: "D. What's stored",
+                    idea: "One calm page that answers the question a careful person has before signing in: what does the server keep? It lists what's readable, what's encrypted and what's never sent, states the limitation above the buttons, and returns to a full Backup section in Settings.",
+                    notes: [
+                        [
+                            "What it changes",
+                            "A switch in Settings that opens the page rather than signing in, and a Backup section with the account, progress, mobile data and the recovery sheet.",
+                        ],
+                        [
+                            "Building it",
+                            "Text and the existing Settings rows, so the least new UI. The list is a promise, so it has to change whenever the API changes what it stores.",
+                        ],
+                        [
+                            "Weak at",
+                            "It looks like a settings page and is the least memorable. It asks for reading before signing in, which some people will skip.",
+                        ],
+                    ],
+                },
+            ];
+            const SCREENS = { mark: A, over: B, sealed: C, plain: D };
+
+            document.getElementById("dirs").innerHTML = DIRS.map(
+                (d) => `
+    <section class="dir" data-dir="${d.id}">
+        <header>
+            <h2>${d.name}${d.recommended ? `<span class="badge">Recommended</span>` : ""}</h2>
+            <p>${d.idea}</p>
+            <div class="notes">${d.notes.map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("")}</div>
+            ${d.why ? `<p class="why">${d.why}</p>` : ""}
+        </header>
+        <div class="row">
+            ${SCREENS[d.id]
+                .map(([title, cap, html]) => {
+                    const own = html.trimStart().startsWith('<div class="body"');
+                    return `
+                <figure class="shot">
+                    <div class="phone"><div class="screen paper">${own ? status() : ""}${html}<span class="home"></span></div></div>
+                    <figcaption><b>${title}</b>${cap}</figcaption>
+                </figure>`;
+                })
+                .join("")}
+        </div>
+    </section>`,
+            ).join("");
+
+            document.querySelectorAll(".tabs button").forEach((b) =>
+                b.addEventListener("click", () => {
+                    document
+                        .querySelectorAll(".tabs button")
+                        .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+                    const show = b.dataset.show;
+                    document.querySelectorAll("section.dir").forEach((s) => {
+                        s.hidden = show !== "all" && s.dataset.dir !== show;
+                    });
+                    try {
+                        localStorage.setItem("oncesaid-signin", show);
+                    } catch {}
+                }),
+            );
+            try {
+                const saved = localStorage.getItem("oncesaid-signin");
+                if (saved) document.querySelector(`.tabs [data-show="${saved}"]`)?.click();
+            } catch {}
+        </script>
+    </body>
+</html>

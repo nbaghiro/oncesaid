@@ -1,0 +1,151 @@
+# Backup, on the development fakes: the way in from the year on Days, the sign-in page and what's
+# stored, no connection, the email code with a wrong code, then the year filling with hatching
+# as the sample journal is copied. Ends signed out with backup off.
+appId: app.oncesaid
+name: 12-backup
+---
+- launchApp
+- runFlow: shared/open.yaml
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=backup-reset"
+      EXPECT: '"on": false'
+
+# The way in, under the year's key
+- tapOn:
+    id: "tab-days"
+- tapOn:
+    id: "days-squares"
+- assertVisible:
+    id: "days-backup"
+    text: ".*entries are only on this phone.*"
+- takeScreenshot: backup-entry
+- tapOn:
+    id: "days-backup-open"
+
+# Signing in
+- assertVisible:
+    id: "backup-screen"
+- assertVisible:
+    id: "backup-drawing"
+- assertVisible:
+    id: "backup-apple"
+- assertVisible:
+    id: "backup-google"
+- assertVisible:
+    id: "backup-email"
+- takeScreenshot: backup-sign-in
+- tapOn:
+    id: "backup-stored-link"
+- assertVisible:
+    id: "backup-stored-screen"
+- assertVisible: "Never sent: .*"
+- takeScreenshot: backup-stored
+- tapOn:
+    id: "backup-stored-back"
+
+# No connection
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=offline&state=1"
+      EXPECT: '"offline": true'
+- tapOn:
+    id: "backup-google"
+- extendedWaitUntil:
+    visible:
+      id: "backup-problem"
+      text: ".*couldn't reach the backup service.*"
+    timeout: 10000
+- assertVisible:
+    id: "backup-try-again"
+- takeScreenshot: backup-offline
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=offline&state=0"
+      EXPECT: '"offline": false'
+- tapOn:
+    id: "backup-not-now"
+- assertVisible:
+    id: "days-screen"
+
+# The email code: a wrong code, then the right one
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=backup-hold&state=84"
+      EXPECT: '"hold": 84'
+- tapOn:
+    id: "days-backup-open"
+- tapOn:
+    id: "backup-email"
+- assertVisible:
+    id: "backup-email-screen"
+- tapOn:
+    id: "backup-email-input"
+- inputText: "nora.k@example.com"
+- tapOn:
+    id: "backup-send-code"
+- extendedWaitUntil:
+    visible:
+      id: "backup-code-sent"
+      text: ".*nora.k@example.com.*"
+    timeout: 10000
+- assertVisible:
+    id: "backup-resend-wait"
+    text: "Send a new code in .*s"
+- inputText: "0000"
+- takeScreenshot: backup-code
+- inputText: "11"
+- extendedWaitUntil:
+    visible:
+      id: "backup-code-problem"
+      text: "That code doesn't match.*"
+    timeout: 10000
+- takeScreenshot: backup-code-wrong
+- eraseText: 6
+- inputText: "000000"
+
+# Backup is on: held at 84 entries, then let run to the end
+- extendedWaitUntil:
+    visible:
+      id: "backup-progress"
+      text: "84 of \\d+ entries copied"
+    timeout: 30000
+- assertVisible: "Backup is on"
+- assertVisible: "Signed in as nora.k@example.com"
+- assertVisible:
+    id: "backup-key-note"
+- takeScreenshot: backup-on
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=backup-hold&state=go"
+      EXPECT: '"hold": null'
+- extendedWaitUntil:
+    visible:
+      text: "Up to date"
+    timeout: 60000
+- takeScreenshot: backup-done
+- tapOn:
+    id: "backup-status-close"
+- assertVisible:
+    id: "days-backup"
+    text: "All \\d+ entries are backed up."
+
+# Turning it off
+- tapOn:
+    id: "days-backup-open"
+- assertVisible:
+    id: "backup-status-screen"
+- scrollUntilVisible:
+    element:
+      id: "backup-turn-off"
+- tapOn:
+    id: "backup-turn-off"
+- tapOn: "Turn off"
+- assertVisible:
+    id: "days-backup"
+    text: ".*entries are only on this phone.*"

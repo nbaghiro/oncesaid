@@ -7,8 +7,11 @@ type InkButtonProps = {
     label: string;
     testID: string;
     onPress: () => void;
-    /** `solid` is the main action (Send clip); `ghost` is an outlined pill (Full, Keep). */
-    variant?: "solid" | "ghost";
+    /**
+     * `solid` is the main action (Send clip); `outline` is a second action the same size beside
+     * it (Not now); `ghost` is an outlined pill (Full, Keep).
+     */
+    variant?: "solid" | "outline" | "ghost";
     icon?: IconName;
     disabled?: boolean;
     accessibilityLabel?: string;
@@ -29,6 +32,7 @@ export function InkButton({
     style,
 }: InkButtonProps) {
     const solid = variant === "solid";
+    const ghost = variant === "ghost";
     return (
         <Pressable
             testID={testID}
@@ -37,9 +41,10 @@ export function InkButton({
             accessibilityState={{ disabled }}
             disabled={disabled}
             onPress={onPress}
-            {...(solid ? {} : { hitSlop: GHOST_SLOP })}
+            {...(ghost ? { hitSlop: GHOST_SLOP } : {})}
             style={({ pressed }) => [
-                solid ? styles.solid : styles.ghost,
+                ghost ? styles.ghost : styles.solid,
+                variant === "outline" && styles.outline,
                 pressed && styles.pressed,
                 disabled && styles.disabled,
                 style,
@@ -48,7 +53,7 @@ export function InkButton({
             {icon ? <Icon name={icon} size={15} color={solid ? PAPER.sheet : PAPER.ink} /> : null}
             <Text
                 maxFontSizeMultiplier={SCALE.text}
-                style={solid ? styles.solidText : styles.ghostText}
+                style={solid ? styles.solidText : ghost ? styles.ghostText : styles.outlineText}
             >
                 {label}
             </Text>
@@ -68,6 +73,13 @@ const styles = StyleSheet.create({
         paddingHorizontal: 18,
     },
     solidText: { fontFamily: FONT.labelSemiBold, fontSize: 15, color: PAPER.sheet },
+    outline: {
+        backgroundColor: PAPER.sheet,
+        borderWidth: 1.5,
+        borderColor: PAPER.ink,
+        paddingVertical: 11.5,
+    },
+    outlineText: { fontFamily: FONT.labelSemiBold, fontSize: 15, color: PAPER.ink },
     ghost: {
         flexDirection: "row",
         alignItems: "center",

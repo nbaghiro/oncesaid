@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { View } from "react-native";
+import { backend } from "./backend.ts";
 import { Launch } from "./launch.tsx";
 import { PAPER } from "./paper.ts";
 import { useStartup } from "./startup.ts";
@@ -29,6 +30,11 @@ function Screens({ onboarded }: { onboarded: boolean }) {
                 <Stack.Screen name="settings" />
                 <Stack.Screen name="export" options={{ presentation: "modal" }} />
                 <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
+                <Stack.Protected guard={backend !== null}>
+                    <Stack.Screen name="backup" />
+                    <Stack.Screen name="backup-stored" />
+                    <Stack.Screen name="backup-status" />
+                </Stack.Protected>
                 <Stack.Protected guard={__DEV__}>
                     <Stack.Screen name="dev" />
                 </Stack.Protected>

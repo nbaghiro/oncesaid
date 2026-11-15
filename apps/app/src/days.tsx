@@ -1,9 +1,11 @@
+import { copiedCount } from "@oncesaid/core/backup-progress";
 import { dayKey, recentDays } from "@oncesaid/core/year";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { backend, useBackupState, useSession } from "./backend.ts";
 import { entryLength, entryLengthSpoken, entryWhen, journalSince } from "./entry-dates.ts";
 import { usePeaks } from "./entry-peaks.ts";
 import { GridLines } from "./grid-lines.tsx";
@@ -17,7 +19,7 @@ import {
     type EntrySummary,
 } from "./journal.ts";
 import { PageHeader } from "./page-header.tsx";
-import { PAGE, PAPER, SCALE, TYPE } from "./paper.ts";
+import { FONT, PAGE, PAPER, SCALE, TYPE } from "./paper.ts";
 import { journalFile } from "./journal-files.ts";
 import { PenLine } from "./pen-line.tsx";
 import { stopIfPlaying } from "./player.ts";
@@ -159,6 +161,37 @@ function YearSquares({ wide, onToggle }: { wide: boolean; onToggle: () => void }
     );
 }
 
+/** Under the year: whether the entries are backed up, and the way in to backup. */
+function BackupLine({ entries }: { entries: readonly EntrySummary[] }) {
+    const session = useSession();
+    const state = useBackupState();
+    if (backend === null || entries.length === 0) return null;
+    const on = session !== null && state.on;
+    const count = copiedCount(entries, new Set(state.copied));
+    const text = !on
+        ? count.total === 1
+            ? "This entry is only on this phone."
+            : `These ${count.total} entries are only on this phone.`
+        : count.copied === count.total
+          ? count.total === 1
+              ? "This entry is backed up."
+              : `All ${count.total} entries are backed up.`
+          : `${count.copied} of ${count.total} entries are backed up.`;
+    return (
+        <View style={styles.backup}>
+            <Text maxFontSizeMultiplier={SCALE.text} style={styles.backupText} testID="days-backup">
+                {text}
+            </Text>
+            <InkButton
+                label={on ? "See backup" : "Back them up"}
+                variant="ghost"
+                testID="days-backup-open"
+                onPress={() => router.push(on ? "/backup-status" : "/backup")}
+            />
+        </View>
+    );
+}
+
 function EmptyJournal() {
     return (
         <View style={styles.empty} testID="days-empty">
@@ -210,6 +243,7 @@ export function Days() {
                 }
             />
             <YearSquares wide={wide} onToggle={() => setWide((value) => !value)} />
+            {wide ? <BackupLine entries={list} /> : null}
         </>
     );
 
@@ -249,6 +283,23 @@ const styles = StyleSheet.create({
         borderBottomColor: PAPER.ink,
     },
     lastEntry: { borderBottomWidth: 0 },
+    backup: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        marginTop: -2,
+        marginBottom: 12,
+        paddingTop: 12,
+        borderTopWidth: 1.5,
+        borderTopColor: PAPER.ink,
+    },
+    backupText: {
+        flex: 1,
+        fontFamily: FONT.label,
+        fontSize: 14,
+        lineHeight: 19,
+        color: PAPER.ink,
+    },
     pressed: { opacity: 0.6 },
     meta: {
         flexDirection: "row",

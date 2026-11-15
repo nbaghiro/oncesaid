@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { Recorder } from "../modules/record/record.ts";
 import { startPurchases } from "./access.ts";
+import { backend } from "./backend.ts";
 import { database } from "./database.ts";
 import { ingest, reindex } from "./ingest.ts";
 import { getEntry, insertEntry, unfinishedEntries, updateEntry } from "./journal.ts";
@@ -102,6 +103,7 @@ export function useStartup(): Startup {
             .then((pending) => {
                 setReady(true);
                 startPurchases().catch(() => undefined);
+                backend?.backup.resume();
                 recoverJournal(pending).catch(() => undefined);
             })
             .catch((reason: unknown) => {
