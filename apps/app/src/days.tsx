@@ -207,6 +207,14 @@ function EmptyJournal() {
                 onPress={() => router.navigate("/")}
                 style={styles.emptyButton}
             />
+            {backend ? (
+                <InkButton
+                    label="Restore from a backup"
+                    variant="ghost"
+                    testID="days-restore"
+                    onPress={() => router.push({ pathname: "/backup", params: { restore: "1" } })}
+                />
+            ) : null}
         </View>
     );
 }

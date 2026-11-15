@@ -205,8 +205,12 @@ export async function embedMissing(entryId?: string): Promise<number> {
 
 let queue: Promise<unknown> = Promise.resolve();
 
-/** Runs jobs one at a time, so two ingests never write the same entry together. */
-function enqueue<T>(job: () => Promise<T>): Promise<T> {
+/**
+ * Runs jobs one at a time, so two ingests never write the same entry together. Restoring from
+ * the backup writes through it too: two write transactions open at once can wait on each other
+ * until SQLite gives up with "database is locked".
+ */
+export function enqueue<T>(job: () => Promise<T>): Promise<T> {
     const run = queue.then(job, job);
     queue = run.catch(() => undefined);
     return run;

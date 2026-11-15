@@ -24,6 +24,8 @@ export type CodeRequest = {
 };
 
 export interface AccountService {
+    /** The ways in this build can offer. Apple and Google are left out until they're configured. */
+    methods: readonly SignInMethod[];
     signInWithApple(): Promise<Session>;
     signInWithGoogle(): Promise<Session>;
     /** Sends a code to `email`, creating the account on first use. */
@@ -33,5 +35,7 @@ export interface AccountService {
     session(): Session | null;
     /** Ends the session on this phone. The journal on the phone is untouched. */
     signOut(): Promise<void>;
+    /** Deletes the account and everything stored with it on the server, then signs out. */
+    deleteAccount(): Promise<void>;
     onChange(listener: (session: Session | null) => void): () => void;
 }

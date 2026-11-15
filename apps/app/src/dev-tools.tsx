@@ -6,7 +6,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { applyPlusStatus, currentAccess, useAccess, usePlusStatus } from "./access.ts";
 import { ask } from "./ask-index.ts";
 import { backend, useBackupState, useSession } from "./backend.ts";
-import { holdFakeBackup } from "./fake-backup.ts";
 import { clearExports, writeExport } from "./archive.ts";
 import { recorderState, startRecording, stopRecording } from "./recorder.ts";
 import { reindex, retranscribe } from "./ingest.ts";
@@ -22,6 +21,7 @@ import {
     type Entry,
 } from "./journal.ts";
 import { deleteAllEntryFiles } from "./journal-files.ts";
+import { forgetKeychainItems } from "./journal-key.ts";
 import { ModuleChecks, saveReport } from "./module-checks.tsx";
 import { FONT, PAPER } from "./paper.ts";
 import { stopIfPlaying } from "./player.ts";
@@ -36,9 +36,8 @@ import { clearSettings, getSetting, setSetting, useSetting, type DevAccess } fro
  * `?run=keep&id=` (keeps the entry's first words) and `?run=export&keep=1` (writes the zip and
  * leaves it in Caches/exports instead of opening the share sheet), `?run=buy&state=year` and
  * `?run=unbuy` (the purchase stub), `?run=trial&state=15` (trial started 15 days ago), `?run=record&state=4` (records 4
- * seconds through the recorder and ingest), and for the backup fakes `?run=backup-reset` (signed
- * out, backup off, online), `?run=offline&state=1` (every call fails as if there were no
- * connection) and `?run=backup-hold&state=84` (copy 84 entries and wait there; `state=go` carries on).
+ * seconds through the recorder and ingest) and `?run=offline&state=1` (every request to the backup
+ * API fails as if there were no connection).
  */
 
 const DAY = 86_400_000;
@@ -48,6 +47,13 @@ const STATES: DevAccess[] = ["real", "trial", "plus", "expired"];
 let lastLink: { key: string; at: number } | null = null;
 
 async function clearAll() {
+    // Clearing leaves no tombstones, so backup is turned off first or it would bring them back.
+    // The key goes too, so the phone is as new as the journal.
+    const accountId = backend?.account.session()?.accountId ?? getSetting("copiesAccount");
+    await backend?.backup.stop();
+    if (accountId) await backend?.backup.forget(accountId);
+    await forgetKeychainItems();
+    await backend?.account.signOut();
     await clearJournal();
     deleteAllEntryFiles();
     // Clears the journal and the purchase stub, not the setup: onboarding and the trial stay.
@@ -71,14 +77,6 @@ async function entriesReport() {
     }));
 }
 
-async function backupReset() {
-    await holdFakeBackup(null);
-    await backend?.backup.stop();
-    await backend?.account.signOut();
-    await setSetting("devOffline", false);
-    return backupReport();
-}
-
 function backupReport() {
     const state = backend?.backup.state();
     return {
@@ -86,6 +84,7 @@ function backupReport() {
         copied: state?.copied.length ?? 0,
         signedInAs: backend?.account.session()?.email ?? null,
         offline: getSetting("devOffline"),
+        problem: state?.problem ?? null,
     };
 }
 
@@ -176,15 +175,9 @@ async function runAction(
                 entry: entry && { ...entry, words: entry.words.length },
             };
         }
-        case "backup-reset":
-            return backupReset();
         case "offline":
             await setSetting("devOffline", params.state === "1");
             return backupReport();
-        case "backup-hold": {
-            const held = await holdFakeBackup(params.state === "go" ? null : Number(params.state));
-            return { ...held, ...backupReport() };
-        }
         case "unbuy":
             await resetStubPurchases();
             return { status: await purchases.status(), access: currentAccess() };
@@ -389,19 +382,11 @@ export function DevTools() {
                                 setSetting("devOffline", !offline).catch(() => undefined);
                             }}
                         />
-                        <Chip
-                            label="Sign out and turn off"
-                            testID="dev-backup-reset"
-                            disabled={busy !== null}
-                            onPress={() => {
-                                run("backup-reset").catch(() => setBusy(null));
-                            }}
-                        />
                     </View>
                     <Text style={styles.note}>
                         {session ? `Signed in as ${session.email}` : "Signed out"}, backup{" "}
-                        {backup.on ? `on, ${backup.copied.length} copied` : "off"}. The fakes accept
-                        the code 000000.
+                        {backup.on ? `on, ${backup.copied.length} copied` : "off"}. No connection
+                        makes every request to the backup API fail.
                     </Text>
                 </Section>
 

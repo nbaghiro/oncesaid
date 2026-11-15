@@ -5,13 +5,13 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import Svg, { Path, Rect } from "react-native-svg";
 
-import { backend, devCode } from "./backend.ts";
+import { backend } from "./backend.ts";
 import { backupProblemText } from "./backup-problem.ts";
 import { CodeSquares } from "./code-squares.tsx";
 import { IconButton } from "./icon-button.tsx";
 import { InkButton } from "./ink-button.tsx";
 import { PageHeader } from "./page-header.tsx";
-import { FONT, PAPER, SCALE, TYPE } from "./paper.ts";
+import { FONT, PAPER, SCALE } from "./paper.ts";
 import { ProblemNote } from "./problem-note.tsx";
 
 type EmailSignInProps = {
@@ -249,15 +249,6 @@ export function EmailSignIn({ onSignedIn, onBack }: EmailSignInProps) {
                     </Pressable>
                 </View>
             )}
-            {devCode ? (
-                <Text
-                    maxFontSizeMultiplier={SCALE.label}
-                    style={styles.dev}
-                    testID="backup-dev-code"
-                >
-                    Development build: no email is sent, and the code is {devCode}.
-                </Text>
-            ) : null}
         </View>
     );
 }
@@ -296,5 +287,4 @@ const styles = StyleSheet.create({
         color: PAPER.ink,
         textDecorationLine: "underline",
     },
-    dev: { ...TYPE.label, fontSize: 13, lineHeight: 18, marginTop: 22 },
 });

@@ -4,7 +4,7 @@ executionOrder:
   continueOnFailure: false
   flowsOrder:
     - 01-onboarding
-    - 02-sample-journal
+    - 02-restore
     - 03-record
     - 04-days
     - 05-ask

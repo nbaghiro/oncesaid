@@ -3,10 +3,12 @@ import { useEffect, useState } from "react";
 import { Recorder } from "../modules/record/record.ts";
 import { startPurchases } from "./access.ts";
 import { backend } from "./backend.ts";
-import { database } from "./database.ts";
+import { resetSessionCache } from "./account-service.ts";
+import { database, journalWasCreated } from "./database.ts";
 import { ingest, reindex } from "./ingest.ts";
 import { getEntry, insertEntry, unfinishedEntries, updateEntry } from "./journal.ts";
 import { entriesPath } from "./journal-files.ts";
+import { forgetKeychainItems } from "./journal-key.ts";
 import { journalLocale, loadSettings, useSetting } from "./settings.ts";
 
 /** What the app needs before its first screen: the journal open and onboarding known. */
@@ -86,6 +88,10 @@ function open(): Promise<string[]> {
     if (opened === null) {
         opened = (async () => {
             await database();
+            if (journalWasCreated()) {
+                await forgetKeychainItems().catch(() => undefined);
+                resetSessionCache();
+            }
             await loadSettings();
             return (await unfinishedEntries()).map((entry) => entry.id);
         })();

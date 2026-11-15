@@ -28,7 +28,7 @@ export function seal(
     plain: Uint8Array,
     context: string,
     random: RandomBytes,
-): Uint8Array {
+): Uint8Array<ArrayBuffer> {
     const nonce = random(NONCE_BYTES);
     const sealed = xchacha20poly1305(key, nonce, utf8ToBytes(context)).encrypt(plain);
     const out = new Uint8Array(HEADER + sealed.length);

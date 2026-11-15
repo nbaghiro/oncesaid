@@ -6,6 +6,8 @@ import { FONT, PAPER, SCALE } from "./paper.ts";
 export type SignInChoice = "apple" | "google" | "email";
 
 type SignInButtonsProps = {
+    /** The ways in this build offers, in the order they're drawn. */
+    choices: readonly SignInChoice[];
     onPress: (choice: SignInChoice) => void;
     /** The choice being signed in with, which shows a spinner; the others are disabled. */
     busy: SignInChoice | null;
@@ -76,10 +78,10 @@ const CHOICES: { choice: SignInChoice; label: string }[] = [
 ];
 
 /** Apple first and black, as Apple asks when other sign-in options sit beside it. */
-export function SignInButtons({ onPress, busy }: SignInButtonsProps) {
+export function SignInButtons({ choices, onPress, busy }: SignInButtonsProps) {
     return (
         <View style={styles.stack}>
-            {CHOICES.map(({ choice, label }) => {
+            {CHOICES.filter((item) => choices.includes(item.choice)).map(({ choice, label }) => {
                 const apple = choice === "apple";
                 return (
                     <Pressable

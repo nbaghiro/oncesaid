@@ -1,0 +1,112 @@
+# Starts from a known journal by restoring a seeded account's backup through the real screens:
+# an empty phone, sign-in with the account's email code, a wrong recovery code, then the right
+# one and the 136 entries arriving. Backup is turned off at the end, so later flows don't add to
+# the seeded account. Needs the API (`pnpm api`); the accounts are in .docs/test-accounts.md.
+appId: app.oncesaid
+name: 02-restore
+---
+- launchApp
+- runFlow: shared/open.yaml
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=clear"
+      EXPECT: '"ok": true'
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=trial&state=0"
+      EXPECT: '"state": "trial"'
+- runFlow:
+    file: shared/dev.yaml
+    env:
+      LINK: "run=access&state=real"
+      EXPECT: '"devAccess": "real"'
+- tapOn:
+    id: "tab-days"
+- assertVisible:
+    id: "days-empty"
+- tapOn:
+    id: "days-restore"
+
+# Signing in to the account the backup is in
+- assertVisible:
+    id: "backup-screen"
+- assertVisible: "Restore your journal"
+- assertNotVisible:
+    id: "backup-apple"
+- assertNotVisible:
+    id: "backup-google"
+- tapOn:
+    id: "backup-email"
+- tapOn:
+    id: "backup-email-input"
+- inputText: "nora.kemp@example.org"
+- tapOn:
+    id: "backup-send-code"
+- extendedWaitUntil:
+    visible:
+      id: "backup-code-sent"
+      text: ".*nora.kemp@example.org.*"
+    timeout: 15000
+- inputText: "418207"
+
+# The recovery code: a wrong one, then the one on the sheet
+- extendedWaitUntil:
+    visible: "Open your backup"
+    timeout: 15000
+- assertVisible: ".*backup holds 136 entries.*"
+- takeScreenshot: restore-code
+- tapOn:
+    id: "backup-restore-code"
+- inputText: "XZPT-0ZPW-8ENY-WK26-1KE8-F2FA"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "backup-restore-problem"
+      text: ".*doesn't open this backup.*"
+    timeout: 15000
+- takeScreenshot: restore-wrong
+- eraseText: 40
+- inputText: "xzpt 0zpw 8eny wk26 1ke8 f2fe"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Restoring your journal"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "Your journal is back"
+    timeout: 240000
+- assertVisible:
+    id: "backup-restore-progress"
+    text: "136 of 136 entries on this phone"
+- takeScreenshot: restore-done
+- tapOn:
+    id: "backup-restore-done"
+- extendedWaitUntil:
+    visible:
+      id: "days-entry-0"
+    timeout: 15000
+- assertVisible: "136 entries since .*"
+
+# Backup off again, signed out
+- tapOn:
+    id: "days-squares"
+- assertVisible:
+    id: "days-backup"
+    text: "All 136 entries are backed up."
+- tapOn:
+    id: "days-backup-open"
+- assertVisible:
+    id: "backup-status-screen"
+- assertVisible: "Signed in as nora.kemp@example.org"
+- scrollUntilVisible:
+    element:
+      id: "backup-turn-off"
+- tapOn:
+    id: "backup-turn-off"
+- tapOn: "Turn off"
+- assertVisible:
+    id: "days-backup"
+    text: ".*136 entries are only on this phone.*"
+- tapOn:
+    id: "days-squares"

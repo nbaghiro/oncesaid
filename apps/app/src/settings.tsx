@@ -211,7 +211,11 @@ export function Settings() {
             <Section title="Privacy">
                 <Row
                     label="Your journal is kept on this phone"
-                    detail="There's no account, and Oncesaid never sends your recordings or their words to a server. They leave the phone only when you send a clip or an export, or in your iPhone's own iCloud backup if it's turned on. Purchases go through the App Store and RevenueCat."
+                    detail={
+                        backend
+                            ? "Recording and Ask never need an account. Your recordings and their words leave the phone only when you send a clip or an export, in your iPhone's own iCloud backup if it's turned on, or encrypted on this phone first if you turn on Oncesaid's backup. Purchases go through the App Store and RevenueCat."
+                            : "There's no account, and Oncesaid never sends your recordings or their words to a server. They leave the phone only when you send a clip or an export, or in your iPhone's own iCloud backup if it's turned on. Purchases go through the App Store and RevenueCat."
+                    }
                     testID="settings-privacy-note"
                 />
                 <Row

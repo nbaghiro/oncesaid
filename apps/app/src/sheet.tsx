@@ -46,6 +46,7 @@ export function Sheet({
                     contentContainerStyle={[padding, style]}
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
+                    automaticallyAdjustKeyboardInsets
                 >
                     {children}
                 </ScrollView>

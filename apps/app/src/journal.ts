@@ -136,7 +136,8 @@ export function journalChanged(): void {
     for (const listener of listeners) listener();
 }
 
-function subscribe(listener: () => void): () => void {
+/** Calls `listener` after every write to the journal. */
+export function onJournalChange(listener: () => void): () => void {
     listeners.add(listener);
     return () => {
         listeners.delete(listener);
@@ -144,7 +145,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 export function useJournalVersion(): number {
-    return useSyncExternalStore(subscribe, () => version);
+    return useSyncExternalStore(onJournalChange, () => version);
 }
 
 export async function insertEntry(entry: {
@@ -302,7 +303,8 @@ export async function discardEntry(id: string): Promise<void> {
 export async function clearJournal(): Promise<void> {
     await writeTransaction(async (txn) => {
         await txn.execAsync(
-            "DELETE FROM kept_moments; DELETE FROM embeddings; DELETE FROM moments; DELETE FROM entries;",
+            "DELETE FROM kept_moments; DELETE FROM embeddings; DELETE FROM moments; DELETE FROM entries; " +
+                "DELETE FROM backup_outbox; DELETE FROM backup_copies;",
         );
     });
     journalChanged();
@@ -403,6 +405,69 @@ export async function listKept(): Promise<KeptMoment[]> {
          WHERE k.deleted_at IS NULL AND e.deleted_at IS NULL ORDER BY k.created_at DESC`,
     );
     return rows.map(keptFromRow);
+}
+
+/** An entry's live kept moments, for its backup record. */
+export async function keptOf(entryId: string): Promise<KeptMoment[]> {
+    const db = await database();
+    const rows = await db.getAllAsync<KeptRow>(
+        "SELECT * FROM kept_moments WHERE entry_id = ? AND deleted_at IS NULL",
+        entryId,
+    );
+    return rows.map(keptFromRow);
+}
+
+/**
+ * Writes an entry brought back from the backup, with its kept moments, in one transaction. Its
+ * files are already in place. It arrives ready to index, so ingest only rebuilds its moments.
+ */
+export async function restoreEntry(entry: {
+    id: string;
+    createdAt: number;
+    duration: number;
+    locale: string;
+    title: string | null;
+    transcriber: string | null;
+    words: Word[];
+    transcript: string;
+    kept: readonly Omit<KeptMoment, "updatedAt" | "deletedAt" | "entryId">[];
+}): Promise<void> {
+    const now = Date.now();
+    await writeTransaction(async (txn) => {
+        await txn.runAsync(
+            `INSERT INTO entries (id, created_at, updated_at, duration, status, title, locale,
+             transcriber, words, transcript, audio_path, peaks_path)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            entry.id,
+            entry.createdAt,
+            now,
+            entry.duration,
+            entry.words.length > 0 ? "indexing" : "ready",
+            entry.title,
+            entry.locale,
+            entry.transcriber,
+            JSON.stringify(entry.words),
+            entry.transcript,
+            audioPath(entry.id),
+            peaksPath(entry.id),
+        );
+        for (const kept of entry.kept) {
+            await txn.runAsync(
+                `INSERT INTO kept_moments (id, created_at, updated_at, entry_id, first_word, last_word, start, end, text)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                kept.id,
+                kept.createdAt,
+                now,
+                entry.id,
+                kept.firstWord,
+                kept.lastWord,
+                kept.start,
+                kept.end,
+                kept.text,
+            );
+        }
+    });
+    journalChanged();
 }
 
 /** Every kept moment, deleted ones too, for export. */

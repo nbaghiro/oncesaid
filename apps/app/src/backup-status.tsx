@@ -6,12 +6,14 @@ import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 
 import { backend, useBackupState, useSession } from "./backend.ts";
+import { backupProblemText } from "./backup-problem.ts";
 import { Hatch } from "./hatch.tsx";
 import { IconButton } from "./icon-button.tsx";
 import { InkButton } from "./ink-button.tsx";
 import { useEntries } from "./journal.ts";
 import { PageHeader } from "./page-header.tsx";
 import { FONT, PAPER, SCALE, TYPE } from "./paper.ts";
+import { ProblemNote } from "./problem-note.tsx";
 import { Sheet } from "./sheet.tsx";
 import { Squares } from "./squares.tsx";
 
@@ -33,10 +35,14 @@ function KeyIcon() {
     );
 }
 
+function failed(title: string) {
+    Alert.alert(title, "Check your connection and try again. Your journal is unchanged.");
+}
+
 function confirmTurnOff() {
     Alert.alert(
         "Turn off backup?",
-        "Oncesaid stops copying and signs you out on this phone. Your journal stays on this phone.",
+        "Oncesaid stops copying and signs you out on this phone. Your journal stays on this phone, and what's already backed up stays until you delete it.",
         [
             { text: "Cancel", style: "cancel" },
             {
@@ -47,9 +53,48 @@ function confirmTurnOff() {
                         await backend?.backup.stop();
                         await backend?.account.signOut();
                         router.back();
-                    })().catch(() => {
-                        Alert.alert("Backup couldn't be turned off. Please try again.");
-                    });
+                    })().catch(() => failed("Backup couldn't be turned off."));
+                },
+            },
+        ],
+    );
+}
+
+function confirmNewSheet() {
+    Alert.alert(
+        "Make a new recovery sheet?",
+        "The code on your old sheet stops working, and the new one is shown once for you to save.",
+        [
+            { text: "Cancel", style: "cancel" },
+            {
+                text: "Make a new sheet",
+                onPress: () => {
+                    (async () => {
+                        const code = await backend?.backup.newRecoveryCode();
+                        if (code) router.push({ pathname: "/backup-recovery", params: { code } });
+                    })().catch(() => failed("A new recovery sheet couldn't be made."));
+                },
+            },
+        ],
+    );
+}
+
+function confirmDelete() {
+    Alert.alert(
+        "Delete your backup and account?",
+        "Everything stored in the backup is deleted straight away, with your account and email address. Your journal stays on this phone.",
+        [
+            { text: "Cancel", style: "cancel" },
+            {
+                text: "Delete",
+                style: "destructive",
+                onPress: () => {
+                    (async () => {
+                        const accountId = backend?.account.session()?.accountId;
+                        await backend?.account.deleteAccount();
+                        if (accountId) await backend?.backup.forget(accountId);
+                        router.back();
+                    })().catch(() => failed("Your backup couldn't be deleted."));
                 },
             },
         ],
@@ -124,13 +169,28 @@ export function BackupStatus() {
                     {count.total === 1 ? "entry" : "entries"} copied
                 </Text>
                 <Text maxFontSizeMultiplier={SCALE.label} style={styles.progressText}>
-                    {state.audioWaitsForWifi
-                        ? "Audio waits for Wi-Fi"
-                        : done
-                          ? "Up to date"
-                          : "Copying now"}
+                    {state.problem === "network"
+                        ? "Waiting for a connection"
+                        : state.restore
+                          ? "Restoring"
+                          : done
+                            ? "Up to date"
+                            : "Copying now"}
                 </Text>
             </View>
+            {state.problem ? (
+                <View style={styles.problem}>
+                    <ProblemNote
+                        title={backupProblemText(state.problem).title}
+                        detail={
+                            state.problem === "network"
+                                ? "Your journal is unchanged and still on this phone. Copying carries on when you're online."
+                                : backupProblemText(state.problem).detail
+                        }
+                        testID="backup-status-problem"
+                    />
+                </View>
+            ) : null}
 
             <View style={styles.keyBox} testID="backup-key-note">
                 <View style={styles.keyShadow} />
@@ -142,10 +202,10 @@ export function BackupStatus() {
                         </Text>
                     </View>
                     <Text maxFontSizeMultiplier={SCALE.text} style={styles.keyText}>
-                        The key is kept in your iCloud Keychain and on your recovery sheet.{" "}
+                        The key is kept in this iPhone&apos;s Keychain and on your recovery sheet.{" "}
                         <Text style={styles.keyStrong}>
-                            If you lose every device signed in to Oncesaid and the recovery sheet,
-                            nobody can read this backup, including us.
+                            If you lose this iPhone and the recovery sheet, nobody can read this
+                            backup, including us.
                         </Text>{" "}
                         The encrypted files would still exist, but they couldn&apos;t be opened.
                     </Text>
@@ -154,14 +214,10 @@ export function BackupStatus() {
 
             <View style={styles.spacer} />
             <InkButton
-                label="Save recovery sheet"
+                label="Make a new recovery sheet"
+                variant="outline"
                 testID="backup-recovery-sheet"
-                onPress={() =>
-                    Alert.alert(
-                        "The recovery sheet isn't built yet.",
-                        "It comes with the real backup service, which makes the journal key. This development build has no key to print.",
-                    )
-                }
+                onPress={confirmNewSheet}
             />
             <Pressable
                 testID="backup-turn-off"
@@ -172,6 +228,17 @@ export function BackupStatus() {
             >
                 <Text maxFontSizeMultiplier={SCALE.label} style={styles.turnOffText}>
                     Turn off backup
+                </Text>
+            </Pressable>
+            <Pressable
+                testID="backup-delete"
+                accessibilityRole="button"
+                hitSlop={8}
+                onPress={confirmDelete}
+                style={styles.delete}
+            >
+                <Text maxFontSizeMultiplier={SCALE.label} style={styles.turnOffText}>
+                    Delete backup and account
                 </Text>
             </Pressable>
         </Sheet>
@@ -240,6 +307,8 @@ const styles = StyleSheet.create({
     keyStrong: { fontFamily: FONT.labelSemiBold, color: PAPER.ink },
     spacer: { flexGrow: 1, minHeight: 24 },
     turnOff: { alignSelf: "center", marginTop: 14, paddingVertical: 4 },
+    delete: { alignSelf: "center", marginTop: 8, paddingVertical: 4 },
+    problem: { marginTop: 14 },
     turnOffText: {
         fontFamily: FONT.labelSemiBold,
         fontSize: 14,

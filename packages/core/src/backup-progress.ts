@@ -52,3 +52,44 @@ export function backupDays(
         copied: cell.count > 0 && !waiting.has(cell.date),
     }));
 }
+
+/**
+ * The year while a backup is restored: days whose entries are still in the backup are hatched,
+ * and turn to the usual ink once all of them are on this phone.
+ */
+export function restoreDays(
+    onPhone: readonly BackupEntry[],
+    waiting: readonly BackupEntry[],
+    today: string,
+    count: number,
+    timeZone?: string,
+): BackupDay[] {
+    const total = new Map<string, number>();
+    const sealed = new Set<string>();
+    for (const entry of [...onPhone, ...waiting]) {
+        const key = dayKey(entry.createdAt, timeZone);
+        total.set(key, (total.get(key) ?? 0) + 1);
+    }
+    for (const entry of waiting) sealed.add(dayKey(entry.createdAt, timeZone));
+    return recentDays(total, today, count).map((cell) => ({
+        ...cell,
+        copied: sealed.has(cell.date),
+    }));
+}
+
+const ULID_TIME = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+/**
+ * When an entry was recorded, from its ULID, whose first ten characters are the time. The
+ * backup's list has only ids, so this is how the year is drawn before an entry is opened.
+ */
+export function idTime(id: string): number | null {
+    if (id.length < 10) return null;
+    let time = 0;
+    for (const char of id.slice(0, 10).toUpperCase()) {
+        const value = ULID_TIME.indexOf(char);
+        if (value < 0) return null;
+        time = time * 32 + value;
+    }
+    return time;
+}

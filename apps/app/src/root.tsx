@@ -33,6 +33,8 @@ function Screens({ onboarded }: { onboarded: boolean }) {
                 <Stack.Protected guard={backend !== null}>
                     <Stack.Screen name="backup" />
                     <Stack.Screen name="backup-stored" />
+                    <Stack.Screen name="backup-recovery" options={{ gestureEnabled: false }} />
+                    <Stack.Screen name="backup-restore" />
                     <Stack.Screen name="backup-status" />
                 </Stack.Protected>
                 <Stack.Protected guard={__DEV__}>

@@ -102,6 +102,33 @@ const MIGRATIONS: string[] = [
     INSERT INTO moments_search (moments_search, rank) VALUES ('secure-delete', 1);
     INSERT INTO moments_search (moments_search) VALUES ('rebuild');
     `,
+    // The backup's outbox: an entry is queued in the same write that finishes, changes or deletes
+    // it, or changes one of its kept moments. `backup_copies` says what was last stored for each
+    // entry, by the fingerprint of its record, so an unchanged entry is never sent twice.
+    `
+    CREATE TABLE backup_outbox (
+        entry_id TEXT PRIMARY KEY,
+        queued_at INTEGER NOT NULL
+    );
+    CREATE TABLE backup_copies (
+        entry_id TEXT PRIMARY KEY,
+        fingerprint TEXT NOT NULL,
+        version INTEGER NOT NULL
+    );
+    CREATE TRIGGER entries_outbox AFTER UPDATE ON entries
+    WHEN new.status IN ('ready', 'failed') OR new.deleted_at IS NOT NULL BEGIN
+        INSERT OR REPLACE INTO backup_outbox (entry_id, queued_at)
+        VALUES (new.id, CAST((julianday('now') - 2440587.5) * 86400000000 AS INTEGER));
+    END;
+    CREATE TRIGGER kept_outbox_insert AFTER INSERT ON kept_moments BEGIN
+        INSERT OR REPLACE INTO backup_outbox (entry_id, queued_at)
+        VALUES (new.entry_id, CAST((julianday('now') - 2440587.5) * 86400000000 AS INTEGER));
+    END;
+    CREATE TRIGGER kept_outbox_update AFTER UPDATE ON kept_moments BEGIN
+        INSERT OR REPLACE INTO backup_outbox (entry_id, queued_at)
+        VALUES (new.entry_id, CAST((julianday('now') - 2440587.5) * 86400000000 AS INTEGER));
+    END;
+    `,
 ];
 
 /**
@@ -111,10 +138,18 @@ const MIGRATIONS: string[] = [
 const CONNECTION_PRAGMAS =
     "PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA secure_delete = ON;";
 
+/** True when this launch made the journal from nothing: a new install, or after the app was deleted. */
+let created = false;
+
+export function journalWasCreated(): boolean {
+    return created;
+}
+
 async function migrate(db: SQLiteDatabase): Promise<void> {
     await db.execAsync(`PRAGMA journal_mode = WAL; ${CONNECTION_PRAGMAS}`);
     const row = await db.getFirstAsync<{ user_version: number }>("PRAGMA user_version");
     const version = row?.user_version ?? 0;
+    created = version === 0;
     for (let index = version; index < MIGRATIONS.length; index++) {
         const migration = MIGRATIONS[index] ?? "";
         await writeTransaction(async (txn) => {

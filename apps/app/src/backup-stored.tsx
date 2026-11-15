@@ -14,17 +14,27 @@ const GROUPS: Group[] = [
     {
         title: "Stored, and readable by us",
         mark: "plain",
-        items: ["Your email address", "How many entries you have, and their sizes"],
+        items: [
+            "Your email address",
+            "How many entries you have, their sizes, and when each was recorded",
+        ],
     },
     {
         title: "Stored, encrypted with your key",
         mark: "hatched",
-        items: ["Recordings, transcripts and kept moments", "Your settings"],
+        items: [
+            "Recordings, transcripts and kept moments",
+            "The key, locked with your recovery code",
+        ],
     },
     {
         title: "Never sent",
         mark: "dashed",
-        items: ["The key itself", "The search index, which each phone builds again"],
+        items: [
+            "The key itself, and your recovery code",
+            "The search index, which each phone builds again",
+            "Your settings",
+        ],
     },
 ];
 
@@ -46,7 +56,7 @@ export function BackupStored() {
             />
             <Text maxFontSizeMultiplier={SCALE.text} style={styles.lead}>
                 Each entry is encrypted on this phone before it&apos;s copied, with a key that only
-                your devices and your recovery sheet hold.
+                this phone and your recovery sheet hold.
             </Text>
             <View style={styles.ledger}>
                 {GROUPS.map((group, index) => (

@@ -1,6 +1,6 @@
 import type { Session } from "@oncesaid/core/account";
 import { problemCode, type ProblemCode } from "@oncesaid/core/service-problem";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -14,23 +14,49 @@ import { PageHeader } from "./page-header.tsx";
 import { FONT, PAPER, SCALE, TYPE } from "./paper.ts";
 import { ProblemNote } from "./problem-note.tsx";
 import { Sheet } from "./sheet.tsx";
+import { showRestore } from "./backup-restore.tsx";
 import { SignInButtons, type SignInChoice } from "./sign-in-buttons.tsx";
 
-type Failure = { code: ProblemCode; choice: "apple" | "google" };
+type Failure = { code: ProblemCode; retry: () => void };
 
 /**
- * Turning on the encrypted backup, the one place Oncesaid asks for an account. The drawing shows
- * what happens to an entry, then Apple, Google or an email code. Once signed in, backup starts
- * and the status page takes this one's place.
+ * Turning on the encrypted backup, or bringing one onto a new phone: the one place Oncesaid asks
+ * for an account. The drawing shows what happens to an entry, then the ways to sign in. After
+ * signing in, an account with no backup gets a new key and its recovery sheet; an account whose
+ * backup this phone can't open yet goes on to the recovery code.
  */
 export function Backup() {
+    const { restore } = useLocalSearchParams<{ restore?: string }>();
+    const restoring = restore === "1";
     const [busy, setBusy] = useState<SignInChoice | null>(null);
     const [failure, setFailure] = useState<Failure | null>(null);
     const [withEmail, setWithEmail] = useState(false);
 
     async function begin(session: Session) {
-        await backend?.backup.start(session);
-        router.replace("/backup-status");
+        if (!backend) return;
+        try {
+            const opened = await backend.backup.open(session);
+            if (opened.kind === "new") {
+                router.replace({
+                    pathname: "/backup-recovery",
+                    params: { code: opened.recoveryCode },
+                });
+            } else if (opened.kind === "on") {
+                router.replace("/backup-status");
+            } else {
+                showRestore(opened.entries);
+            }
+        } catch (error) {
+            setWithEmail(false);
+            setBusy(null);
+            setFailure({
+                code: problemCode(error),
+                retry: () => {
+                    setFailure(null);
+                    begin(session).catch(() => undefined);
+                },
+            });
+        }
     }
 
     async function signIn(choice: "apple" | "google") {
@@ -45,7 +71,14 @@ export function Backup() {
             await begin(session);
         } catch (error) {
             const code = problemCode(error);
-            if (code !== "cancelled") setFailure({ code, choice });
+            if (code !== "cancelled") {
+                setFailure({
+                    code,
+                    retry: () => {
+                        signIn(choice).catch(() => setBusy(null));
+                    },
+                });
+            }
             setBusy(null);
         }
     }
@@ -74,7 +107,7 @@ export function Backup() {
         <Sheet scroll testID="backup-screen" style={styles.grow}>
             <PageHeader
                 kicker="Encrypted backup"
-                title="Back up your journal"
+                title={restoring ? "Restore your journal" : "Back up your journal"}
                 leading={
                     <IconButton
                         icon="back"
@@ -96,8 +129,9 @@ export function Backup() {
             ) : (
                 <>
                     <Text maxFontSizeMultiplier={SCALE.text} style={styles.lead}>
-                        We keep the encrypted copy and your email address. We can&apos;t read your
-                        words or play your voice.
+                        {restoring
+                            ? "Sign in to the account your backup is in. Then enter the code from your recovery sheet, and your entries come back to this phone."
+                            : "We keep the encrypted copy and your email address. We can't read your words or play your voice."}
                     </Text>
                     <Pressable
                         testID="backup-stored-link"
@@ -119,9 +153,7 @@ export function Backup() {
                         <InkButton
                             label="Try again"
                             testID="backup-try-again"
-                            onPress={() => {
-                                signIn(failure.choice).catch(() => setBusy(null));
-                            }}
+                            onPress={failure.retry}
                         />
                     ) : null}
                     <InkButton
@@ -134,6 +166,7 @@ export function Backup() {
             ) : (
                 <>
                     <SignInButtons
+                        choices={backend?.account.methods ?? []}
                         busy={busy}
                         onPress={(choice) => {
                             if (choice === "email") setWithEmail(true);

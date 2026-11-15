@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { backupDays, copiedCount, copyOrder, nextToCopy } from "./backup-progress.ts";
+import {
+    backupDays,
+    copiedCount,
+    copyOrder,
+    idTime,
+    nextToCopy,
+    restoreDays,
+} from "./backup-progress.ts";
 
 const ZONE = "America/Vancouver";
 const at = (local: string) => Date.parse(`${local}-08:00`);
@@ -60,5 +67,36 @@ describe("backupDays", () => {
             today: true,
             copied: false,
         });
+    });
+});
+
+describe("restoring", () => {
+    const at = (date: string) => Date.parse(`${date}T12:00:00Z`);
+
+    it("hatches a day until every one of its entries is on the phone", () => {
+        const days = restoreDays(
+            [{ id: "a", createdAt: at("2026-11-10") }],
+            [
+                { id: "b", createdAt: at("2026-11-10") },
+                { id: "c", createdAt: at("2026-11-12") },
+            ],
+            "2026-11-13",
+            5,
+            "UTC",
+        );
+        expect(days.map((day) => [day.date, day.count, day.copied])).toEqual([
+            ["2026-11-09", 0, false],
+            ["2026-11-10", 2, true],
+            ["2026-11-11", 0, false],
+            ["2026-11-12", 1, true],
+            ["2026-11-13", 0, false],
+        ]);
+    });
+
+    it("reads an entry's time from its id", () => {
+        expect(idTime("01ARZ3NDEKTSV4RRFFQ69G5FAV")).toBe(1469922850259);
+        expect(idTime("01arz3ndek")).toBe(1469922850259);
+        expect(idTime("01ARZ3NDEU")).toBe(null);
+        expect(idTime("short")).toBe(null);
     });
 });
