@@ -11,11 +11,13 @@ and nothing leaves the phone except a clip or an export the person chooses to se
 
 v1 is complete on branch `build/v1` (November 2026): recording with live words, Days, Ask,
 Moment, Share, Kept, Settings, Export everything, onboarding and the paywall, on the Squared paper
-design. `pnpm check` and the 11 Maestro flows pass on the simulator, and a Release build for
+design. `pnpm check` and the 12 Maestro flows pass on the simulator, and a Release build for
 devices compiles. What still needs a real iPhone is in `.docs/iphone-checklist.md`. What still
 needs accounts (RevenueCat, App Store Connect, the oncesaid.app domain) is in `decisions.md`.
 
-Not built, on purpose: Android, cloud backup and sync, analytics and crash reporting.
+The backup sign-in and status screens are built on development fakes (see "Backup" below); the
+backup service, encryption and sync are not. Not built, on purpose: Android, analytics and crash
+reporting.
 
 ## Folder map
 
@@ -31,7 +33,7 @@ Not built, on purpose: Android, cloud backup and sync, analytics and crash repor
 | `brand/`            | The icon and splash sources and `render.mjs`, which renders them into `apps/app/assets`.    |
 | `.docs/`            | Architecture, decisions, the v1 plan, recording and storage, the iPhone checklist.          |
 | `.docs/design/`     | Every screen of the app with the sample journal, for product shots: `index.html`.           |
-| `.scratchpad/`      | Design explorers: `directions.html` (direction A), `names.html` and `voice-lines.html`.     |
+| `.scratchpad/`      | Design explorers: `directions.html`, `names.html`, `voice-lines.html` and `sign-in.html`.   |
 
 `.docs/design/` shows every screen and state of the app in a phone frame, from real simulator
 screenshots with the development sample journal: `shots/` holds the PNG originals, `shots/web/`
@@ -39,7 +41,8 @@ screenshots with the development sample journal: `shots/` holds the PNG original
 by running `flow/gallery.yaml` with Maestro on the Oncesaid simulator against Metro on 8163, then
 `make-gallery.mjs`, which also lists the screens, their names and descriptions.
 
-There's no API. Cloud backup will add `apps/api` on the same stack as LingerCam (Hono on Render,
+There's no API. The backup screens run on fakes in development builds and are absent from every
+other build until a real service is set in `src/backend.ts`. Cloud backup will add `apps/api` on the same stack as LingerCam (Hono on Render,
 Neon Postgres, Cloudflare R2), as described in `recording-and-storage.md`.
 
 ### `apps/app/src`
@@ -51,6 +54,11 @@ Neon Postgres, Cloudflare R2), as described in `recording-and-storage.md`.
 - **Screens:** `record.tsx`, `days.tsx`, `ask.tsx` with `ask-result.tsx`, `moment.tsx`,
   `share.tsx` with `share-card.tsx`, `share-clip.ts` and `card-capture.ts`, `kept.tsx`,
   `settings.tsx`, `export.tsx` with `archive.ts`, `onboarding.tsx`, `paywall.tsx`.
+- **Backup:** `backend.ts` (chooses the account and backup services, with `useSession` and
+  `useBackupState`), `fake-account.ts` and `fake-backup.ts` (development builds only),
+  `backup-problem.ts`, and the screens `backup.tsx` with `email-sign-in.tsx`, `backup-drawing.tsx`,
+  `sign-in-buttons.tsx` and `code-squares.tsx`, `backup-status.tsx` and `backup-stored.tsx`.
+  `hatch.tsx` draws a copied square and `problem-note.tsx` a problem in ink.
 - **Purchases:** `purchase.ts` (the layer, picks RevenueCat when
   `EXPO_PUBLIC_REVENUECAT_IOS_KEY` is set and the stub in development builds otherwise),
   `purchase-revenuecat.ts`, `purchase-stub.ts`, `purchase-problem.ts`, `access.ts`.
@@ -132,6 +140,10 @@ vector index (40 percent), keeps the best of overlapping moments, and plays each
 - `access.ts`: the 14-day trial and what the person can do.
 - `archive.ts`: `journal.json` for Export everything and the audio file names.
 - `limits.ts`: the 30 minute cap and the 25 minute note.
+- `account.ts` and `backup.ts`: the account and backup service interfaces, and
+  `service-problem.ts`, the error both reject with.
+- `sign-in-code.ts`: email codes (6 digits, 10 minutes, five tries, resend after 30 seconds).
+- `backup-progress.ts`: the copy order, the copied count and each day's copied square.
 
 ## Versions
 

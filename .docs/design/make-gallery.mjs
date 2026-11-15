@@ -156,6 +156,47 @@ const AREAS = [
             ["paywall-expired", "Trial ended", "Plus after the trial has ended."],
         ],
     },
+    {
+        title: "Backup",
+        screens: [
+            [
+                "backup-entry",
+                "The way in",
+                "Under the year on Days: the entries are only on this phone.",
+            ],
+            [
+                "backup-sign-in",
+                "Sign in",
+                "An entry becomes a hatched square, then a stored copy. Apple, Google or email.",
+            ],
+            [
+                "backup-stored",
+                "What's stored",
+                "What the backup service keeps, and what it never gets.",
+            ],
+            [
+                "backup-offline",
+                "No connection",
+                "The service couldn't be reached. The journal on the phone is unchanged.",
+            ],
+            [
+                "backup-code",
+                "The code",
+                "The six digits in squares on the grid, with the resend countdown.",
+            ],
+            ["backup-code-wrong", "A wrong code", "Dashed squares and a plain sentence in ink."],
+            [
+                "backup-on",
+                "Backup is on",
+                "The year fills with hatching as each day's entries are copied.",
+            ],
+            [
+                "backup-done",
+                "Up to date",
+                "Every entry copied. This stays as the backup's status page.",
+            ],
+        ],
+    },
 ];
 
 rmSync(shots, { recursive: true, force: true });

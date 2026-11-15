@@ -184,3 +184,46 @@ the launch now shows the logo filling in.
   show through. With Reduce Motion on, the mark appears filled and the sheet only fades.
 - There's no dark splash. The app is light only (`userInterfaceStyle: "light"`), so iOS shows the
   light launch screen in dark mode too, and a dark splash would flash into a paper app.
+
+## 2026-11-15: backup sign-in follows Sealed squares
+
+The screens for turning on the encrypted backup are built from direction C, "Sealed squares", in
+`.scratchpad/sign-in.html`. A hatched square means a day's entries were encrypted on the phone and
+copied, and the same squares people read on Days show it. There's still no account service, so
+the screens run on fakes in development builds and don't appear in any other build.
+
+- **The way in** is a line under the year view on Days ("These 136 entries are only on this
+  phone." with "Back them up"), and a Backup row at the top of Settings, taken from direction A,
+  because the year view is easy to miss.
+- **The sign-in page** draws an entry with its red pen line becoming a hatched square and then a
+  stored copy, says what we keep, links to "What's stored and what isn't" (direction D's list on
+  its own page), and offers Apple, Google and email. Apple's button comes first and is black.
+- **The email code** is LingerCam's: 6 digits, good for 10 minutes and five tries, a new code
+  after 30 seconds, with its error sentences. The six digits sit in 40 point squares on the grid.
+  The rules are in `packages/core/src/sign-in-code.ts`.
+- **Problems are in ink,** never red: a small ink square with "!", what happened and what to do.
+  Without a connection the drawing fades, the copies turn to dashed outlines, and the page says
+  the journal is unchanged and still on this phone.
+- **Backup is on** is also the backup's status page. The year fills with hatching as each day's
+  entries are copied, oldest first, with the count, the key note and Save recovery sheet. A day
+  is hatched once every entry recorded that day is copied (`backup-progress.ts`). Turn off backup
+  stops copying and signs out on this phone.
+- **Services:** `AccountService` and `BackupService` are interfaces in `packages/core`, with
+  `ServiceProblem` codes that the screens turn into words. `src/backend.ts` chooses them in one
+  place, as Readaloud does. Development builds get `fake-account.ts` (every code is 000000, Apple
+  and Google sign in as a made-up address) and `fake-backup.ts`, which marks the sample journal's
+  entries copied one at a time without encrypting or sending anything. Any other build has no
+  backend: the backup routes are guarded off and Days and Settings don't mention backup, so a
+  release build never suggests a server exists.
+- **Apple and Google are drawn, not wired.** `expo-apple-authentication` needs the Sign in with
+  Apple capability on a paid developer team, and Google sign-in needs iOS and web client ids;
+  neither exists yet, and a token is only useful once a server verifies it. The buttons use the
+  fake in development.
+
+Still to do for the real backend, beyond `apps/api` itself: the Sign in with Apple entitlement
+and `expo-apple-authentication`; a Google sign-in library with its client ids and URL scheme;
+token verification, email codes and sessions on the server; the journal key, the encryption
+library and the outbox table that replaces the fake's copied list; the recovery sheet (its button
+says it isn't built yet); restore on a new phone; deleting the account; and the privacy label
+and privacy copy for backup. Settings' privacy note still says there's no account, which stays
+true for release builds until then.

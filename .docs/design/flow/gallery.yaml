@@ -219,3 +219,63 @@ name: design-gallery
     file: ../../../apps/app/flows/shared/dev.yaml
     env: { LINK: "run=access&state=real", EXPECT: '"devAccess": "real"' }
 - tapOn: { id: "tab-record" }
+
+# Backup, on the development fakes
+- runFlow:
+    file: ../../../apps/app/flows/shared/dev.yaml
+    env: { LINK: "run=backup-reset", EXPECT: '"on": false' }
+- tapOn: { id: "tab-days" }
+- tapOn: { id: "days-squares" }
+- assertVisible: { id: "days-backup" }
+- waitForAnimationToEnd
+- takeScreenshot: backup-entry
+- tapOn: { id: "days-backup-open" }
+- assertVisible: { id: "backup-screen" }
+- waitForAnimationToEnd
+- takeScreenshot: backup-sign-in
+- tapOn: { id: "backup-stored-link" }
+- assertVisible: { id: "backup-stored-screen" }
+- waitForAnimationToEnd
+- takeScreenshot: backup-stored
+- tapOn: { id: "backup-stored-back" }
+- runFlow:
+    file: ../../../apps/app/flows/shared/dev.yaml
+    env: { LINK: "run=offline&state=1", EXPECT: '"offline": true' }
+- tapOn: { id: "backup-google" }
+- extendedWaitUntil: { visible: { id: "backup-problem" }, timeout: 10000 }
+- waitForAnimationToEnd
+- takeScreenshot: backup-offline
+- runFlow:
+    file: ../../../apps/app/flows/shared/dev.yaml
+    env: { LINK: "run=offline&state=0", EXPECT: '"offline": false' }
+- runFlow:
+    file: ../../../apps/app/flows/shared/dev.yaml
+    env: { LINK: "run=backup-hold&state=84", EXPECT: '"hold": 84' }
+- tapOn: { id: "backup-not-now" }
+- tapOn: { id: "days-backup-open" }
+- tapOn: { id: "backup-email" }
+- tapOn: { id: "backup-email-input" }
+- inputText: "nora.k@example.com"
+- tapOn: { id: "backup-send-code" }
+- extendedWaitUntil: { visible: { id: "backup-code-sent" }, timeout: 10000 }
+- inputText: "0000"
+- takeScreenshot: backup-code
+- inputText: "11"
+- extendedWaitUntil: { visible: { id: "backup-code-problem" }, timeout: 10000 }
+- takeScreenshot: backup-code-wrong
+- eraseText: 6
+- inputText: "000000"
+- extendedWaitUntil:
+    visible: { id: "backup-progress", text: "84 of \\d+ entries copied" }
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: backup-on
+- runFlow:
+    file: ../../../apps/app/flows/shared/dev.yaml
+    env: { LINK: "run=backup-hold&state=go", EXPECT: '"hold": null' }
+- extendedWaitUntil: { visible: "Up to date", timeout: 60000 }
+- takeScreenshot: backup-done
+- tapOn: { id: "backup-status-close" }
+- runFlow:
+    file: ../../../apps/app/flows/shared/dev.yaml
+    env: { LINK: "run=backup-reset", EXPECT: '"on": false' }
