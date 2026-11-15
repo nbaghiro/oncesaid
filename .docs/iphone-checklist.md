@@ -39,9 +39,11 @@ installed again; a paid GalleoApp, Inc. team doesn't have that limit.
 5. **Every later session:** start Metro with `pnpm --filter app start` on the same Wi-Fi as the
    phone, open Oncesaid and tap the Mac's address in the launcher.
 
-The development build has the dev tools (Settings → Development tools), which set the Plus state,
-the trial start and load the sample journal. Check the recording items with a fresh journal, so
-real entries aren't mixed with the sample ones; use Clear journal in the dev tools first.
+The development build has the dev tools (Settings → Development tools), which set the Plus state
+and the trial start, and clear the journal. To fill the journal, restore the test account in
+`.docs/test-accounts.md` from Days ("Restore from a backup"); on a phone, `EXPO_PUBLIC_API_URL` and
+`S3_PUBLIC_ENDPOINT` must use the Mac's LAN address. Check the recording items with a fresh
+journal, so real entries aren't mixed with the restored ones; use Clear journal first.
 
 For the checks that care about real-world speed and memory (the 30 minute entry, a week of
 entries), also install a Release build, which runs without Metro:

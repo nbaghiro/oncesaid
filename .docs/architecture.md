@@ -2,8 +2,9 @@
 
 Oncesaid is a voice journal for iPhone. You record an entry in one tap, the words appear as you
 speak, and the entry saves itself. Ask searches what you said and plays the matching moments in
-your own voice. Everything runs on the phone: there's no account, no server and no network use,
-and nothing leaves the phone except a clip or an export the person chooses to send.
+your own voice. Everything runs on the phone with no account and no connection. The one optional
+service is an end-to-end encrypted backup, which needs an account; without it nothing leaves the
+phone except a clip or an export the person chooses to send.
 
 `.docs/plan-v1.md` holds the detailed contracts for each module and screen. This file is the map.
 
@@ -15,35 +16,59 @@ design. `pnpm check` and the 12 Maestro flows pass on the simulator, and a Relea
 devices compiles. What still needs a real iPhone is in `.docs/iphone-checklist.md`. What still
 needs accounts (RevenueCat, App Store Connect, the oncesaid.app domain) is in `decisions.md`.
 
-The backup sign-in and status screens are built on development fakes (see "Backup" below); the
-backup service, encryption and sync are not. Not built, on purpose: Android, analytics and crash
-reporting.
+The encrypted backup is built end to end against a local API (`apps/api`): email code sign-in,
+the journal key in the Keychain, entries sealed on the phone and copied from an outbox, the
+recovery sheet, and restore onto a new phone. It isn't deployed yet. Not built, on purpose:
+Android, analytics and crash reporting.
 
 ## Folder map
 
-| Path                | What it holds                                                                               |
-| ------------------- | ------------------------------------------------------------------------------------------- |
-| `apps/app`          | The Expo app: Expo SDK 58, Expo Router. Routes in `app/` only pick a screen from `src/`.    |
-| `apps/app/src`      | Screens, the journal layer, purchases and the paper kit, one file per concept (see below).  |
-| `apps/app/modules`  | Local native modules in Swift, iOS only: `record`, `transcribe`, `embed`, `clip`.           |
-| `apps/app/flows`    | Maestro flows, run in order with `pnpm --filter app flows`.                                 |
-| `apps/app/fixtures` | The sample journal for development builds: `say` audio, peaks and stored transcripts.       |
-| `apps/site`         | The Astro website: landing, privacy and support pages.                                      |
-| `packages/core`     | Plain TypeScript with Vitest tests: words, moments, search, ranking, peaks, access, export. |
-| `brand/`            | The icon and splash sources and `render.mjs`, which renders them into `apps/app/assets`.    |
-| `.docs/`            | Architecture, decisions, the v1 plan, recording and storage, the iPhone checklist.          |
-| `.docs/design/`     | Every screen of the app with the sample journal, for product shots: `index.html`.           |
-| `.scratchpad/`      | Design explorers: `directions.html`, `names.html`, `voice-lines.html` and `sign-in.html`.   |
+| Path               | What it holds                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------- |
+| `apps/app`         | The Expo app: Expo SDK 58, Expo Router. Routes in `app/` only pick a screen from `src/`.    |
+| `apps/app/src`     | Screens, the journal layer, purchases and the paper kit, one file per concept (see below).  |
+| `apps/app/modules` | Local native modules in Swift, iOS only: `record`, `transcribe`, `embed`, `clip`.           |
+| `apps/app/flows`   | Maestro flows, run in order with `pnpm --filter app flows`.                                 |
+| `apps/api`         | The account and backup API: Hono, Drizzle and Postgres, S3-compatible storage. See below.   |
+| `apps/api/seed`    | The test account's journal: `say` audio, peaks and transcripts, sealed by `src/seed.ts`.    |
+| `apps/site`        | The Astro website: landing, privacy and support pages.                                      |
+| `packages/core`    | Plain TypeScript with Vitest tests: words, moments, search, ranking, peaks, access, export. |
+| `brand/`           | The icon and splash sources and `render.mjs`, which renders them into `apps/app/assets`.    |
+| `.docs/`           | Architecture, decisions, the v1 plan, recording and storage, checklists, test accounts.     |
+| `.docs/design/`    | Every screen of the app with the test account's journal, for product shots: `index.html`.   |
+| `.scratchpad/`     | Design explorers: `directions.html`, `names.html`, `voice-lines.html` and `sign-in.html`.   |
 
 `.docs/design/` shows every screen and state of the app in a phone frame, from real simulator
-screenshots with the development sample journal: `shots/` holds the PNG originals, `shots/web/`
+screenshots, with the journal restored from the seeded test account: `shots/` holds the PNG originals, `shots/web/`
 840 px WebP copies, and `index.html` opens straight from the files. `make.sh` regenerates all of it
-by running `flow/gallery.yaml` with Maestro on the Oncesaid simulator against Metro on 8163, then
-`make-gallery.mjs`, which also lists the screens, their names and descriptions.
+by running `flow/gallery.yaml` with Maestro on the Oncesaid simulator against Metro on 8163 and
+the API on 8162, then `make-gallery.mjs`, which also lists the screens, their names and
+descriptions.
 
-There's no API. The backup screens run on fakes in development builds and are absent from every
-other build until a real service is set in `src/backend.ts`. Cloud backup will add `apps/api` on the same stack as LingerCam (Hono on Render,
-Neon Postgres, Cloudflare R2), as described in `recording-and-storage.md`.
+### `apps/api`
+
+The backup's server, on LingerCam's stack and in its shape: Hono on Node (run as TypeScript
+directly), Drizzle with SQL migrations in `drizzle/`, postgres.js, zod, the AWS S3 client for R2,
+nodemailer, and Vitest integration tests against the docker compose services. Errors are
+`{ code, message }` JSON. It's planned for Render with Neon Postgres and Cloudflare R2, like
+LingerCam, and isn't deployed yet.
+
+- `server.ts` (the app, `/health`, error JSON; migrates on start), `http.ts` (errors, logging,
+  limits, production settings, `REVIEW_ACCOUNTS`), `db.ts` (schema), `storage.ts` (keys and
+  signed URLs), `mail.ts` (SMTP, or the API's log when `SMTP_URL` is empty outside production).
+- `accounts.ts`: email codes (6 digits, 10 minutes, five tries, a new one after 30 seconds),
+  sessions (a bearer token stored hashed, 180 days from last use), sign-out and deleting the
+  account with all its files.
+- `backup.ts`: the wrapped journal key, the list of entries with versions and sizes, signed PUT
+  URLs that fix each file's length, confirming an upload, deletes that leave a marker, and signed
+  downloads. The server never sees a key or a plain byte of the journal.
+- `seed.ts`: the test accounts in `.docs/test-accounts.md`.
+
+`pnpm api` starts Postgres and RustFS (S3-compatible storage standing in for R2) with docker
+compose, seeds, and runs the API with reload. Settings are in `apps/api/.env` (copy
+`.env.example`). The app finds the API through `EXPO_PUBLIC_API_URL` in `apps/app/.env`; without
+it, the app offers no backup at all. `pnpm check` runs the API's tests, so the compose services
+must be up.
 
 ### `apps/app/src`
 
@@ -54,11 +79,14 @@ Neon Postgres, Cloudflare R2), as described in `recording-and-storage.md`.
 - **Screens:** `record.tsx`, `days.tsx`, `ask.tsx` with `ask-result.tsx`, `moment.tsx`,
   `share.tsx` with `share-card.tsx`, `share-clip.ts` and `card-capture.ts`, `kept.tsx`,
   `settings.tsx`, `export.tsx` with `archive.ts`, `onboarding.tsx`, `paywall.tsx`.
-- **Backup:** `backend.ts` (chooses the account and backup services, with `useSession` and
-  `useBackupState`), `fake-account.ts` and `fake-backup.ts` (development builds only),
-  `backup-problem.ts`, and the screens `backup.tsx` with `email-sign-in.tsx`, `backup-drawing.tsx`,
-  `sign-in-buttons.tsx` and `code-squares.tsx`, `backup-status.tsx` and `backup-stored.tsx`.
-  `hatch.tsx` draws a copied square and `problem-note.tsx` a problem in ink.
+- **Backup:** `backend.ts` (the account and backup services when `EXPO_PUBLIC_API_URL` is set,
+  with `useSession` and `useBackupState`), `api-client.ts` (requests and signed URL transfers,
+  every failure a `ServiceProblem`), `account-service.ts`, `journal-key.ts` (the key and session
+  in the Keychain), `backup-service.ts` (open, unlock, restore and copy), `backup-outbox.ts`,
+  `backup-entry.ts` (an entry to its record and back), `backup-problem.ts`, and the screens
+  `backup.tsx` with `email-sign-in.tsx`, `backup-drawing.tsx`, `sign-in-buttons.tsx` and
+  `code-squares.tsx`, `backup-recovery.tsx`, `backup-restore.tsx`, `backup-status.tsx` and
+  `backup-stored.tsx`. `hatch.tsx` draws a copied square and `problem-note.tsx` a problem in ink.
 - **Purchases:** `purchase.ts` (the layer, picks RevenueCat when
   `EXPO_PUBLIC_REVENUECAT_IOS_KEY` is set and the stub in development builds otherwise),
   `purchase-revenuecat.ts`, `purchase-stub.ts`, `purchase-problem.ts`, `access.ts`.
@@ -67,9 +95,9 @@ Neon Postgres, Cloudflare R2), as described in `recording-and-storage.md`.
   `pen-line.tsx` with `sample-voice.ts`, `squares.tsx`, `said-text.tsx`, `search-streak.tsx`.
 - **App shell:** `root.tsx` (the stack, onboarding guard), `launch.tsx` (the launch animation),
   `player.ts` (shared playback with the current word), `legal-links.ts`, `language-name.ts`.
-- **Development builds only:** `dev-tools.tsx`, `module-checks.tsx`, `record-preview.ts`,
-  `sample-journal.ts`. They're reached from Settings or by `oncesaid:///dev?run=...` links, which
-  the Maestro flows use.
+- **Development builds only:** `dev-tools.tsx`, `module-checks.tsx`, `record-preview.ts`. They're
+  reached from Settings or by `oncesaid:///dev?run=...` links, which the Maestro flows use. None
+  of them makes journal data: the flows get their journal by restoring a test account's backup.
 
 ## Native modules
 
@@ -99,10 +127,12 @@ relative to `Documents/`.
 | ---------------- | ---------------------------------------------------------------------------------------- | ----------- |
 | `entries`        | One recording: times, duration, status, locale, words as JSON with times, the transcript | Yes         |
 | `kept_moments`   | A saved range of an entry by word index and time, with a copy of its text                | Yes         |
-| `settings`       | Key and JSON value: onboarded, trial start, locale, the dev Plus state                   | Yes         |
+| `settings`       | Key and JSON value: onboarded, trial start, locale, backup account, the dev Plus state   | No          |
 | `moments`        | Overlapping passages of about 48 words, derived from an entry's words                    | No          |
 | `moments_search` | FTS5 index over moments' text (porter stemming, secure delete)                           | No          |
 | `embeddings`     | One Float32 vector per moment, with the model that made it                               | No          |
+| `backup_outbox`  | Entries waiting to be copied, filled by triggers on `entries` and `kept_moments`         | No          |
+| `backup_copies`  | Each copied entry's record fingerprint and version                                       | No          |
 
 Ids are ULIDs. Tables that sync later carry `created_at`, `updated_at` and `deleted_at`; deleting
 an entry makes it a tombstone, removes its audio and clears its words. Derived tables are rebuilt
@@ -142,8 +172,15 @@ vector index (40 percent), keeps the best of overlapping moments, and plays each
 - `limits.ts`: the 30 minute cap and the 25 minute note.
 - `account.ts` and `backup.ts`: the account and backup service interfaces, and
   `service-problem.ts`, the error both reject with.
+- `backup-api.ts`: the API's bodies and replies, shared by the app and the API, and what an
+  error reply means.
+- `sealed.ts`: the journal key and XChaCha20-Poly1305 sealing from `@noble/ciphers`.
+- `recovery-code.ts`: the recovery sheet's code and wrapping the key with it (HKDF-SHA256).
+- `backup-record.ts`: an entry's record, its bytes and its fingerprint. `base64.ts` for bytes
+  in JSON.
 - `sign-in-code.ts`: email codes (6 digits, 10 minutes, five tries, resend after 30 seconds).
-- `backup-progress.ts`: the copy order, the copied count and each day's copied square.
+- `backup-progress.ts`: the copy order, the copied count, each day's copied square, the
+  restore's squares and an entry's time from its ULID.
 
 ## Versions
 
@@ -153,11 +190,16 @@ Node 26, pnpm 10.33.
 
 ## Ports
 
-| Port                     | Use                                                     |
-| ------------------------ | ------------------------------------------------------- |
-| 8160                     | Website (Astro)                                         |
-| 8163                     | Metro                                                   |
-| 8161, 8162, 8164 to 8169 | Reserved: API, Postgres and storage when backup arrives |
+| Port         | Use                                                                             |
+| ------------ | ------------------------------------------------------------------------------- |
+| 8160         | Website (Astro)                                                                 |
+| 8161         | Website preview                                                                 |
+| 8162         | API (`pnpm api`)                                                                |
+| 8163         | Metro                                                                           |
+| 8164         | Postgres (docker compose), databases `oncesaid` and `oncesaid_test`             |
+| 8165         | Object storage, RustFS (docker compose), buckets `oncesaid` and `oncesaid-test` |
+| 8166         | Marketing page server                                                           |
+| 8167 to 8169 | Free                                                                            |
 
 The simulator is "Oncesaid iPhone 17 Pro" (iPhone 17 Pro, iOS 26.5).
 

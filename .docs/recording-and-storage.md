@@ -115,25 +115,36 @@ Transcripts and embeddings add very little next to the audio.
 3. **The person's own Drive or iCloud Drive folder.** Fine as an export target, but it can't
    sync two devices reliably, so it stays as the export above.
 
-The plan is option 2.
+The plan is option 2. It's built against a local API (November 2026) and not deployed yet; what
+follows describes what the code does now, with the parts still to come marked.
 
 ### How it works
 
 - **An account only for the cloud.** Recording and search never need one. Turning on backup
-  asks you to sign in with Apple, Google or an email code (LingerCam's code sign-in can be reused).
-- **The server stores two kinds of things:** small encrypted records (an entry's metadata and
-  transcript, a collection, a kept moment) in Postgres, and encrypted audio files in R2. It also
-  keeps the account's email and a list of record ids, versions and sizes, which it needs to sync.
-- **The phone keeps an outbox.** Every change (a new entry, an edit, a delete) is written to a
-  local table as well as applied. A background job sends the outbox when there's a connection,
-  and on Wi-Fi only for audio unless you allow mobile data. Nothing in the app waits for it.
-- **Audio uploads like LingerCam's covers:** the API returns a signed upload URL, the phone sends
-  the encrypted file straight to R2, then tells the API it arrived. Audio never changes once
-  recorded, so each file uploads once.
-- **A new phone downloads the small things first.** Entries, transcripts and the year grid
-  appear within seconds; the audio follows in the background, and any entry you play is fetched
-  first. Embeddings are rebuilt on the new phone rather than downloaded, since they depend on the
-  search model's version.
+  asks you to sign in with an email code, LingerCam's: six digits, 10 minutes, five tries, a new
+  one after 30 seconds. Apple and Google are drawn but hidden until their credentials and server
+  verification exist.
+- **Each entry is two sealed files.** Its record (times, words, transcript, the pen line's peaks
+  and its kept moments, as JSON) and its audio are each encrypted on the phone and stored in R2.
+  This replaces the earlier plan of keeping records in Postgres: one path for both parts is
+  simpler, and a restore asks for signed URLs in batches of 50, so it isn't slower in practice.
+  Postgres keeps the account's email, the wrapped key, and a list of entry ids with their
+  versions and sizes, which is what syncing needs.
+- **The phone keeps an outbox.** Triggers on `entries` and `kept_moments` queue an entry in the
+  same write that finishes, changes or deletes it. Sending one builds its record, compares its
+  fingerprint (a SHA-256 of the record) with the one last stored, and uploads only when it
+  changed. Audio never changes once recorded, so it uploads once. A delete removes the files and
+  leaves a marker. Copying runs while the app is open: on launch, when it comes back, shortly
+  after a change and every 30 seconds after a failure. Nothing in the app waits for it.
+  **Not built yet:** copying in the background with the app closed, and holding audio for Wi-Fi.
+- **Uploads go straight to storage, like LingerCam's covers:** the API returns a signed PUT URL
+  whose signature fixes the file's length, the phone sends the sealed bytes, then tells the API,
+  which checks the sizes before listing the entry.
+- **A new phone restores in one pass.** It lists the backup, then downloads each entry it has
+  never had, oldest first, record and audio together, and writes it into the journal. Search
+  moments and embeddings are rebuilt on the phone rather than downloaded, since they depend on
+  the search model's version. **Later:** the record first and the audio on demand, which matters
+  once a journal is gigabytes.
 - **Conflicts are rare by design.** Entries are created on one phone and never merged. For the
   few things that can be edited on two devices (a title, a collection), each record carries a
   version and the latest edit wins. Deletes leave a marker so a deleted entry doesn't come back
@@ -141,14 +152,22 @@ The plan is option 2.
 
 ### Encryption and the recovery sheet
 
-- When backup is turned on, the phone makes a random 256-bit key for the journal. Every record
-  and audio file is encrypted with it (AES-256-GCM or XChaCha20-Poly1305, through a maintained
-  native crypto library) before it leaves the phone.
-- The key is kept in the iOS Keychain with iCloud Keychain sync, so a new iPhone signed into the
-  same Apple account gets the key on its own. On Android it's kept with Google's Block Store
-  (**verify:** availability and limits) where possible.
-- The app also shows a **recovery sheet**: a code printed on squared paper, to save or print,
-  which restores the key on any device. This is the only path from iPhone to Android.
+- When backup is turned on for an account with no backup, the phone makes a random 256-bit key
+  for the journal. Every record and audio file is sealed with it using XChaCha20-Poly1305 from
+  `@noble/ciphers` (audited, plain TypeScript, in `packages/core/src/sealed.ts`), with a random
+  nonce and the entry id and part bound in, before it leaves the phone. Sealing in JavaScript is
+  slower than native code; on the simulator a restore of the 136 sample entries (about 6 MB)
+  takes about a minute and a half, and it hasn't been measured on a phone yet.
+- The key is kept in the iOS Keychain through `expo-secure-store`, readable after first unlock.
+  **Limitation:** expo-secure-store can't mark an item as synchronizable, so the key doesn't
+  travel through iCloud Keychain. It moves with an encrypted iPhone backup, and otherwise a new
+  phone needs the recovery code. iCloud Keychain sync would need a small native module.
+- The **recovery sheet** is a code of 24 characters (120 random bits) in six groups, shown once
+  when the key is made and saved as an image. It wraps the key (HKDF-SHA256, then the same
+  cipher), and the server stores only the wrapped key, with a key id so a different key can't
+  replace it. Oncesaid doesn't keep the code; "Make a new recovery sheet" rewraps the key with a
+  new one, and the old code stops working. This is the only path to a new phone, and later from
+  iPhone to Android.
 - The limitation has to be stated plainly in the app: if someone loses every signed-in device and
   the recovery sheet, we can't get their journal back, because we never had the key. Their
   account and the encrypted files still exist, but nobody can read them.
@@ -172,7 +191,8 @@ without the price having to cover storage.
 - The journal is in Documents and isn't excluded from backup, so the iPhone's own iCloud Backup
   copies it when that is turned on. The app's privacy copy says so.
 - With backup, the account email is collected and linked to the person. The journal itself is
-  encrypted so we can't read it. **(verify:** how Apple's App Privacy guidance treats
+  encrypted so we can't read it. The server can see how many entries there are, their sizes and
+  when each was recorded, because entry ids are ULIDs that carry their time. **(verify:** how Apple's App Privacy guidance treats
   end-to-end encrypted user content; the label may still need "Audio Data" and "User Content"
   declared as collected, and it's better to over-declare than under-declare.**)**
 - Deleting an entry deletes its files from R2 on the next sync. Deleting the account deletes
@@ -185,8 +205,8 @@ without the price having to cover storage.
 2. **Local journal:** SQLite, transcription with word timings, moments and search. This is the
    whole free app, with no server.
 3. **Export everything,** so nobody depends on us from day one.
-4. **Cloud backup** with encryption and the recovery sheet, for one device.
-5. **Restore and a second device,** then Android.
+4. **Cloud backup** with encryption and the recovery sheet, for one device. Built, not deployed.
+5. **Restore** onto a new phone (built), then a second device at once and Android.
 
 ## Open questions
 

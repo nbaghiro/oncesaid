@@ -227,3 +227,45 @@ library and the outbox table that replaces the fake's copied list; the recovery 
 says it isn't built yet); restore on a new phone; deleting the account; and the privacy label
 and privacy copy for backup. Settings' privacy note still says there's no account, which stays
 true for release builds until then.
+
+## 2026-11-15: real accounts and an encrypted backup, with no demo code in the app
+
+The backup screens ran on fakes that accepted 000000, and development builds loaded a sample
+journal straight onto the phone. Both are gone. The app now talks to a real API, and the sample
+journal lives in a seeded test account that signs in and restores like anyone else's.
+
+- **`apps/api`** follows LingerCam's shape: Hono, Drizzle migrations, postgres.js, signed S3 URLs,
+  `{ code, message }` errors and integration tests against docker compose (Postgres on 8164,
+  RustFS on 8165, the API on 8162). `pnpm api` starts all of it. It isn't deployed.
+- **Test accounts are regular accounts.** LingerCam's App Review login (`REVIEW_EMAIL`,
+  `REVIEW_CODE`) is generalised to `REVIEW_ACCOUNTS`, a list of `email:code` pairs that is server
+  config. The seed makes `nora.kemp@example.org`, whose backup is the old sample journal sealed
+  with a key wrapped by a fixed recovery code, and `theo.marsh@example.org`, with no backup.
+  `.docs/test-accounts.md` has the codes. Other addresses get their code in the API's log locally.
+- **Encryption** is XChaCha20-Poly1305 from `@noble/ciphers`, in `packages/core`, so the phone and
+  the seed share one implementation. The journal key is in the Keychain through expo-secure-store,
+  which can't sync it through iCloud Keychain; the recovery code is how a new phone gets it.
+- **Each entry is two sealed files in storage**, its record and its audio, rather than records in
+  Postgres as first planned. The phone's outbox is a table filled by triggers, and a record's
+  fingerprint decides whether it needs sending again.
+- **Restore** is the new screens after signing in to an account whose backup this phone can't
+  open: the year with the backup's days hatched, the recovery code, then the days turning to ink
+  as entries arrive. An empty Days offers "Restore from a backup".
+- **Apple and Google** are hidden, not faked, until there's a paid team, client ids and server
+  verification. The account interface lists which ways in a build offers.
+- **Without `EXPO_PUBLIC_API_URL`** a build has no backend and offers no backup, as release builds
+  did before.
+- **Development tools** keep only what isn't about demo data: the Plus and trial states, clearing
+  the journal (which now also forgets the key and signs out, so the phone is as new), embedding,
+  Ask and record checks, export, and "No connection", which makes every API request fail. The
+  sample journal loader, the fakes, the 000000 note and the backup-reset and backup-hold links
+  are removed. The record screen's previews stay: they draw states for screenshots and hold no
+  journal data.
+- **Restore writes go through the ingest queue.** Two write transactions on separate connections
+  could wait on each other until SQLite reported "database is locked".
+
+Still to do before the backup ships: deploy the API (Render, Neon, R2, an SMTP provider) with
+production `SESSION_SECRET` and `REVIEW_ACCOUNTS`; point a build's `EXPO_PUBLIC_API_URL` at it;
+background copying and Wi-Fi only audio; Sign in with Apple and Google; the privacy label and
+policy text for backup; a check of `usesNonExemptEncryption`, which is still false although the
+app now encrypts with its own cipher; and timing a restore on a real iPhone.
