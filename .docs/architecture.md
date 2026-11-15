@@ -28,7 +28,7 @@ Not built, on purpose: Android, cloud backup and sync, analytics and crash repor
 | `apps/app/fixtures` | The sample journal for development builds: `say` audio, peaks and stored transcripts.       |
 | `apps/site`         | The Astro website: landing, privacy and support pages.                                      |
 | `packages/core`     | Plain TypeScript with Vitest tests: words, moments, search, ranking, peaks, access, export. |
-| `brand/`            | Icon and wordmark sources.                                                                  |
+| `brand/`            | The icon and splash sources and `render.mjs`, which renders them into `apps/app/assets`.    |
 | `.docs/`            | Architecture, decisions, the v1 plan, recording and storage, the iPhone checklist.          |
 | `.docs/design/`     | Every screen of the app with the sample journal, for product shots: `index.html`.           |
 | `.scratchpad/`      | Design explorers: `directions.html` (direction A), `names.html` and `voice-lines.html`.     |
@@ -57,8 +57,8 @@ Neon Postgres, Cloudflare R2), as described in `recording-and-storage.md`.
 - **Paper kit:** `paper.ts` (tokens, fonts, text scaling), `sheet.tsx`, `grid-lines.tsx`,
   `page-header.tsx`, `tabs.tsx`, `tab-bar.tsx`, `icons.tsx`, `icon-button.tsx`, `ink-button.tsx`,
   `pen-line.tsx` with `sample-voice.ts`, `squares.tsx`, `said-text.tsx`, `search-streak.tsx`.
-- **App shell:** `root.tsx` (the stack, onboarding guard), `player.ts` (shared playback with the
-  current word), `legal-links.ts`, `language-name.ts`.
+- **App shell:** `root.tsx` (the stack, onboarding guard), `launch.tsx` (the launch animation),
+  `player.ts` (shared playback with the current word), `legal-links.ts`, `language-name.ts`.
 - **Development builds only:** `dev-tools.tsx`, `module-checks.tsx`, `record-preview.ts`,
   `sample-journal.ts`. They're reached from Settings or by `oncesaid:///dev?run=...` links, which
   the Maestro flows use.
@@ -162,4 +162,11 @@ The simulator is "Oncesaid iPhone 17 Pro" (iPhone 17 Pro, iOS 26.5).
 - **Shape:** hard ink outlines, 14 pt corners, round ink buttons, a solid offset shadow on the
   share card. No blur and no gradients.
 - **Motion:** the pen line draws as you speak; a search runs as a red streak along a grid line.
+- **Icon and launch:** the logo is the year in squares. `brand/render.mjs` writes the SVGs in
+  `brand/` and renders the light, dark and tinted iOS icons, the Android adaptive layers and the
+  splash mark into `apps/app/assets/`, which `app.config.ts` points at. The native splash shows
+  the nine squares empty on paper; `src/launch.tsx` draws the same outlines on top, fills the
+  recorded days and then today in red, and fades once the journal is open (about 0.9 seconds,
+  a plain fade with Reduce Motion on). Its geometry must match `render.mjs`. The app is light
+  only, so the splash has no dark version.
 - Tokens live in `apps/app/src/paper.ts` and the site's `layout.astro`.

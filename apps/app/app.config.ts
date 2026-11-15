@@ -42,6 +42,12 @@ const config: ExpoConfig = {
     runtimeVersion: { policy: "fingerprint" },
     ios: {
         bundleIdentifier: "app.oncesaid",
+        // Rendered from brand/ by brand/render.mjs.
+        icon: {
+            light: "./assets/icon.png",
+            dark: "./assets/icon-dark.png",
+            tinted: "./assets/icon-tinted.png",
+        },
         ...(process.env.APPLE_TEAM_ID ? { appleTeamId: process.env.APPLE_TEAM_ID } : {}),
         supportsTablet: false,
         config: { usesNonExemptEncryption: false },
@@ -68,6 +74,11 @@ const config: ExpoConfig = {
     },
     android: {
         package: "app.oncesaid",
+        adaptiveIcon: {
+            foregroundImage: "./assets/adaptive-foreground.png",
+            monochromeImage: "./assets/adaptive-monochrome.png",
+            backgroundColor: PAPER.sheet,
+        },
         permissions: ["android.permission.RECORD_AUDIO"],
     },
     plugins: [
@@ -89,7 +100,16 @@ const config: ExpoConfig = {
                 ],
             },
         ],
-        ["expo-splash-screen", { backgroundColor: PAPER.sheet }],
+        [
+            "expo-splash-screen",
+            {
+                // The empty year, which src/launch.tsx fills in. The app is light only, so the
+                // splash has no dark version.
+                backgroundColor: PAPER.sheet,
+                image: "./assets/splash.png",
+                imageWidth: 100,
+            },
+        ],
         "expo-sharing",
         "expo-web-browser",
         "expo-asset",
