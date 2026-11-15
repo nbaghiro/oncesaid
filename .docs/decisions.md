@@ -301,3 +301,25 @@ production `SESSION_SECRET` and `REVIEW_ACCOUNTS`; point a build's `EXPO_PUBLIC_
 background copying and Wi-Fi only audio; Sign in with Apple and Google; the privacy label and
 policy text for backup; a check of `usesNonExemptEncryption`, which is still false although the
 app now encrypts with its own cipher; and timing a restore on a real iPhone.
+
+## 2026-11-15: going live on Render's pre-launch tier
+
+The site and the API deploy from `main`, which now holds the app, the API and the finished site
+(the `site` branch merged into `build/v1`). The setup follows LingerCam's, at the smallest size:
+the site as a free Render static site, the API on Render Starter in Ohio, Postgres on Neon's Free
+plan in us-east-2, sealed backups on R2 and email through Resend, all on free tiers except the
+API's $7 a month. `deployment.md` has the IDs, the DNS records and what's left.
+
+- **The waitlist is in the API.** `POST /v1/waitlist` takes the address, the platform and the
+  source, keeps the first sign-up for each address, limits each IP to 10 an hour, and answers
+  CORS for oncesaid.app and www only. The site's `PUBLIC_WAITLIST_URL` points at it.
+- **Production never runs the seed.** Its `REVIEW_ACCOUNTS` holds only the App Review login.
+- **Neon's Free plan needs the database to sleep.** It allows 100 CU-hours a month, about 400
+  hours at 0.25 CU, and always scales to zero after 5 minutes idle. Render's frequent `/health`
+  check no longer queries Postgres; `/health/deep` checks the database and storage, and idle
+  connections close after a minute.
+- **One API instance,** because the rate limits are kept in memory.
+- **Not done yet:** the Neon project waits on a Free organization (the only one, Galleo, is on
+  Launch), and the Render services wait on Render's GitHub app getting access to the private
+  repository. R2 access keys, the Resend domain and key, the review login and the DNS records are
+  Naib's steps.
