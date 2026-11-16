@@ -1,0 +1,10 @@
+# Local hostnames for this repo, served at http://<name>.localhost by ~/Documents/code/dev-proxy.
+# After changing this file, run: node ~/Documents/code/dev-proxy/sync.mjs
+name: oncesaid
+hosts:
+  oncesaid: 8161 # marketing site (astro preview)
+  drafts.oncesaid: 8166 # draft marketing pages
+  api.oncesaid: 8162 # API (pnpm api)
+  gallery.oncesaid: # screen gallery, served from the repo
+    dir: .
+    open: /.docs/design/
