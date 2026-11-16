@@ -3,7 +3,10 @@ import HomeClose from "../home-close.astro";
 import HomePricing from "../home-pricing.astro";
 import HomePrivacy from "../home-privacy.astro";
 import HomeQuestions from "../home-questions.astro";
+import HomeRow from "../home-row.astro";
+import HomeStrip from "../home-strip.astro";
 import Layout from "../layout.astro";
+import Phone from "../phone.astro";
 import StoreBadges from "../store-badges.astro";
 ---
 
@@ -21,142 +24,37 @@ import StoreBadges from "../store-badges.astro";
             </div>
         </div>
         <div class="fan rise" style="--d: 3">
-            <figure class="iphone l o">
-                <img
-                    src="/shots/record.webp"
-                    alt="The Record screen while recording, with the words appearing as they're spoken."
-                    width="840"
-                    height="1826"
-                />
-            </figure>
-            <figure class="iphone l i">
-                <img
-                    src="/shots/days.webp"
-                    alt="Days, with ten weeks of squares shaded by how many entries each day has, and the latest entries."
-                    width="840"
-                    height="1826"
-                />
-            </figure>
-            <figure class="iphone c">
-                <img
-                    src="/shots/ask.webp"
-                    alt="Ask, with four moments found for a question about tomatoes."
-                    width="840"
-                    height="1826"
-                    fetchpriority="high"
-                />
-            </figure>
-            <figure class="iphone r i">
-                <img
-                    src="/shots/moment-playing.webp"
-                    alt="A moment playing, with the spoken words lit."
-                    width="840"
-                    height="1826"
-                />
-            </figure>
-            <figure class="iphone r o">
-                <img
-                    src="/shots/kept.webp"
-                    alt="Kept moments, with three moments kept."
-                    width="840"
-                    height="1826"
-                />
-            </figure>
+            <Phone
+                class="l o"
+                shot="record"
+                alt="The Record screen while recording, with the words appearing as they're spoken."
+                eager
+            />
+            <Phone
+                class="l i"
+                shot="days"
+                alt="Days, with ten weeks of squares shaded by how many entries each day has, and the latest entries."
+                eager
+            />
+            <Phone
+                class="c"
+                shot="ask"
+                alt="Ask, with four moments found for a question about tomatoes."
+                priority
+            />
+            <Phone
+                class="r i"
+                shot="moment-playing"
+                alt="A moment playing, with the spoken words lit."
+                eager
+            />
+            <Phone class="r o" shot="kept" alt="Kept moments, with three moments kept." eager />
         </div>
     </section>
 
-    <div class="wrap rows" id="how">
-        <section class="row rise">
-            <figure class="iphone">
-                <img
-                    src="/shots/ask-lake.webp"
-                    alt="Ask, with three moments found for a question about walks by the lake."
-                    width="840"
-                    height="1826"
-                    loading="lazy"
-                />
-            </figure>
-            <div class="copy">
-                <span class="kicker">Ask</span>
-                <h2>Ask a question and hear the moment in your voice.</h2>
-                <p>
-                    Type a question the way you'd say it. Search runs on the phone and looks for the
-                    words you used and for passages close in meaning. Each result is a few sentences
-                    from an entry with the matching words marked.
-                </p>
-                <p>
-                    Tap one and it plays from about three seconds before those words, with each word
-                    lit as it's spoken. Oncesaid returns what you said. It doesn't write a summary
-                    or an answer of its own.
-                </p>
-            </div>
-        </section>
-        <section class="row flip rise">
-            <figure class="iphone">
-                <img
-                    src="/shots/record.webp"
-                    alt="The Record screen while recording, with the words appearing as they're spoken."
-                    width="840"
-                    height="1826"
-                    loading="lazy"
-                />
-            </figure>
-            <div class="copy">
-                <span class="kicker">Record</span>
-                <h2>Record in one tap, and the words appear as you speak.</h2>
-                <p>
-                    The app opens on the Record screen. Tap once to start and again to stop, and the
-                    entry saves itself with its transcript. Recording carries on with the screen
-                    locked, and a call or a closed app keeps what you'd said so far.
-                </p>
-                <p>
-                    Speech recognition on your phone writes the words while you talk, so the
-                    transcript is ready when you stop. It keeps the time of every word, which is how
-                    a search result can play from the right place.
-                </p>
-            </div>
-        </section>
-        <section class="row rise">
-            <figure class="iphone">
-                <img
-                    src="/shots/days-year.webp"
-                    alt="Days, with the whole year of squares shaded by how many entries each day has, and the latest entries."
-                    width="840"
-                    height="1826"
-                    loading="lazy"
-                />
-            </figure>
-            <div class="copy">
-                <span class="kicker">Days</span>
-                <h2>The year in squares.</h2>
-                <p>
-                    Every day you record fills a square, darker on days you record more than once,
-                    so the Days screen shows the year at a glance. Your entries are listed below it,
-                    newest first, with the date, the length and the first words.
-                </p>
-            </div>
-        </section>
-        <section class="row flip rise">
-            <figure class="iphone">
-                <img
-                    src="/shots/share.webp"
-                    alt="Sharing a moment as a captioned clip."
-                    width="840"
-                    height="1826"
-                    loading="lazy"
-                />
-            </figure>
-            <div class="copy">
-                <span class="kicker">Keep and share</span>
-                <h2>Keep a moment, or send it.</h2>
-                <p>
-                    Any moment can be kept so it's easy to find again. You can also send one as a
-                    clip of up to 30 seconds, with its words as captions. Only that clip leaves your
-                    phone, and only when you send it.
-                </p>
-            </div>
-        </section>
-    </div>
+    <HomeStrip />
+
+    <HomeRow />
 
     <HomePrivacy centered />
 
@@ -210,82 +108,38 @@ import StoreBadges from "../store-badges.astro";
         align-items: flex-start;
         margin-top: 36px;
     }
-    .fan .iphone {
+    .fan :global(.iphone) {
         --w: calc(var(--u) * var(--s, 1));
         margin: 0 calc(var(--u) * -0.07);
         transform-origin: 50% 100%;
         transform: translateY(var(--y, 0)) rotate(var(--r, 0deg));
     }
-    .fan .o {
+    .fan :global(.o) {
         --s: 0.82;
         --y: calc(var(--u) * 0.3);
         z-index: 1;
     }
-    .fan .i {
+    .fan :global(.i) {
         --s: 0.91;
         --y: calc(var(--u) * 0.1);
         z-index: 2;
     }
-    .fan .c {
+    .fan :global(.c) {
         z-index: 3;
     }
-    .fan .l.o {
+    .fan :global(.l.o) {
         --r: -5deg;
     }
-    .fan .l.i {
+    .fan :global(.l.i) {
         --r: -2.5deg;
     }
-    .fan .r.i {
+    .fan :global(.r.i) {
         --r: 2.5deg;
     }
-    .fan .r.o {
+    .fan :global(.r.o) {
         --r: 5deg;
     }
 
-    /* Features: one phone beside a heading and a paragraph or two, alternating sides. */
-    .rows {
-        display: grid;
-        gap: 120px;
-    }
-    .row {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        align-items: center;
-        gap: 72px;
-        max-width: 900px;
-        width: 100%;
-        margin: 0 auto;
-    }
-    .row.flip {
-        grid-template-columns: 1fr auto;
-    }
-    .row .iphone {
-        --w: 290px;
-    }
-    .row.flip .iphone {
-        order: 2;
-    }
-    .row .copy p {
-        max-width: 29em;
-        text-wrap: pretty;
-    }
-
-    @media (max-width: 760px) {
-        .rows {
-            gap: 88px;
-        }
-        .row,
-        .row.flip {
-            grid-template-columns: 1fr;
-            gap: 36px;
-        }
-        .row .iphone {
-            justify-self: center;
-        }
-        .row.flip .iphone {
-            order: 0;
-        }
-    }
     @media (max-width: 640px) {
         .hero {
             --u: min(204px, 54vw);
@@ -300,14 +154,11 @@ import StoreBadges from "../store-badges.astro";
         .fan {
             margin-top: 40px;
         }
-        .fan .o {
+        .fan :global(.o) {
             display: none;
         }
-        .fan .iphone {
+        .fan :global(.iphone) {
             margin: 0 calc(var(--u) * -0.16);
-        }
-        .row .iphone {
-            --w: min(250px, 66vw);
         }
     }
 </style>

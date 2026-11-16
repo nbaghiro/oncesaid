@@ -1,0 +1,23 @@
+---
+/** An iPhone frame around one of the app's screens from public/shots. Size it with --w. */
+interface Props {
+    shot: string;
+    alt: string;
+    class?: string;
+    eager?: boolean;
+    priority?: boolean;
+}
+
+const { shot, alt, class: className, eager, priority } = Astro.props;
+---
+
+<figure class:list={["iphone", className]}>
+    <img
+        src={`/shots/${shot}.webp`}
+        alt={alt}
+        width="840"
+        height="1826"
+        loading={eager || priority ? undefined : "lazy"}
+        fetchpriority={priority ? "high" : undefined}
+    />
+</figure>

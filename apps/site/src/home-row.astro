@@ -1,0 +1,96 @@
+---
+import Phone from "./phone.astro";
+
+/** The four things the app is for, one phone each, with a short note under it. */
+const ROW = [
+    [
+        "record",
+        "Record",
+        "One tap to start.",
+        "The words appear while you talk, and the entry saves itself when you stop. It keeps recording with the screen locked.",
+        "The Record screen while recording, with the words appearing as they're spoken.",
+    ],
+    [
+        "days-year",
+        "Days",
+        "The year in squares.",
+        "Each day you record fills a square, darker on days with more entries. Your entries are listed below it.",
+        "Days, with the year of squares shaded by how many entries each day has.",
+    ],
+    [
+        "ask-lake",
+        "Ask",
+        "Ask a question.",
+        "Search runs on your phone and finds the words you used and passages close in meaning, with the matches marked.",
+        "Ask, with three moments found for walks by the lake.",
+    ],
+    [
+        "moment-playing",
+        "Listen",
+        "Hear it in your voice.",
+        "A result plays from about three seconds before those words, with each word lit. Oncesaid doesn't write answers of its own.",
+        "A moment playing, with the spoken words lit.",
+    ],
+] as const;
+---
+
+<section class="wrap row">
+    {ROW.map(([shot, label, title, text, alt], i) => (
+        <div class="rise" style={`--d: ${i}`}>
+            <Phone shot={shot} alt={alt} />
+            <span class="kicker">{label}</span>
+            <h3>{title}</h3>
+            <p>{text}</p>
+        </div>
+    ))}
+</section>
+
+<style>
+    .row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 64px 36px;
+        padding-top: 120px;
+        text-align: center;
+    }
+    .row > div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .row :global(.iphone) {
+        --w: 224px;
+    }
+    .kicker {
+        margin: 30px 0 6px;
+    }
+    h3 {
+        font: 700 21px/1.25 var(--text);
+        letter-spacing: -0.015em;
+    }
+    p {
+        margin-top: 8px;
+        color: var(--soft);
+        font-size: 16px;
+        line-height: 1.6;
+        max-width: 19em;
+        text-wrap: pretty;
+    }
+
+    @media (max-width: 1100px) {
+        .row {
+            grid-template-columns: repeat(2, minmax(0, 320px));
+            justify-content: center;
+            gap: 64px 48px;
+        }
+    }
+    @media (max-width: 560px) {
+        .row {
+            grid-template-columns: minmax(0, 1fr);
+            padding-top: 88px;
+        }
+        .row :global(.iphone) {
+            --w: min(250px, 66vw);
+        }
+    }
+</style>

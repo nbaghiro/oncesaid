@@ -1,0 +1,207 @@
+---
+import Phone from "./phone.astro";
+
+/** Inside the app: a strip of screens that scrolls sideways, captioned like figures. */
+const FRAMES = [
+    [
+        "record-notice",
+        "Thirty minutes an entry.",
+        "A note five minutes before the end, then it stops and saves.",
+        "Record with five minutes left in the entry and a note that it stops and saves at 30 minutes.",
+    ],
+    [
+        "record-call",
+        "Paused for a call.",
+        "What you'd said is kept, and you choose Continue or Finish.",
+        "Record paused for a call, with Continue and Finish.",
+    ],
+    [
+        "days-scrolled",
+        "Every entry listed.",
+        "Newest first, with the time, the length, the first words and the pen line.",
+        "Days scrolled down to October, with each entry's first words and pen line.",
+    ],
+    [
+        "moment-full",
+        "The whole entry.",
+        "Full plays it from the start, with each word lit as it's spoken.",
+        "An entry playing in full, with the spoken word marked.",
+    ],
+    [
+        "moment-kept",
+        "Keep a moment.",
+        "Kept moments have their own list, one tap from Days.",
+        "A moment marked as kept.",
+    ],
+    [
+        "share",
+        "A clip with captions.",
+        "Up to 30 seconds of a moment with its words. Only the clip leaves your phone.",
+        "Sharing a moment as a captioned clip.",
+    ],
+    [
+        "export",
+        "Export everything.",
+        "One zip with every recording, its transcript and your kept moments.",
+        "Export everything, which makes one zip of the whole journal.",
+    ],
+    [
+        "backup-stored",
+        "What's stored.",
+        "If you turn on backup, each entry is encrypted on the phone before it's copied.",
+        "What's stored: what the backup keeps readable, what it keeps encrypted and what's never sent.",
+    ],
+    [
+        "backup-on",
+        "Backup, by the day.",
+        "A day's square is hatched once all of its entries are copied.",
+        "Backup is on, with the year's squares hatched as each day's entries are copied.",
+    ],
+    [
+        "backup-recovery",
+        "A recovery sheet.",
+        "Its code opens your backup on a new phone. We don't keep it.",
+        "The recovery sheet, with the code that opens the backup on a new phone.",
+    ],
+    [
+        "restore",
+        "Restore.",
+        "Days turn to ink as entries arrive, and you can keep using the app.",
+        "Restoring a journal, with the days filling in as entries arrive.",
+    ],
+] as const;
+---
+
+<section class="strip" id="how">
+    <div class="wrap head rise">
+        <span class="kicker">Inside the app</span>
+        <h2>Each entry keeps your voice and its words.</h2>
+        <p>
+            Oncesaid saves the audio with a transcript that has the time of every word. Playing,
+            searching and sharing all work from those two.
+        </p>
+    </div>
+    <div class="reel rise" style="--d: 1">
+        <ol class="frames" tabindex="0" aria-label="Screens from the app">
+            {FRAMES.map(([shot, title, line, alt], i) => (
+                <li>
+                    <Phone shot={shot} alt={alt} />
+                    <p class="cap">
+                        <span class="no">Fig. {i + 1}</span> <b>{title}</b> {line}
+                    </p>
+                </li>
+            ))}
+        </ol>
+    </div>
+</section>
+
+<style>
+    .strip {
+        padding-top: 24px;
+    }
+    .head {
+        margin-inline: auto;
+        text-align: center;
+        text-wrap: balance;
+    }
+    .reel {
+        --rw: min(1600px, calc(100vw - 112px));
+        width: var(--rw);
+        margin: 8px auto 0;
+        border-top: 1.5px solid var(--ink);
+        border-bottom: 1.5px solid rgba(35, 38, 45, 0.16);
+    }
+    .frames {
+        --gap: 36px;
+        --fade: var(--gap);
+        display: flex;
+        gap: var(--gap);
+        list-style: none;
+        padding: 40px var(--fade) 32px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        mask-image: linear-gradient(
+            90deg,
+            transparent calc(var(--fade) * 0.5),
+            #000 var(--fade),
+            #000 calc(100% - var(--fade)),
+            transparent calc(100% - var(--fade) * 0.5)
+        );
+        outline: none;
+    }
+    .frames::-webkit-scrollbar {
+        display: none;
+    }
+    .frames li {
+        flex: none;
+        width: 220px;
+        scroll-snap-align: center;
+    }
+    .frames :global(.iphone) {
+        --w: 220px;
+        box-shadow:
+            inset 0 0 0 calc(var(--w) * 0.004) #3b3e45,
+            0 0 0 calc(var(--w) * 0.005) #a3a7ae,
+            0 0 0 calc(var(--w) * 0.009) #2b2d32,
+            0 1px 1px rgba(35, 38, 45, 0.04),
+            0 10px 20px -12px rgba(35, 38, 45, 0.3);
+    }
+    .cap {
+        margin-top: 20px;
+        font-size: 14.5px;
+        line-height: 1.5;
+        color: var(--soft);
+        text-wrap: pretty;
+    }
+    .cap .no {
+        font: 600 11.5px/1 var(--text);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--faint);
+        margin-right: 3px;
+    }
+    .cap b {
+        font-weight: 600;
+        color: var(--ink);
+    }
+
+    @media (max-width: 640px) {
+        .reel {
+            --rw: calc(100vw - 32px);
+        }
+        .frames {
+            --gap: 28px;
+        }
+    }
+</style>
+
+<script>
+    // Size the strip to a whole, odd number of phones and open it on the middle one, so the
+    // first view shows every phone uncut and the fades fall just outside them.
+    for (const reel of document.querySelectorAll<HTMLElement>(".reel")) {
+        const frames = reel.querySelector<HTMLElement>(".frames");
+        const items = frames ? [...frames.querySelectorAll("li")] : [];
+        const first = items[0];
+        const mid = items[Math.floor(items.length / 2)];
+        if (!frames || !first || !mid) continue;
+        const fit = () => {
+            const style = getComputedStyle(frames);
+            const w = first.getBoundingClientRect().width;
+            const gap = parseFloat(style.columnGap) || 0;
+            const fade = parseFloat(style.paddingLeft) || 0;
+            const vw = document.documentElement.clientWidth;
+            const edge = vw <= 640 ? 16 : 56;
+            const room = Math.min(1600, vw - 2 * edge);
+            let n = Math.max(1, Math.floor((room - 2 * fade + gap) / (w + gap)));
+            if (n % 2 === 0) n -= 1;
+            n = Math.min(n, items.length);
+            reel.style.setProperty("--rw", `${n * w + (n - 1) * gap + 2 * fade}px`);
+            const box = frames.getBoundingClientRect();
+            const at = mid.getBoundingClientRect();
+            frames.scrollLeft += at.left + at.width / 2 - (box.left + box.width / 2);
+        };
+        fit();
+        addEventListener("resize", fit);
+    }
+</script>

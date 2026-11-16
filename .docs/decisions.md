@@ -324,6 +324,14 @@ API's $7 a month. `deployment.md` has the IDs, the DNS records and what's left.
   repository. R2 access keys, the Resend domain and key, the review login and the DNS records are
   Naib's steps.
 
+## 2026-11-15: a fuller home page
+
+The home page had long sections with one phone beside a few paragraphs. Following Readaloud's site,
+the four alternating sections are now a strip of eleven captioned screens from the gallery and a
+row of four phones with a short note each, and the copy is shorter throughout. The strip and the
+privacy section mention the optional encrypted backup, since the app has it. The privacy policy
+and the support page don't cover that backup yet.
+
 ## 2026-11-15: backend plan, proposed
 
 A proposal awaiting Naib's decision, not a decision yet. `.docs/backend-plan.md` compares

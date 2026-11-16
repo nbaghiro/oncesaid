@@ -7,10 +7,11 @@ const { centered } = Astro.props;
 <section class:list={["wrap block rise", { centered }]} id="privacy">
     <div class="head">
         <span class="kicker">Privacy</span>
-        <h2>On your phone, with no account.</h2>
+        <h2>Kept on your phone.</h2>
         <p>
-            Recording, transcription and search all run on your phone. There's no sign-in, and
-            nothing waits on a connection.
+            Recording, transcription and search run on your phone, and none of them need an account.
+            Your journal leaves the phone only when you send something, or encrypted if you turn on
+            backup.
         </p>
     </div>
     <div class="facts">
@@ -24,27 +25,27 @@ const { centered } = Astro.props;
             <b>
                 <i></i>Leaves your phone
             </b>
-            <p>A clip of one moment, only when you send it.</p>
+            <p>A clip or an export, only when you send it.</p>
+        </div>
+        <div>
+            <b>
+                <i></i>Backup
+            </b>
+            <p>
+                Off unless you turn it on. Entries are encrypted on the phone, and we can't read
+                them.
+            </p>
         </div>
         <div>
             <b>
                 <i></i>Purchases
             </b>
-            <p>Subscriptions go through the App Store or Google Play, and RevenueCat.</p>
-        </div>
-        <div>
-            <b>
-                <i></i>Export
-            </b>
-            <p>
-                Save all your audio and every transcript to your files, whether or not you
-                subscribe.
-            </p>
+            <p>Through the App Store or Google Play, and RevenueCat.</p>
         </div>
     </div>
     <p class="after-facts">
-        If your phone backs up to iCloud or to your Google account, the backup can include the
-        journal, as it does for other apps. <a href="/privacy/">Read the privacy policy</a>
+        Your phone's own backup to iCloud or Google can include the journal, as it does for other
+        apps. <a href="/privacy/">Read the privacy policy</a>
     </p>
 </section>
 

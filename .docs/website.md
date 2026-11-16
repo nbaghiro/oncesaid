@@ -8,7 +8,7 @@ Oncesaid for both iPhone and Android.
 
 | Path        | What it is                                                                          |
 | ----------- | ----------------------------------------------------------------------------------- |
-| `/`         | The landing page: the fan, a phone beside each feature, privacy, pricing, questions |
+| `/`         | The landing page: the fan, a strip of screens, a row of four, privacy, pricing, FAQ |
 | `/get/`     | Where every store link goes until the listings exist (below)                        |
 | `/support/` | Questions, contact, getting the app, restore, cancel, refunds, deleting your data   |
 | `/privacy/` | The privacy policy, effective 14 November 2026                                      |
@@ -16,13 +16,17 @@ Oncesaid for both iPhone and Android.
 | 404         | `404.html`, kept out of search results                                              |
 
 The home page is the Fan design (`clean-a.html` in the marketing explorer): the five phones in an
-arc, then a phone beside each feature, then privacy, pricing, questions and the close from the
-`home-*.astro` files. It replaced the Cards design on 14 November 2026.
+arc, then "Inside the app" (`home-strip.astro`), a sideways strip of eleven screens captioned like
+figures, then a row of four phones for Record, Days, Ask and Listen (`home-row.astro`), then
+privacy, pricing, questions and the close from the other `home-*.astro` files. A small script in
+the strip sizes it to a whole, odd number of phones and opens it on the middle one. Every phone is
+`phone.astro` around a screen in `public/shots/`, made from `.docs/design/shots/` with
+`cwebp -q 88 -m 6 -resize 840 1826`.
 
 `sitemap.xml` comes from `src/pages/sitemap.xml.ts`, and `robots.txt`, the icons, `og.png`, the
 fonts and the screenshots are in `public/`.
 
-The only scripts are the reveal (`src/reveal.ts`), the Notes art (`src/notes-art.ts`, drawn in the
+The only scripts are the reveal (`src/reveal.ts`), the strip's sizing, the Notes art (`src/notes-art.ts`, drawn in the
 browser because its bands follow each section's height), and on `/get/` the waitlist form
 (`src/waitlist.ts`) and the store redirect (`src/store-redirect.ts`).
 

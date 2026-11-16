@@ -30,7 +30,7 @@ const NOTES = [
 ];
 const SECTIONS = "header, section, footer, .prose h2";
 // Anything a note must not be drawn over.
-const CONTENT = "h1, h2, h3, p, li, a, img, .iphone, .stores, table";
+const CONTENT = "h1, h2, h3, p, li, a, img, .iphone, .stores, table, .reel";
 
 type Box = { l: number; r: number; t: number; b: number };
 let blocked: Box[] = [];
